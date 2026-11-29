@@ -1246,11 +1246,13 @@
       "section": "avant-deadpool-wolverine",
       "note": null,
       "order": 210,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-11-30",
       "addedAt": "2026-11-29T22:58:20.482Z",
-      "updatedAt": "2026-11-29T22:58:20.482Z",
-      "addedBy": "ReoZ"
+      "updatedAt": "2026-11-29T23:03:44.301Z",
+      "addedBy": "ReoZ",
+      "seenBy": "ReoZ",
+      "together": true
     },
     {
       "id": "water-park-shark-mx2fyd7q",
