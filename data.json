@@ -1097,6 +1097,23 @@
       "addedAt": "2026-11-29T22:52:14.633Z",
       "updatedAt": "2026-11-29T22:52:14.633Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "x-men-l-affrontement-final-mx2fpzxs",
+      "title": "X-Men : L'Affrontement final",
+      "vo": "X-Men: The Last Stand",
+      "kind": "film",
+      "year": 2006,
+      "by": "Brett Ratner",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 140,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:52:46.768Z",
+      "updatedAt": "2026-11-29T22:52:46.768Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
