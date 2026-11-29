@@ -1114,6 +1114,23 @@
       "addedAt": "2026-11-29T22:52:46.768Z",
       "updatedAt": "2026-11-29T22:52:46.768Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "x-men-origins-wolverine-mx2fr8s2",
+      "title": "X-Men Origins: Wolverine",
+      "vo": null,
+      "kind": "film",
+      "year": 2009,
+      "by": "Gavin Hood",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 150,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:53:44.882Z",
+      "updatedAt": "2026-11-29T22:53:44.882Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
