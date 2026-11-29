@@ -1227,11 +1227,13 @@
       "section": "avant-deadpool-wolverine",
       "note": null,
       "order": 200,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-11-30",
       "addedAt": "2026-11-29T22:57:50.192Z",
-      "updatedAt": "2026-11-29T22:57:50.192Z",
-      "addedBy": "ReoZ"
+      "updatedAt": "2026-11-29T23:03:28.645Z",
+      "addedBy": "ReoZ",
+      "seenBy": "ReoZ",
+      "together": true
     },
     {
       "id": "x-men-dark-phoenix-mx2fx5fm",
