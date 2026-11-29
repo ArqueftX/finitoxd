@@ -1148,6 +1148,23 @@
       "addedAt": "2026-11-29T22:55:01.613Z",
       "updatedAt": "2026-11-29T22:55:01.613Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "wolverine-le-combat-de-l-immortel-mx2ftp8s",
+      "title": "Wolverine : Le Combat de l'immortel",
+      "vo": "The Wolverine",
+      "kind": "film",
+      "year": 2013,
+      "by": "James Mangold",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 170,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:55:39.532Z",
+      "updatedAt": "2026-11-29T22:55:39.532Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
