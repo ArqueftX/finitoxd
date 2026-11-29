@@ -1208,11 +1208,13 @@
       "section": "avant-deadpool-wolverine",
       "note": null,
       "order": 190,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-11-30",
       "addedAt": "2026-11-29T22:57:21.142Z",
-      "updatedAt": "2026-11-29T22:57:21.142Z",
-      "addedBy": "ReoZ"
+      "updatedAt": "2026-11-29T23:03:10.711Z",
+      "addedBy": "ReoZ",
+      "seenBy": "ReoZ",
+      "together": true
     },
     {
       "id": "logan-mx2fwi28",
