@@ -1165,6 +1165,23 @@
       "addedAt": "2026-11-29T22:55:39.532Z",
       "updatedAt": "2026-11-29T22:55:39.532Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "x-men-days-of-future-past-mx2fuxji",
+      "title": "X-Men: Days of Future Past",
+      "vo": null,
+      "kind": "film",
+      "year": 2014,
+      "by": "Bryan Singer",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 180,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:56:36.942Z",
+      "updatedAt": "2026-11-29T22:56:36.942Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
