@@ -1075,11 +1075,13 @@
       "section": "avant-deadpool-wolverine",
       "note": null,
       "order": 120,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-11-30",
       "addedAt": "2026-11-29T22:51:38.465Z",
-      "updatedAt": "2026-11-29T22:51:38.466Z",
-      "addedBy": "ReoZ"
+      "updatedAt": "2026-11-29T23:01:18.581Z",
+      "addedBy": "ReoZ",
+      "seenBy": "ReoZ",
+      "together": true
     },
     {
       "id": "x-men-2-mx2fpb55",
