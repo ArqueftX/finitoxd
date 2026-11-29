@@ -1310,6 +1310,23 @@
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
       "together": true
+    },
+    {
+      "id": "the-amazing-digital-circus-mx2gpn2g",
+      "title": "The Amazing Digital Circus",
+      "vo": null,
+      "kind": "serie",
+      "year": 2023,
+      "by": "Gooseworx",
+      "tab": "autre",
+      "section": "animation",
+      "note": null,
+      "order": 300,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T23:20:29.704Z",
+      "updatedAt": "2026-11-29T23:20:29.704Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
