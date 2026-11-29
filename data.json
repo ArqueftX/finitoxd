@@ -1199,6 +1199,23 @@
       "addedAt": "2026-11-29T22:57:21.142Z",
       "updatedAt": "2026-11-29T22:57:21.142Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "logan-mx2fwi28",
+      "title": "Logan",
+      "vo": null,
+      "kind": "film",
+      "year": 2017,
+      "by": "James Mangold",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 200,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:57:50.192Z",
+      "updatedAt": "2026-11-29T22:57:50.192Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
