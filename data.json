@@ -1170,11 +1170,13 @@
       "section": "avant-deadpool-wolverine",
       "note": null,
       "order": 170,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-11-30",
       "addedAt": "2026-11-29T22:55:39.532Z",
-      "updatedAt": "2026-11-29T22:55:39.532Z",
-      "addedBy": "ReoZ"
+      "updatedAt": "2026-11-29T23:02:34.001Z",
+      "addedBy": "ReoZ",
+      "seenBy": "ReoZ",
+      "together": true
     },
     {
       "id": "x-men-days-of-future-past-mx2fuxji",
