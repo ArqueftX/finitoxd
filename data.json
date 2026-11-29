@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-29",
+  "exportedAt": "2026-11-30",
   "tabs": [
     {
       "id": "films-du-mois",
@@ -1249,6 +1249,23 @@
       "seenAt": null,
       "addedAt": "2026-11-29T22:59:17.222Z",
       "updatedAt": "2026-11-29T22:59:17.222Z",
+      "addedBy": "ReoZ"
+    },
+    {
+      "id": "popeye-the-slayer-man-mx2fzdtd",
+      "title": "Popeye the Slayer Man",
+      "vo": null,
+      "kind": "film",
+      "year": 2025,
+      "by": "Robert Michael Ryan",
+      "tab": "autre",
+      "section": "horreur",
+      "note": null,
+      "order": 280,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T23:00:04.657Z",
+      "updatedAt": "2026-11-29T23:00:04.657Z",
       "addedBy": "ReoZ"
     }
   ]
