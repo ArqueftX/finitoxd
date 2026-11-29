@@ -1182,6 +1182,23 @@
       "addedAt": "2026-11-29T22:56:36.942Z",
       "updatedAt": "2026-11-29T22:56:36.942Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "x-men-apocalypse-mx2fvvna",
+      "title": "X-Men: Apocalypse",
+      "vo": null,
+      "kind": "film",
+      "year": 2016,
+      "by": "Bryan Singer",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 190,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:57:21.142Z",
+      "updatedAt": "2026-11-29T22:57:21.142Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
