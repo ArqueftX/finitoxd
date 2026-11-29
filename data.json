@@ -1216,6 +1216,23 @@
       "addedAt": "2026-11-29T22:57:50.192Z",
       "updatedAt": "2026-11-29T22:57:50.192Z",
       "addedBy": "ReoZ"
+    },
+    {
+      "id": "x-men-dark-phoenix-mx2fx5fm",
+      "title": "X-Men: Dark Phoenix",
+      "vo": "Dark Phoenix",
+      "kind": "film",
+      "year": 2019,
+      "by": "Simon Kinberg",
+      "tab": "marvel-hors-mcu",
+      "section": "avant-deadpool-wolverine",
+      "note": null,
+      "order": 210,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T22:58:20.482Z",
+      "updatedAt": "2026-11-29T22:58:20.482Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
