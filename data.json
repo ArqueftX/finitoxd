@@ -1113,11 +1113,13 @@
       "section": "avant-deadpool-wolverine",
       "note": null,
       "order": 140,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-11-30",
       "addedAt": "2026-11-29T22:52:46.768Z",
-      "updatedAt": "2026-11-29T22:52:46.768Z",
-      "addedBy": "ReoZ"
+      "updatedAt": "2026-11-29T23:01:50.941Z",
+      "addedBy": "ReoZ",
+      "seenBy": "ReoZ",
+      "together": true
     },
     {
       "id": "x-men-origins-wolverine-mx2fr8s2",
