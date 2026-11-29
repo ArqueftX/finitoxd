@@ -1291,6 +1291,23 @@
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
       "together": true
+    },
+    {
+      "id": "invincible-saison-4-mx2gmr0s",
+      "title": "INVINCIBLE - Saison 4",
+      "vo": null,
+      "kind": "serie",
+      "year": 2026,
+      "by": "Robert Kirkman",
+      "tab": "autre",
+      "section": "animation",
+      "note": null,
+      "order": 290,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-29T23:18:14.860Z",
+      "updatedAt": "2026-11-29T23:18:14.860Z",
+      "addedBy": "ReoZ"
     }
   ]
 }
