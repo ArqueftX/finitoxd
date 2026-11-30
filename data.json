@@ -1332,6 +1332,23 @@
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
       "together": true
+    },
+    {
+      "id": "rubber-mx3t1o6x",
+      "title": "Rubber",
+      "vo": null,
+      "kind": "film",
+      "year": null,
+      "by": "Quentin Dupieux",
+      "tab": "autre",
+      "section": "divers",
+      "note": null,
+      "order": 310,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-11-30T21:53:32.601Z",
+      "updatedAt": "2026-11-30T21:53:32.601Z",
+      "addedBy": "ArqueftX"
     }
   ]
 }
