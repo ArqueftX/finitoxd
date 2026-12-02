@@ -480,6 +480,20 @@ span.poster.empty { cursor: default; }
 .j-toggle:hover { color: var(--finito); }
 .j-toggle:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
 .j-arrow { color: var(--finito); font-size: .8em; }
+/* Profils */
+.plink { color: inherit; font-weight: 600; text-decoration: underline dotted color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 3px; }
+.plink:hover { color: var(--finito); text-decoration-style: solid; }
+.profile-me { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; color: var(--muted); }
+.pstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.pstat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+.pstat b { font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1; }
+.pstat span { font-size: 13px; color: var(--muted); }
+.ptop { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ptop-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; min-width: 0; }
+.ptop-card .poster { width: 40px; }
+.ptop-card div { display: grid; gap: 2px; min-width: 0; }
+.ptop-card strong { font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.ptop-card .s { color: var(--finito); font-family: var(--mono); font-size: 13px; }
 .back { background: none; border: 0; padding: 0; font-family: var(--mono); font-size: 13px; color: var(--muted); cursor: pointer; justify-self: start; }
 .back:hover { color: var(--finito); }
 .back:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
@@ -534,7 +548,7 @@ span.poster.empty { cursor: default; }
       <p id="tally" class="tally">Chargement de la liste…</p>
     </div>
     <div class="top-actions">
-      <button type="button" class="gh-state" id="gh-state" title="Changer de prénom" hidden>Mode édition</button>
+      <button type="button" class="gh-state" id="gh-state" title="Voir mon profil" hidden>Mon profil</button>
       <button class="btn-ghost" id="gh-connect" type="button" hidden>Se connecter pour modifier</button>
       <button class="btn-add" id="open-add" type="button">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -785,6 +799,7 @@ span.poster.empty { cursor: default; }
     var h = decodeURIComponent((location.hash || "").slice(1));
     if (state.tabs.some(function (x) { return x.id === h; })) return h;
     if (h === "journal" || h === "journal-episodes") return h;
+    if (/^profil-./.test(h)) return h;
     return "accueil";
   }
   function tabById(id) { return state.tabs.filter(function (t) { return t.id === id; })[0]; }
@@ -1238,11 +1253,13 @@ span.poster.empty { cursor: default; }
   // Affiche d'un titre. level : "show" force l'affiche de la série (ligne « Série terminée » du journal)
   // Affiches automatiques (Wikipédia, TVmaze) coupées : seules les affiches fournies par ArqueftX s'affichent
   var AUTO_POSTERS = false;
+  // Affiche choisie par la personne connectée (posterBy) : elle seule la voit, les autres gardent l'affiche de base (poster)
+  function myPick(o) { var me = getName(); return (me && o && o.posterBy && o.posterBy[me]) || ""; }
   function posterOf(it, level) {
     if (!it) return "";
-    if (!isSeriesItem(it)) return posterSrc(it.poster) || posterSrc((it.posters || [])[0]) || (AUTO_POSTERS ? wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it)) : "");
+    if (!isSeriesItem(it)) return posterSrc(myPick(it)) || posterSrc(it.poster) || posterSrc((it.posters || [])[0]) || (AUTO_POSTERS ? wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it)) : "");
     var sh = showOf(it), S = state.shows[sh] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
-    var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster) || posterSrc((M.posters || [])[0]) || posterSrc((S.posters || [])[0]);
+    var custom = posterSrc(myPick(M)) || posterSrc(M.poster) || posterSrc(myPick(S)) || posterSrc(S.poster) || posterSrc(it.poster) || posterSrc((M.posters || [])[0]) || posterSrc((S.posters || [])[0]);
     if (custom || !AUTO_POSTERS) return custom;
     // Séries : affiche de TVmaze (champ auto), plus fiable que Wikipédia qui montre souvent un logo
     return M.auto || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || S.auto || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]) || seasonPosterOfShow(sh);
@@ -1261,10 +1278,11 @@ span.poster.empty { cursor: default; }
     return out;
   }
   // Où est rangée l'affiche perso, selon le niveau choisi
+  // Affiche perso de la personne connectée, au niveau demandé
   function customPoster(it, level) {
-    if (!isSeriesItem(it)) return it.poster || "";
-    if (level === "season") return (state.seasonsMeta[seasonKeyOf(it)] || {}).poster || "";
-    return (state.shows[showOf(it)] || {}).poster || "";
+    if (!isSeriesItem(it)) return myPick(it);
+    if (level === "season") return myPick(state.seasonsMeta[seasonKeyOf(it)]);
+    return myPick(state.shows[showOf(it)]);
   }
   function posterName(it, level) {
     if (!isSeriesItem(it)) return it.title;
@@ -1306,11 +1324,11 @@ span.poster.empty { cursor: default; }
     $("poster-title").textContent = posterName(it, level);
     $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
     var fromSeason = ser && level !== "season" && !mine && src && src === seasonPosterOfShow(showOf(it)) && !posterSrc((state.shows[showOf(it)] || {}).poster);
-    $("poster-from").textContent = !src ? '' : prev && posterSrc(prev) !== cur ? 'Affiche alternative (pas celle affichée sur le site).' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
+    $("poster-from").textContent = !src ? '' : prev && posterSrc(prev) !== cur ? 'Aperçu : ce n\'est pas l\'affiche affichée pour toi.' : mine ? 'Ton affiche : toi seul la vois, les autres voient l\'affiche de base.' : inherited ? 'Affiche de la série.' : !AUTO_POSTERS ? 'Affiche de base, la même pour tout le monde.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
     var tools = '', alts = posterAlts(it), canEdit = !state.readOnly && state.mode === "github";
     if (alts.length > 1 || (alts.length === 1 && posterSrc(alts[0]) !== cur)) {
       tools += '<div class="alts-wrap"><p class="alts-title">' + alts.length + ' affiche' + (alts.length > 1 ? 's' : '') + ' disponible' + (alts.length > 1 ? 's' : '') +
-        (canEdit ? ' · clique pour choisir' : ' · clique pour voir') + '</p><div class="alts">' + alts.map(function (a, k) {
+        (canEdit ? ' · clique pour voir, puis choisis pour toi' : ' · clique pour voir') + '</p><div class="alts">' + alts.map(function (a, k) {
           var on = prev ? a === prev : posterSrc(a) === cur;
           return '<button type="button" class="alt" data-alt="' + esc(a) + '" aria-pressed="' + on + '" aria-label="Affiche ' + (k + 1) + (on ? ' (actuelle)' : '') + '"><img src="' + esc(posterSrc(a)) + '" alt="" loading="lazy"></button>';
         }).join('') + '</div></div>';
@@ -1322,8 +1340,8 @@ span.poster.empty { cursor: default; }
           '<label><input type="radio" name="p-lvl" value="season"' + (level === "season" ? ' checked' : '') + '> Cette saison seulement</label></div>';
       }
       tools += '<div class="row"><button type="button" class="btn-add" id="poster-pick">' + (src ? 'Changer l\'affiche…' : 'Choisir une image…') + '</button>' +
-        (mine && AUTO_POSTERS ? '<button type="button" class="btn-ghost" id="poster-reset">Revenir à l\'affiche automatique</button>' : '') +
-        (prev && posterSrc(prev) !== cur ? '<button type="button" class="btn-add" id="poster-use">Mettre cette affiche</button>' : '') + '</div>';
+        (prev && posterSrc(prev) !== cur ? '<button type="button" class="btn-add" id="poster-use">Choisir pour moi</button>' : '') +
+        (mine && !prev ? '<button type="button" class="btn-ghost" id="poster-reset">Revenir à l\'affiche de base</button>' : '') + '</div>';
     }
     $("poster-tools").innerHTML = tools;
     var ov = $("poster-overlay"), was = !ov.hidden;
@@ -1370,11 +1388,18 @@ span.poster.empty { cursor: default; }
     });
   }
   function setPoster(it, level, path) {
-    var name = posterName(it, level), msg = (path ? "Affiche : " : "Affiche retirée : ") + name;
-    // L'affiche choisie reste dans la liste des affiches disponibles
+    var me = getName();
+    if (!me) { toast("Indique d'abord ton prénom."); openGh(true); return Promise.resolve(); }
+    var name = posterName(it, level), msg = (path ? "Affiche perso de " + me + " : " : "Affiche de base remise pour " + me + " : ") + name;
+    // Choix rangé au nom de la personne ; une nouvelle image rejoint la liste des affiches disponibles
     function keep(o) {
-      if (path) { o.poster = path; if ((o.posters || []).indexOf(path) < 0 && posterAlts(it).indexOf(path) < 0) o.posters = (o.posters || []).concat(path); }
-      else delete o.poster;
+      if (path) {
+        o.posterBy = o.posterBy || {}; o.posterBy[me] = path;
+        if ((o.posters || []).indexOf(path) < 0 && posterAlts(it).indexOf(path) < 0) o.posters = (o.posters || []).concat(path);
+      } else if (o.posterBy) {
+        delete o.posterBy[me];
+        if (!Object.keys(o.posterBy).length) delete o.posterBy;
+      }
     }
     if (!isSeriesItem(it)) return store.patch(it.id, keep, msg);
     return level === "season" ? store.setMeta("seasons", seasonKeyOf(it), keep, msg) : store.setMeta("shows", showOf(it), keep, msg);
@@ -1498,7 +1523,7 @@ span.poster.empty { cursor: default; }
           voHTML(it) +
           (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
           (it.kind === "serie" && epCount(it) && epsDoneFor(it, getName()) ? '<p class="who">Prochain épisode : <b>' + nextEp(it, getName()) + ' / ' + epCount(it) + '</b></p>' : '') +
-          (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return '<b>' + esc(x.by) + '</b>'; }).join(', ') + '</p>' : '') +
+          (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return personLink(x.by); }).join(', ') + '</p>' : '') +
           (state.readOnly ? '' : it.kind === "serie"
             // Épisode : les deux choix tout de suite, comme pour les séries suivies épisode par épisode
             ? '<div class="choose"><button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
@@ -1528,13 +1553,13 @@ span.poster.empty { cursor: default; }
     if (!names.length) return '';
     return '<span class="tl-rates">' + (names.length > 1 ? 'notes ' : 'note ') + names.map(function (b) {
       var a = per[b].reduce(function (s, v) { return s + v; }, 0) / per[b].length;
-      return '<b>' + esc(b) + '</b> <span class="s">★ ' + fmtRate(a) + '</span>';
+      return personLink(b) + ' <span class="s">★ ' + fmtRate(a) + '</span>';
     }).join(' · ') + '</span>';
   }
   function seasonJournalHTML(it, r) {
     if (!it.seasonEnd) return '';
     var l = ratingsFor(it, "season").filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
-    return l.length ? '<span class="tl-rates">saison ' + l.map(function (x) { return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>'; }).join(' · ') + '</span>' : '';
+    return l.length ? '<span class="tl-rates">saison ' + l.map(function (x) { return personLink(x.by) + ' <span class="s">★ ' + fmtRate(x.value) + '</span>'; }).join(' · ') + '</span>' : '';
   }
 
   // Saisons et séries terminées : ensemble (tous les épisodes vus ensemble) ou pour une personne
@@ -1605,7 +1630,7 @@ span.poster.empty { cursor: default; }
     });
     var names = Object.keys(per);
     return '<span class="tl-finish">' + label + '</span>' + (names.length ? '<span class="tl-rates">saison ' + names.map(function (n) {
-      return '<b>' + esc(n) + '</b> <span class="s">★ ' + fmtRate(per[n].reduce(function (a, v) { return a + v; }, 0) / per[n].length) + '</span>';
+      return personLink(n) + ' <span class="s">★ ' + fmtRate(per[n].reduce(function (a, v) { return a + v; }, 0) / per[n].length) + '</span>';
     }).join(' · ') + '</span>' : '');
   }
 
@@ -1669,12 +1694,12 @@ span.poster.empty { cursor: default; }
         html += '<details class="tl-mon" data-fold="' + esc(fk) + '"' + (state.closedMonths[fk] ? '' : ' open') + '>' +
           '<summary class="tl-month"><span>' + esc(label) + '</span><span class="tl-count">' + nMonth + '</span></summary><div class="tl-list">';
       }
-      var who = r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>';
+      var who = r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par ' + personLink(r.by) + '</span>';
       if (r.done) {
         var per = doneRatings(r), names = Object.keys(per), all = [];
         names.forEach(function (n) { all = all.concat(per[n]); });
         var rates = names.length ? '<span class="tl-rates">' + (names.length > 1 ? 'notes ' : 'note ') + names.map(function (n) {
-          return '<b>' + esc(n) + '</b> <span class="s">★ ' + fmtRate(meanOf(per[n].map(function (v) { return { value: v }; }))) + '</span>';
+          return personLink(n) + ' <span class="s">★ ' + fmtRate(meanOf(per[n].map(function (v) { return { value: v }; }))) + '</span>';
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row tl-done" style="--acc:' + acc + '">' +
           tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) + posterHTML(it, "p-tl", r.done === "show" ? "show" : null) +
@@ -1690,7 +1715,7 @@ span.poster.empty { cursor: default; }
         r.items.forEach(function (x) { ratingsOf(x).forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per2[q.by] = per2[q.by] || []).push(q.value); }); });
         var names2 = Object.keys(per2);
         var rates2 = names2.length ? '<span class="tl-rates">' + (names2.length > 1 ? 'notes ' : 'note ') + names2.map(function (b) {
-          return '<b>' + esc(b) + '</b> <span class="s">★ ' + fmtRate(per2[b].reduce(function (s2, v) { return s2 + v; }, 0) / per2[b].length) + '</span>';
+          return personLink(b) + ' <span class="s">★ ' + fmtRate(per2[b].reduce(function (s2, v) { return s2 + v; }, 0) / per2[b].length) + '</span>';
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row" style="--acc:' + acc + '">' +
           tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) + posterHTML(it, "p-tl") +
@@ -1713,7 +1738,7 @@ span.poster.empty { cursor: default; }
       var shown = !rl.length ? '' : r.kind === "solo"
         ? '<span class="tl-rates">sa note <span class="s">★ ' + fmtRate(rl[0].value) + '</span></span>'
         : '<span class="tl-rates">' + (rl.length > 1 ? 'notes ' : 'note ') + rl.map(function (x) {
-            return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>';
+            return personLink(x.by) + ' <span class="s">★ ' + fmtRate(x.value) + '</span>';
           }).join(' · ') + '</span>';
       html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
         tlDateHTML(r.date, avgRate(it)) + posterHTML(it, "p-tl") +
@@ -1805,6 +1830,69 @@ span.poster.empty { cursor: default; }
     return html + '</section><h3 class="order-title" id="ordre-visionnage" tabindex="-1">Ordre de visionnage</h3>';
   }
 
+  // Lien vers le profil d'une personne
+  function personLink(n) { return '<a class="plink" href="#profil-' + esc(encodeURIComponent(n)) + '">' + esc(n) + '</a>'; }
+  function knownPeople() {
+    var o = {};
+    Object.keys(TOKEN_NAMES).forEach(function (k) { o[TOKEN_NAMES[k]] = 1; });
+    state.items.forEach(function (it) {
+      soloOf(it).forEach(function (x) { if (x.by) o[x.by] = 1; });
+      ratingsOf(it).forEach(function (x) { if (x.by) o[x.by] = 1; });
+    });
+    return Object.keys(o).sort(function (x, y) { return x.localeCompare(y); });
+  }
+  function seenByPerson(it, n) { return !!it.seen || soloOf(it).some(function (x) { return x.by === n; }); }
+
+  // Page de profil : chiffres, meilleures notes et journal de la personne
+  function renderProfile(name) {
+    var me = getName(), isMe = !!me && me === name, people = knownPeople();
+    var films = 0, eps = 0, seasons = {}, shows = {}, given = [], top = [];
+    state.items.forEach(function (it) {
+      var seen = seenByPerson(it, name);
+      if (it.kind === "serie") {
+        if (seen) eps++;
+        var sk = it.season || "special:" + showOf(it), sh = showOf(it);
+        seasons[sk] = (seasons[sk] === undefined ? true : seasons[sk]) && seen;
+        shows[sh] = (shows[sh] === undefined ? true : shows[sh]) && seen;
+      } else if (seen) films++;
+      ratingsOf(it).forEach(function (r) {
+        if (r.by !== name) return;
+        given.push(r.value);
+        if (it.kind !== "serie") top.push({ it: it, value: r.value, at: String(r.at || "") });
+      });
+      ratingsFor(it, "season").forEach(function (r) { if (r.by === name) given.push(r.value); });
+    });
+    var nSeasons = Object.keys(seasons).filter(function (k) { return k.indexOf("special:") !== 0 && seasons[k]; }).length;
+    var nShows = Object.keys(shows).filter(function (k) { return shows[k]; }).length;
+    var avg = given.length ? given.reduce(function (a2, v) { return a2 + v; }, 0) / given.length : null;
+    top.sort(function (x, y) { return y.value - x.value || y.at.localeCompare(x.at); });
+    top = top.slice(0, 8);
+
+    var stat = function (n, label) { return '<div class="pstat"><b>' + esc(String(n)) + '</b><span>' + esc(label) + '</span></div>'; };
+    var others = people.filter(function (n) { return n !== name; });
+    var html = '<div class="home"><section class="panel journal-page" style="--acc:var(--finito)">' +
+      '<header class="panel-head"><button type="button" class="back" data-act="open-journal" data-j="accueil">← Accueil</button>' +
+      '<span class="kicker">Profil</span><h2>' + esc(name) + '</h2>' +
+      (isMe ? '<p class="profile-me">C\'est ton profil.' + (!tokenName() && state.mode === "github" ? ' <button type="button" class="back" data-act="rename">Changer de prénom</button>' : '') + '</p>' : '') +
+      (people.indexOf(name) < 0 ? '<p>Personne n\'a encore ce prénom dans la liste.</p>' : '') +
+      (others.length ? '<p class="profile-me">Voir aussi : ' + others.map(personLink).join(' · ') + '</p>' : '') +
+      '</header>' +
+      '<div class="pstats">' + stat(films, films > 1 ? "films vus" : "film vu") + stat(nShows, nShows > 1 ? "séries terminées" : "série terminée") +
+      stat(nSeasons, nSeasons > 1 ? "saisons terminées" : "saison terminée") + stat(eps, eps > 1 ? "épisodes vus" : "épisode vu") +
+      stat(given.length, given.length > 1 ? "notes données" : "note donnée") + stat(avg === null ? "–" : fmtRate(avg) + " ★", "note moyenne") + '</div>';
+    if (top.length) {
+      html += '<section class="home-block"><header><h2>' + (isMe ? 'Mes' : 'Ses') + ' meilleures notes</h2><span>films</span></header><div class="ptop">' +
+        top.map(function (x) {
+          return '<div class="ptop-card">' + posterHTML(x.it, "p-tl") + '<div><strong>' + esc(x.it.title) + '</strong><span class="s">★ ' + fmtRate(x.value) + '</span></div></div>';
+        }).join('') + '</div></section>';
+    }
+    var J = journalRows(), mine2 = function (r) { return r.kind === "ensemble" || r.by === name; };
+    html += journalHTML((isMe ? "Mon" : "Son") + " journal des visionnages", "Films, saisons et séries terminées", J.main.filter(mine2), "pm:" + name + ":", null);
+    html += journalHTML((isMe ? "Mon" : "Son") + " journal des épisodes", "Épisodes, saisons et séries terminées", J.eps.filter(mine2), "pe:" + name + ":", null);
+    html += '</section></div>';
+    $("main").innerHTML = html;
+  }
+
   function renderJournalPage(view) {
     var J = journalRows(), ep = view === "journal-episodes";
     var html = '<div class="home"><section class="panel journal-page" style="--acc:var(--finito)">' +
@@ -1835,6 +1923,7 @@ span.poster.empty { cursor: default; }
     var view = activeTabId();
     if (view === "accueil") { renderHome(); return; }
     if (view === "journal" || view === "journal-episodes") { renderJournalPage(view); return; }
+    if (view.indexOf("profil-") === 0) { renderProfile(view.slice(7)); return; }
     var tab = tabById(view);
     var acc = safeColor(tab.accent);
     var groups = groupsOf(tab);
@@ -1937,7 +2026,7 @@ span.poster.empty { cursor: default; }
     $("gh-connect").hidden = !ghPossible;
     $("gh-connect").textContent = state.mode === "github" ? "Se déconnecter" : "Se connecter pour modifier";
     $("gh-state").hidden = state.mode !== "github";
-    $("gh-state").textContent = getName() ? "Mode édition · " + getName() : "Mode édition · prénom ?";
+    $("gh-state").textContent = getName() ? "Mon profil · " + getName() : "Mon profil · prénom ?";
   }
 
   /* ---------- Écritures ---------- */
@@ -2621,6 +2710,7 @@ span.poster.empty { cursor: default; }
       window.scrollTo(0, 0);
       return;
     }
+    if (b && b.getAttribute("data-act") === "rename") { openGh(true); return; }
     if (b && b.getAttribute("data-act") === "poster") {
       e.preventDefault();   // dans un <summary> : ne pas replier la série
       openPoster(b.getAttribute("data-id"), b.getAttribute("data-level"));
@@ -2730,7 +2820,7 @@ span.poster.empty { cursor: default; }
     if (e.target.closest("#poster-reset")) {
       var P = state.posterFor, it = P && itemById(P.id), lv = document.querySelector('input[name="p-lvl"]:checked');
       var level = lv ? lv.value : P && P.level;
-      if (it) setPoster(it, level, null).then(function () { toast("Affiche automatique remise."); if (state.posterFor) openPoster(it.id, level); }).catch(handleWriteError);
+      if (it) setPoster(it, level, null).then(function () { toast("Affiche de base remise."); if (state.posterFor) openPoster(it.id, level); }).catch(handleWriteError);
     }
   });
   $("poster-overlay").addEventListener("change", function (e) {
@@ -2792,8 +2882,9 @@ span.poster.empty { cursor: default; }
   });
   $("gh-cancel").addEventListener("click", closeGh);
   $("gh-state").addEventListener("click", function () {
-    if (tokenName()) toast("Tu es connecté en tant que " + tokenName() + ", d'après ton jeton.");
-    else openGh(true);
+    if (!getName()) { openGh(true); return; }
+    location.hash = "profil-" + encodeURIComponent(getName());
+    window.scrollTo(0, 0);
   });
   $("gh-overlay").addEventListener("click", function (e) { if (e.target === $("gh-overlay")) closeGh(); });
   $("gh-form").addEventListener("submit", function (e) {
