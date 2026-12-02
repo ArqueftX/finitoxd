@@ -157,6 +157,14 @@ span.poster.empty { cursor: default; }
 .poster-tools .lvl label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .poster-tools .lvl input { accent-color: var(--finito); }
 .poster-tools .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* Affiches disponibles pour un titre */
+.alts-wrap { display: grid; gap: 8px; justify-items: center; }
+.alts-title { margin: 0; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--muted); }
+.alts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.alt { width: 54px; aspect-ratio: 2 / 3; padding: 0; border: 2px solid transparent; border-radius: 7px; overflow: hidden; background: var(--surface-2); cursor: pointer; opacity: .8; }
+.alt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.alt:hover, .alt:focus-visible { opacity: 1; }
+.alt[aria-pressed="true"] { border-color: var(--finito); opacity: 1; }
 .body h4 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .meta { margin: 0; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .note { margin: 2px 0 0; font-size: 12.5px; color: var(--acc); font-family: var(--mono); letter-spacing: .02em; }
@@ -1277,18 +1285,28 @@ span.poster.empty { cursor: default; }
     var it = itemById(id);
     if (!it) return;
     var ser = isSeriesItem(it);
-    if (ser && !level) level = "show";
+    // Depuis un épisode : la saison si elle a sa propre affiche, sinon la série
+    if (ser && !level) level = (state.seasonsMeta[seasonKeyOf(it)] || {}).poster ? "season" : "show";
     if (level === "season" && !it.season) level = "show";
     state.posterFor = { id: id, level: level || null };
-    var src = posterOf(it, level === "show" ? "show" : null), mine = customPoster(it, level);
+    var cur = posterOf(it, level === "show" ? "show" : null), mine = customPoster(it, level);
+    var prev = state.posterPreview && state.posterPreview.id === id ? state.posterPreview.path : "";
+    var src = prev ? posterSrc(prev) : cur;
     var M = ser ? (state.seasonsMeta[seasonKeyOf(it)] || {}) : {};
     var inherited = ser && level === "season" && !mine && src && !M.auto && !(M.wiki && wikiLookup(wikiList(M.wiki)));   // la saison reprend l'affiche de la série
     $("poster-title").textContent = posterName(it, level);
     $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
     var fromSeason = ser && level !== "season" && !mine && src && src === seasonPosterOfShow(showOf(it)) && !posterSrc((state.shows[showOf(it)] || {}).poster);
-    $("poster-from").textContent = !src ? '' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
-    var tools = '';
-    if (!state.readOnly && state.mode === "github") {
+    $("poster-from").textContent = !src ? '' : prev && posterSrc(prev) !== cur ? 'Affiche alternative (pas celle affichée sur le site).' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
+    var tools = '', alts = posterAlts(it), canEdit = !state.readOnly && state.mode === "github";
+    if (alts.length > 1 || (alts.length === 1 && posterSrc(alts[0]) !== cur)) {
+      tools += '<div class="alts-wrap"><p class="alts-title">' + alts.length + ' affiche' + (alts.length > 1 ? 's' : '') + ' disponible' + (alts.length > 1 ? 's' : '') +
+        (canEdit ? ' · clique pour choisir' : ' · clique pour voir') + '</p><div class="alts">' + alts.map(function (a, k) {
+          var on = prev ? a === prev : posterSrc(a) === cur;
+          return '<button type="button" class="alt" data-alt="' + esc(a) + '" aria-pressed="' + on + '" aria-label="Affiche ' + (k + 1) + (on ? ' (actuelle)' : '') + '"><img src="' + esc(posterSrc(a)) + '" alt="" loading="lazy"></button>';
+        }).join('') + '</div></div>';
+    }
+    if (canEdit) {
       if (ser && it.season) {
         tools += '<div class="lvl" role="radiogroup" aria-label="Pour quoi ?">' +
           '<label><input type="radio" name="p-lvl" value="show"' + (level !== "season" ? ' checked' : '') + '> Toute la série</label>' +
@@ -1302,7 +1320,14 @@ span.poster.empty { cursor: default; }
     ov.hidden = false;
     if (!was) { var f = $("poster-pick") || $("poster-close"); f.focus(); }
   }
-  function closePoster() { state.posterFor = null; $("poster-overlay").hidden = true; }
+  // Affiches disponibles (champ posters) : celles de la série et celles de la saison, sans doublon
+  function posterAlts(it) {
+    var l = [];
+    if (!isSeriesItem(it)) l = [].concat(it.posters || [], it.poster || []);
+    else l = [].concat((state.shows[showOf(it)] || {}).posters || [], (state.seasonsMeta[seasonKeyOf(it)] || {}).posters || []);
+    return l.filter(function (x, k) { return x && l.indexOf(x) === k; });
+  }
+  function closePoster() { state.posterFor = null; state.posterPreview = null; $("poster-overlay").hidden = true; }
   // Image choisie : réduite à 600 px de large en JPEG, envoyée dans posters/ du dépôt, puis reliée au titre
   function shrinkImage(file) {
     return new Promise(function (ok, ko) {
@@ -1336,10 +1361,13 @@ span.poster.empty { cursor: default; }
   }
   function setPoster(it, level, path) {
     var name = posterName(it, level), msg = (path ? "Affiche : " : "Affiche retirée : ") + name;
-    if (!isSeriesItem(it)) return store.patch(it.id, function (i) { if (path) i.poster = path; else delete i.poster; }, msg);
-    return level === "season"
-      ? store.setMeta("seasons", seasonKeyOf(it), { poster: path || null }, msg)
-      : store.setMeta("shows", showOf(it), { poster: path || null }, msg);
+    // L'affiche choisie reste dans la liste des affiches disponibles
+    function keep(o) {
+      if (path) { o.poster = path; if ((o.posters || []).indexOf(path) < 0 && posterAlts(it).indexOf(path) < 0) o.posters = (o.posters || []).concat(path); }
+      else delete o.poster;
+    }
+    if (!isSeriesItem(it)) return store.patch(it.id, keep, msg);
+    return level === "season" ? store.setMeta("seasons", seasonKeyOf(it), keep, msg) : store.setMeta("shows", showOf(it), keep, msg);
   }
   function uploadPoster(file) {
     var P = state.posterFor, it = P && itemById(P.id);
@@ -2208,7 +2236,8 @@ span.poster.empty { cursor: default; }
         return ghCommit(function (d) {
           d[kind] = d[kind] || {};
           var m = d[kind][key] = d[kind][key] || {};
-          Object.keys(f).forEach(function (k) { if (f[k] == null) delete m[k]; else m[k] = f[k]; });
+          if (typeof f === "function") f(m);
+          else Object.keys(f).forEach(function (k) { if (f[k] == null) delete m[k]; else m[k] = f[k]; });
           if (!Object.keys(m).length) delete d[kind][key];
         }, msg);
       }
@@ -2669,6 +2698,20 @@ span.poster.empty { cursor: default; }
   $("poster-close").addEventListener("click", closePoster);
   $("poster-overlay").addEventListener("click", function (e) {
     if (e.target === $("poster-overlay")) { closePoster(); return; }
+    var alt = e.target.closest("[data-alt]");
+    if (alt && state.posterFor) {
+      var P0 = state.posterFor, it0 = itemById(P0.id), path = alt.getAttribute("data-alt");
+      if (!state.readOnly && state.mode === "github" && it0) {
+        var lv0 = document.querySelector('input[name="p-lvl"]:checked'), level0 = lv0 ? lv0.value : P0.level;
+        state.posterPreview = null;
+        setPoster(it0, level0, path).then(function () { toast("Affiche choisie."); if (state.posterFor) openPoster(it0.id, level0); }).catch(handleWriteError);
+        if (state.posterFor) openPoster(it0.id, level0);
+      } else {
+        state.posterPreview = { id: P0.id, path: path };
+        openPoster(P0.id, P0.level);
+      }
+      return;
+    }
     if (e.target.closest("#poster-pick")) { $("poster-file").value = ""; $("poster-file").click(); return; }
     if (e.target.closest("#poster-reset")) {
       var P = state.posterFor, it = P && itemById(P.id), lv = document.querySelector('input[name="p-lvl"]:checked');
