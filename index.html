@@ -488,6 +488,17 @@ span.poster.empty { cursor: default; }
 .pstat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
 .pstat b { font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1; }
 .pstat span { font-size: 13px; color: var(--muted); }
+a.pstat { color: inherit; text-decoration: none; }
+a.pstat:hover, a.pstat:focus-visible { border-color: var(--finito); }
+a.pstat span::after { content: " →"; color: var(--finito); }
+.nlist { display: grid; gap: 8px; }
+.nrow { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.nrow:not(:has(> .poster)) { grid-template-columns: 1fr auto; }
+.nrow .poster { width: 40px; }
+.nrow .t { display: grid; gap: 3px; min-width: 0; }
+.nrow .t strong { overflow-wrap: anywhere; }
+.nrow .t span { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.nrow .v { font-family: var(--display); font-weight: 900; font-size: 26px; color: var(--finito); white-space: nowrap; }
 .ptop { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .ptop-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; min-width: 0; }
 .ptop-card .poster { width: 40px; }
@@ -799,7 +810,7 @@ span.poster.empty { cursor: default; }
     var h = decodeURIComponent((location.hash || "").slice(1));
     if (state.tabs.some(function (x) { return x.id === h; })) return h;
     if (h === "journal" || h === "journal-episodes") return h;
-    if (/^profil-./.test(h)) return h;
+    if (/^(profil|notes)-./.test(h)) return h;
     return "accueil";
   }
   function tabById(id) { return state.tabs.filter(function (t) { return t.id === id; })[0]; }
@@ -1879,7 +1890,7 @@ span.poster.empty { cursor: default; }
       '</header>' +
       '<div class="pstats">' + stat(films, films > 1 ? "films vus" : "film vu") + stat(nShows, nShows > 1 ? "séries terminées" : "série terminée") +
       stat(nSeasons, nSeasons > 1 ? "saisons terminées" : "saison terminée") + stat(eps, eps > 1 ? "épisodes vus" : "épisode vu") +
-      stat(given.length, given.length > 1 ? "notes données" : "note donnée") + stat(avg === null ? "–" : fmtRate(avg) + " ★", "note moyenne") + '</div>';
+      (given.length ? '<a class="pstat" href="#notes-' + esc(encodeURIComponent(name)) + '"><b>' + given.length + '</b><span>' + (given.length > 1 ? "notes données" : "note donnée") + '</span></a>' : stat(0, "note donnée")) + stat(avg === null ? "–" : fmtRate(avg) + " ★", "note moyenne") + '</div>';
     if (top.length) {
       html += '<section class="home-block"><header><h2>' + (isMe ? 'Mes' : 'Ses') + ' meilleures notes</h2><span>films</span></header><div class="ptop">' +
         top.map(function (x) {
@@ -1891,6 +1902,44 @@ span.poster.empty { cursor: default; }
     html += journalHTML((isMe ? "Mon" : "Son") + " journal des épisodes", "Épisodes, saisons et séries terminées", J.eps.filter(mine2), "pe:" + name + ":", null);
     html += '</section></div>';
     $("main").innerHTML = html;
+  }
+
+  // Page des œuvres notées par une personne : films, saisons et épisodes, de la meilleure note à la moins bonne
+  function renderNotes(name) {
+    var isMe = getName() === name, groups = { film: [], season: [], ep: [] };
+    state.items.forEach(function (it) {
+      var t = tabById(it.tab);
+      ratingsOf(it).forEach(function (r) {
+        if (r.by !== name) return;
+        var ep = it.kind === "serie";
+        groups[ep ? "ep" : "film"].push({ it: it, value: r.value, at: String(r.at || ""), tab: t,
+          title: ep ? (it.seasonTitle || showOf(it)) + " · " + epShortTitle(it) : it.title, sub: ep ? "" : (it.year || "") });
+      });
+      ratingsFor(it, "season").forEach(function (r) {
+        if (r.by !== name) return;
+        groups.season.push({ it: it, value: r.value, at: String(r.at || ""), tab: t, title: it.seasonTitle || showOf(it), sub: "", level: "season" });
+      });
+    });
+    var total = groups.film.length + groups.season.length + groups.ep.length;
+    var row = function (x) {
+      return '<div class="nrow" style="--acc:' + safeColor(x.tab && x.tab.accent) + '">' + posterHTML(x.it, "p-tl", x.level || null) +
+        '<div class="t"><strong>' + esc(x.title) + '</strong><span>' + (x.sub ? esc(String(x.sub)) : '') +
+        (x.tab ? '<span class="chip">' + esc(x.tab.name) + '</span>' : '') + (x.at ? 'notée ' + esc(fmtDate(x.at.slice(0, 10))) : '') + '</span></div>' +
+        '<span class="v">★ ' + fmtRate(x.value) + '</span></div>';
+    };
+    var block = function (title, list) {
+      if (!list.length) return '';
+      list.sort(function (a, b) { return b.value - a.value || b.at.localeCompare(a.at); });
+      return '<section class="home-block"><header><h2>' + esc(title) + '</h2><span>' + list.length + ' note' + (list.length > 1 ? 's' : '') + '</span></header>' +
+        '<div class="nlist">' + list.map(row).join('') + '</div></section>';
+    };
+    var link = '#profil-' + esc(encodeURIComponent(name));
+    $("main").innerHTML = '<div class="home"><section class="panel journal-page" style="--acc:var(--finito)">' +
+      '<header class="panel-head"><a class="back" href="' + link + '">← Profil de ' + esc(name) + '</a>' +
+      '<span class="kicker">Notes</span><h2>' + (isMe ? 'Mes notes' : 'Notes de ' + esc(name)) + '</h2>' +
+      '<p>' + total + ' œuvre' + (total > 1 ? 's notées' : ' notée') + ', de la meilleure note à la moins bonne.</p></header>' +
+      (total ? block("Films", groups.film) + block("Saisons", groups.season) + block("Épisodes", groups.ep) : '<div class="empty">Aucune note pour l\'instant.</div>') +
+      '</section></div>';
   }
 
   function renderJournalPage(view) {
@@ -1924,6 +1973,7 @@ span.poster.empty { cursor: default; }
     if (view === "accueil") { renderHome(); return; }
     if (view === "journal" || view === "journal-episodes") { renderJournalPage(view); return; }
     if (view.indexOf("profil-") === 0) { renderProfile(view.slice(7)); return; }
+    if (view.indexOf("notes-") === 0) { renderNotes(view.slice(6)); return; }
     var tab = tabById(view);
     var acc = safeColor(tab.accent);
     var groups = groupsOf(tab);
