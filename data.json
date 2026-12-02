@@ -320,16 +320,8 @@
       "seenAt": null,
       "addedBy": "ArqueftX",
       "episodes": 8,
-      "eps": [
-        {
-          "n": 1,
-          "mode": "ensemble",
-          "by": "ArqueftX",
-          "date": "2026-12-02",
-          "at": "2026-12-02T15:57:16.782Z"
-        }
-      ],
-      "updatedAt": "2026-12-02T15:57:18.808Z",
+      "eps": [],
+      "updatedAt": "2026-12-02T15:57:20.751Z",
       "epRatings": []
     },
     {
