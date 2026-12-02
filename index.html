@@ -642,9 +642,9 @@ button { cursor: pointer; }
     var shk = Object.keys(shows), shSeen = shk.filter(function (k) { return shows[k]; }).length;
     function part(n, tot, one, many, fem) { return "<b>" + n + "</b> / " + tot + " " + (tot > 1 ? many : one) + " vu" + (fem ? "e" : "") + (n > 1 ? "s" : ""); }
     el.innerHTML = part(films.filter(function (i) { return i.seen; }).length, films.length, "film", "films") + " · " +
-      part(eps.filter(function (i) { return i.seen; }).length, eps.length, "épisode", "épisodes") + " · " +
+      part(shSeen, shk.length, "série", "séries", true) + " · " +
       part(sSeen, sk.length, "saison", "saisons", true) + " · " +
-      part(shSeen, shk.length, "série", "séries", true) +
+      part(eps.filter(function (i) { return i.seen; }).length, eps.length, "épisode", "épisodes") +
       (state.staticDate && state.mode !== "claude" ? " · mise à jour le " + esc(fmtDate(state.staticDate)) : "");
   }
 
