@@ -1570,11 +1570,12 @@
       "seen": false,
       "seenAt": null,
       "addedAt": "2026-12-02T15:33:27.000Z",
-      "updatedAt": "2026-12-02T15:33:27.000Z",
+      "updatedAt": "2026-12-02T15:54:33.494Z",
       "addedBy": "ArqueftX",
       "airDate": "2005-03-26",
       "season": "doctor-who-s1",
-      "seasonTitle": "Doctor Who — Saison 1"
+      "seasonTitle": "Doctor Who — Saison 1",
+      "episodes": 10
     },
     {
       "id": "doctor-who-1x02",
