@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-30",
+  "exportedAt": "2026-12-02",
   "tabs": [
     {
       "id": "films-du-mois",
@@ -150,12 +150,19 @@
       "addedBy": "ArqueftX",
       "seenBy": null,
       "together": null,
-      "updatedAt": "2026-11-30T20:22:00.512Z",
+      "updatedAt": "2026-12-02T14:50:23.422Z",
       "solo": [
         {
           "by": "ArqueftX",
           "date": "2026-11-29",
           "at": "2026-11-30T20:22:00.512Z"
+        }
+      ],
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 5,
+          "at": "2026-12-02T14:50:23.420Z"
         }
       ]
     },
