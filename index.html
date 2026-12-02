@@ -39,7 +39,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--acc, var(--ink)); outline-offset: 2px; }
 
-.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 22px; }
+.wrap { max-width: 1680px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 48px) 64px; display: grid; gap: 22px; }
+@media (min-width: 1100px) {
+  .list { grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); align-items: start; }
+  .list > .show-head, .list > .empty { grid-column: 1 / -1; }
+}
 
 /* En-tête */
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
@@ -426,6 +430,7 @@ button { cursor: pointer; }
 .tl-mon > summary:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
 .tl-count { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .timeline > .tl-mon:first-child .tl-month { margin-top: 4px; }
+.tl-finish { font-family: var(--mono); font-size: 11.5px; color: #16140f; background: var(--acc); border-radius: 999px; padding: 1px 8px; }
 .tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .tl-main strong { font-weight: 600; overflow-wrap: anywhere; }
@@ -1190,116 +1195,26 @@ button { cursor: pointer; }
     }
     html += '</section>';
 
-    // Journal des visionnages : une ligne par séance ensemble, une ligne par visionnage solo
-    var rows = [];
+    // Deux journaux : films / saisons / séries d'un côté, épisodes / saisons / séries de l'autre
+    var filmRows = [], epRows = [];
     state.items.forEach(function (it) {
-      if (it.seen) rows.push({ it: it, kind: "ensemble", date: dayOf(it.seenAt), touch: lastTouch(it) });
-      soloOf(it).forEach(function (x) { rows.push({ it: it, kind: "solo", by: x.by, date: dayOf(x.date), touch: String(x.at || lastTouch(it)) }); });
-      // Épisodes : regroupés par jour, ensemble ou par personne
-      var eg = {};
-      epsOf(it).forEach(function (e) {
-        var key = e.mode + "|" + (e.mode === "solo" ? e.by : "") + "|" + dayOf(e.date);
-        if (!eg[key]) { eg[key] = { it: it, kind: e.mode === "ensemble" ? "ep-ensemble" : "ep-solo", by: e.by, date: dayOf(e.date), touch: "", ns: [] }; rows.push(eg[key]); }
-        eg[key].ns.push(e.n);
-        if (String(e.at || "") > eg[key].touch) eg[key].touch = String(e.at || "");
-      });
+      var target = it.kind === "serie" ? epRows : filmRows;
+      if (it.seen) target.push({ it: it, kind: "ensemble", date: dayOf(it.seenAt), touch: lastTouch(it) });
+      soloOf(it).forEach(function (x) { target.push({ it: it, kind: "solo", by: x.by, date: dayOf(x.date), touch: String(x.at || lastTouch(it)) }); });
     });
     // Les épisodes d'une même saison vus le même jour (ensemble, ou en solo par la même personne) tiennent sur une ligne
     var grouped = {}, merged = [];
-    rows.forEach(function (r) {
-      if (!(r.it.season && (r.kind === "ensemble" || r.kind === "solo"))) { merged.push(r); return; }
+    epRows.forEach(function (r) {
+      if (!r.it.season) { merged.push(r); return; }
       var key = r.it.season + "|" + r.kind + "|" + (r.by || "") + "|" + r.date;
       if (!grouped[key]) { grouped[key] = { kind: r.kind, by: r.by, date: r.date, touch: r.touch, it: r.it, items: [], group: true }; merged.push(grouped[key]); }
       var g = grouped[key]; g.items.push(r.it); if (r.touch > g.touch) g.touch = r.touch;
     });
-    rows = merged.map(function (g) { return g.group && g.items.length === 1 ? { it: g.it, kind: g.kind, by: g.by, date: g.date, touch: g.touch } : g; });
-    rows.sort(function (a, b) {
-      if (!!a.date !== !!b.date) return a.date ? -1 : 1;
-      return b.date.localeCompare(a.date) || b.touch.localeCompare(a.touch);
-    });
-    var nGroup = rows.filter(function (r) { return r.kind === "ensemble"; }).length;
-    var nSolo = rows.filter(function (r) { return r.kind === "solo"; }).length;
-    html += '<section class="home-block"><header><h2>Journal des visionnages</h2><span>' + nGroup + ' vu' + (nGroup > 1 ? 's' : '') + ' ensemble · ' + nSolo + ' en solo</span></header>';
-    if (!rows.length) {
-      html += '<div class="empty">Rien de vu pour l\'instant.</div>';
-    } else {
-      html += '<div class="timeline">';
-      var me = getName(), curMonth = null;
-      var MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-      rows.forEach(function (r) {
-        var it = r.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
-        // Un intertitre à chaque nouveau mois (ou année seule, ou sans date)
-        var mk = r.date ? r.date.slice(0, 7) : "";
-        if (mk !== curMonth) {
-          if (curMonth !== null) html += '</div></details>';
-          curMonth = mk;
-          var label = !mk ? "Sans date" : mk.length === 4 ? mk + " · date exacte inconnue" : MOIS[Number(mk.slice(5, 7)) - 1] + " " + mk.slice(0, 4);
-          var nMonth = rows.filter(function (x) { return (x.date ? x.date.slice(0, 7) : "") === mk; }).length;
-          var fk = "m:" + (mk || "none");
-          html += '<details class="tl-mon" data-fold="' + esc(fk) + '"' + (state.closedMonths[fk] ? '' : ' open') + '>' +
-            '<summary class="tl-month"><span>' + esc(label) + '</span><span class="tl-count">' + nMonth + '</span></summary><div class="tl-list">';
-        }
-        if (r.group) {
-          var all = seasonEpisodes(it.season), ns = r.items.map(function (x) { return all.indexOf(x) + 1; });
-          var per = {};
-          r.items.forEach(function (x) { ratingsOf(x).forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per[q.by] = per[q.by] || []).push(q.value); }); });
-          var names = Object.keys(per);
-          var rates = names.length ? '<span class="tl-rates">' + (names.length > 1 ? 'notes ' : 'note ') + names.map(function (b) {
-            return '<b>' + esc(b) + '</b> <span class="s">★ ' + fmtRate(per[b].reduce(function (s2, v) { return s2 + v; }, 0) / per[b].length) + '</span>';
-          }).join(' · ') + '</span>' : '';
-          var fin = r.items.filter(function (x) { return x.seasonEnd; })[0];
-          html += '<div class="tl-row" style="--acc:' + acc + '">' +
-            tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) +
-            '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
-            '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
-            (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
-            (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
-            rates + (fin ? seasonJournalHTML(fin, r) : '') +
-            '</span><span class="tl-act"></span></div>';
-          return;
-        }
-        if (r.kind === "ep-ensemble" || r.kind === "ep-solo") {
-          html += '<div class="tl-row" style="--acc:' + acc + '">' +
-            tlDateHTML(r.date, null) +
-            '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
-            '<span class="tl-ep">' + esc(epRange(r.ns)) + (r.ns.length === 1 && epTitle(it, r.ns[0]) ? ' · ' + esc(epTitle(it, r.ns[0])) : '') + '</span>' +
-            (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
-            (r.kind === "ep-ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
-            epGroupRatesHTML(it, r) +
-            '</span><span class="tl-act"></span></div>';
-          return;
-        }
-        var mine = r.kind === "solo" && me && r.by === me;
-        var where = r.kind === "ensemble" ? "journal-e" : "journal-s-" + r.by;
-        var editingRate = (r.kind === "ensemble" || mine) && rateEditing(it, where);
-        var editing = editingRate || (!state.readOnly && (r.kind === "ensemble" ? state.editDate === it.id : (mine && state.editSolo === it.id)));
-        var btn = '';
-        if (!state.readOnly && !editing && (r.kind === "ensemble" || mine)) {
-          btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
-          if (canRate(it)) btn += '<button type="button" class="btn-edit" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : '☆ Noter') + '</span></button>';
-        }
-        // Notes avec le prénom : toutes sur une séance ensemble, celle de la personne sur un visionnage solo
-        var rl = ratingsOf(it).filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
-        var shown = !rl.length ? '' : r.kind === "solo"
-          ? '<span class="tl-rates">sa note <span class="s">★ ' + fmtRate(rl[0].value) + '</span></span>'
-          : '<span class="tl-rates">' + (rl.length > 1 ? 'notes ' : 'note ') + rl.map(function (x) {
-              return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>';
-            }).join(' · ') + '</span>';
-        html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
-          tlDateHTML(r.date, avgRate(it)) +
-          '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
-          (it.year ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
-          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
-          (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
-          shown + seasonJournalHTML(it, r) + '</span>' +
-          '<span class="tl-act">' + btn + '</span>' +
-          (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
-          '</div>';
-      });
-      if (curMonth !== null) html += '</div></details>';
-      html += '</div>';
-    }
-    html += '</section></div>';
+    epRows = merged.map(function (g) { return g.group && g.items.length === 1 ? { it: g.it, kind: g.kind, by: g.by, date: g.date, touch: g.touch } : g; });
+    var doneRows = completionRows();
+    html += journalHTML("Journal des visionnages", "Films, saisons et séries terminées", filmRows.concat(doneRows), "m:");
+    html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", epRows.concat(doneRows), "e:");
+    html += '</div>';
     $("main").innerHTML = html;
   }
 
@@ -1321,6 +1236,136 @@ button { cursor: pointer; }
     if (!it.seasonEnd) return '';
     var l = ratingsFor(it, "season").filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
     return l.length ? '<span class="tl-rates">saison ' + l.map(function (x) { return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>'; }).join(' · ') + '</span>' : '';
+  }
+
+  // Saisons et séries terminées : ensemble (tous les épisodes vus ensemble) ou pour une personne
+  function completionRows() {
+    var rows = [], seasons = {}, shows = {};
+    state.items.forEach(function (i) {
+      if (i.kind !== "serie") return;
+      if (i.season) (seasons[i.season] = seasons[i.season] || []).push(i);
+      (shows[showOf(i)] = shows[showOf(i)] || []).push(i);
+    });
+    function maxStr(list) { return list.filter(Boolean).sort().pop() || ""; }
+    function add(kind, label, list, extra) {
+      var base = { done: kind, label: label, list: list, it: list[list.length - 1] };
+      Object.assign(base, extra || {});
+      if (list.every(function (i) { return i.seen; })) {
+        rows.push(Object.assign({ kind: "ensemble", date: maxStr(list.map(function (i) { return dayOf(i.seenAt); })), touch: maxStr(list.map(lastTouch)) }, base));
+        return;
+      }
+      var names = {};
+      list.forEach(function (i) { soloOf(i).forEach(function (x) { names[x.by] = true; }); });
+      Object.keys(names).forEach(function (n) {
+        if (!list.every(function (i) { return i.seen || soloOf(i).some(function (x) { return x.by === n; }); })) return;
+        var dates = list.map(function (i) { var m = soloOf(i).filter(function (x) { return x.by === n; })[0]; return m ? dayOf(m.date) : dayOf(i.seenAt); });
+        var at = list.map(function (i) { var m = soloOf(i).filter(function (x) { return x.by === n; })[0]; return m ? String(m.at || "") : lastTouch(i); });
+        rows.push(Object.assign({ kind: "solo", by: n, date: maxStr(dates), touch: maxStr(at) }, base));
+      });
+    }
+    var seasonsOfShow = {};
+    Object.keys(seasons).forEach(function (k) { var sh = showOf(seasons[k][0]); seasonsOfShow[sh] = (seasonsOfShow[sh] || 0) + 1; });
+    Object.keys(seasons).forEach(function (k) {
+      var l = seasons[k].sort(byOrder), sh = showOf(l[0]);
+      var single = seasonsOfShow[sh] === 1 && shows[sh].length === l.length;
+      add("season", l[0].seasonTitle || sh, l, { fin: l.filter(function (i) { return i.seasonEnd; })[0], alsoShow: single });
+    });
+    Object.keys(shows).forEach(function (sh) {
+      var l = shows[sh].slice().sort(byOrder), nS = seasonsOfShow[sh] || 0;
+      if (nS === 1 && l.every(function (i) { return i.season; })) return;   // déjà marquée sur la ligne de sa saison
+      add("show", sh, l);
+    });
+    return rows;
+  }
+  function doneRatings(r) {
+    // Saison : notes de saison ; série : moyenne des notes de saison de chacun
+    var per = {};
+    r.list.forEach(function (i) {
+      if (!i.seasonEnd) return;
+      ratingsFor(i, "season").forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per[q.by] = per[q.by] || []).push(q.value); });
+    });
+    return per;
+  }
+
+  function journalHTML(title, sub, rows, prefix) {
+    rows.sort(function (a, b) {
+      if (!!a.date !== !!b.date) return a.date ? -1 : 1;
+      return b.date.localeCompare(a.date) || b.touch.localeCompare(a.touch);
+    });
+    var html = '<section class="home-block"><header><h2>' + esc(title) + '</h2><span>' + esc(sub) + ' · ' + rows.length + ' ligne' + (rows.length > 1 ? 's' : '') + '</span></header>';
+    if (!rows.length) return html + '<div class="empty">Rien pour l\'instant.</div></section>';
+    html += '<div class="timeline">';
+    var me = getName(), curMonth = null;
+    var MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    rows.forEach(function (r) {
+      var it = r.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
+      var mk = r.date ? r.date.slice(0, 7) : "";
+      if (mk !== curMonth) {
+        if (curMonth !== null) html += '</div></details>';
+        curMonth = mk;
+        var label = !mk ? "Sans date" : mk.length === 4 ? mk + " · date exacte inconnue" : MOIS[Number(mk.slice(5, 7)) - 1] + " " + mk.slice(0, 4);
+        var nMonth = rows.filter(function (x) { return (x.date ? x.date.slice(0, 7) : "") === mk; }).length;
+        var fk = prefix + (mk || "none");
+        html += '<details class="tl-mon" data-fold="' + esc(fk) + '"' + (state.closedMonths[fk] ? '' : ' open') + '>' +
+          '<summary class="tl-month"><span>' + esc(label) + '</span><span class="tl-count">' + nMonth + '</span></summary><div class="tl-list">';
+      }
+      var who = r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>';
+      if (r.done) {
+        var per = doneRatings(r), names = Object.keys(per), all = [];
+        names.forEach(function (n) { all = all.concat(per[n]); });
+        var rates = names.length ? '<span class="tl-rates">' + (names.length > 1 ? 'notes ' : 'note ') + names.map(function (n) {
+          return '<b>' + esc(n) + '</b> <span class="s">★ ' + fmtRate(meanOf(per[n].map(function (v) { return { value: v }; }))) + '</span>';
+        }).join(' · ') + '</span>' : '';
+        html += '<div class="tl-row tl-done" style="--acc:' + acc + '">' +
+          tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) +
+          '<span class="tl-main"><strong>' + esc(r.label) + '</strong>' +
+          '<span class="tl-finish">' + (r.done === "show" ? 'Série terminée' : r.alsoShow ? 'Saison et série terminées' : 'Saison terminée') + '</span>' +
+          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates +
+          '</span><span class="tl-act"></span></div>';
+        return;
+      }
+      if (r.group) {
+        var eps = seasonEpisodes(it.season), ns = r.items.map(function (x) { return eps.indexOf(x) + 1; });
+        var per2 = {};
+        r.items.forEach(function (x) { ratingsOf(x).forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per2[q.by] = per2[q.by] || []).push(q.value); }); });
+        var names2 = Object.keys(per2);
+        var rates2 = names2.length ? '<span class="tl-rates">' + (names2.length > 1 ? 'notes ' : 'note ') + names2.map(function (b) {
+          return '<b>' + esc(b) + '</b> <span class="s">★ ' + fmtRate(per2[b].reduce(function (s2, v) { return s2 + v; }, 0) / per2[b].length) + '</span>';
+        }).join(' · ') + '</span>' : '';
+        html += '<div class="tl-row" style="--acc:' + acc + '">' +
+          tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) +
+          '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
+          '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
+          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 +
+          '</span><span class="tl-act"></span></div>';
+        return;
+      }
+      var mine = r.kind === "solo" && me && r.by === me;
+      var where = (r.kind === "ensemble" ? "journal-e" : "journal-s-" + r.by);
+      var editingRate = (r.kind === "ensemble" || mine) && rateEditing(it, where);
+      var editing = editingRate || (!state.readOnly && (r.kind === "ensemble" ? state.editDate === it.id : (mine && state.editSolo === it.id)));
+      var btn = '';
+      if (!state.readOnly && !editing && (r.kind === "ensemble" || mine)) {
+        btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
+        if (canRate(it)) btn += '<button type="button" class="btn-edit" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : '☆ Noter') + '</span></button>';
+      }
+      var rl = ratingsOf(it).filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
+      var shown = !rl.length ? '' : r.kind === "solo"
+        ? '<span class="tl-rates">sa note <span class="s">★ ' + fmtRate(rl[0].value) + '</span></span>'
+        : '<span class="tl-rates">' + (rl.length > 1 ? 'notes ' : 'note ') + rl.map(function (x) {
+            return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>';
+          }).join(' · ') + '</span>';
+      html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
+        tlDateHTML(r.date, avgRate(it)) +
+        '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
+        (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
+        (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + '</span>' +
+        '<span class="tl-act">' + btn + '</span>' +
+        (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
+        '</div>';
+    });
+    if (curMonth !== null) html += '</div></details>';
+    return html + '</div></section>';
   }
 
   // Colonne de gauche du journal : la date, et la note moyenne juste dessous
