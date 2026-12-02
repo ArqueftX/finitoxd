@@ -195,7 +195,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:05:17.416Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 8
     },
     {
       "id": "creature-commandos",
@@ -212,7 +213,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:05:23.874Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 7
     },
     {
       "id": "superman-2025",
@@ -246,7 +248,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:09:11.715Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 8
     },
     {
       "id": "supergirl",
@@ -277,7 +280,8 @@
       "order": 60,
       "seen": false,
       "seenAt": null,
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 8
     },
     {
       "id": "the-batman",
@@ -311,7 +315,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:09:22.797Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 8
     },
     {
       "id": "blade",
@@ -1353,7 +1358,8 @@
       "updatedAt": "2026-11-29T23:18:35.172Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "episodes": 8
     },
     {
       "id": "the-amazing-digital-circus-mx2gpn2g",
@@ -1372,7 +1378,8 @@
       "updatedAt": "2026-11-29T23:20:44.466Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "episodes": 9
     },
     {
       "id": "rubber-mx3t1o6x",
@@ -1503,7 +1510,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 8
     },
     {
       "id": "crystal-lake",
@@ -1519,7 +1527,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "episodes": 8
     }
   ]
 }

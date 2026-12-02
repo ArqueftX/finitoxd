@@ -231,7 +231,6 @@ button { cursor: pointer; }
 .star .h.l { left: 0; } .star .h.r { right: 0; }
 .star .h:focus-visible { outline: 2px solid var(--finito); outline-offset: 1px; }
 .rate-val { font-family: var(--mono); font-size: 13px; color: var(--ink); min-width: 52px; font-variant-numeric: tabular-nums; }
-.tl-rate { font-family: var(--mono); font-size: 11.5px; color: var(--finito); white-space: nowrap; }
 .sheet-intro { margin: 0; color: var(--muted); font-size: 14px; }
 
 .toast {
@@ -256,6 +255,33 @@ button { cursor: pointer; }
 .date-edit button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
 .date-edit button.save { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
 .date-edit button.unseen { color: var(--danger); border-color: color-mix(in oklab, var(--danger) 45%, var(--line)); }
+
+/* Épisodes */
+.eps-line { margin: 4px 0 0; }
+.eps-btn { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-family: var(--mono); font-size: 11.5px; color: var(--ink); cursor: pointer; }
+.eps-btn:hover { border-color: var(--acc, var(--finito)); }
+.eps-btn .bar-mini { display: inline-block; vertical-align: middle; width: 46px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 6px 1px 2px; overflow: hidden; }
+.eps-btn .bar-mini i { display: block; height: 100%; background: var(--finito); }
+.eps-btn .nx { color: var(--muted); }
+.eps-edit { row-gap: 10px; }
+.seg-mini { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.date-edit .seg-mini button { border: 0; border-radius: 0; background: none; color: var(--muted); }
+.date-edit .seg-mini button[aria-pressed="true"] { background: var(--finito); color: #16140f; font-weight: 600; }
+.ep-grid { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+.date-edit .ep { width: 38px; height: 34px; padding: 0; border-radius: 8px; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); background: var(--bg); }
+.date-edit .ep.ep-t { background: var(--finito); border-color: var(--finito); color: #16140f; font-weight: 600; }
+.date-edit .ep.ep-m { border-color: var(--finito); color: var(--finito); background: color-mix(in oklab, var(--finito) 14%, var(--bg)); }
+.date-edit .ep:hover { border-color: var(--ink); color: var(--ink); }
+.ep-help { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--muted); }
+.ep-help i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 8px; }
+.ep-help i.t { background: var(--finito); }
+.ep-help i.m { border: 1px solid var(--finito); background: color-mix(in oklab, var(--finito) 14%, var(--bg)); }
+.date-edit input.ep-count { width: 80px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.tl-ep { font-family: var(--mono); font-size: 11.5px; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+.tl-rates { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.tl-rates b { color: var(--ink); font-weight: 500; }
+.tl-rates .s { color: var(--finito); }
+#f-episodes-wrap[hidden] { display: none; }
 
 /* Accueil */
 .home { display: grid; gap: 34px; }
@@ -371,6 +397,10 @@ button { cursor: pointer; }
         <label for="f-kind-serie"><input id="f-kind-serie" type="radio" name="kind" value="serie"><span>Série</span></label>
       </div>
     </div>
+    <div class="field" id="f-episodes-wrap" hidden>
+      <label for="f-episodes">Nombre d'épisodes de la saison</label>
+      <input id="f-episodes" name="episodes" type="number" inputmode="numeric" min="1" max="500" placeholder="Facultatif, ex. 8">
+    </div>
     <div class="grid2">
       <div class="field">
         <label for="f-year">Année</label>
@@ -440,6 +470,9 @@ button { cursor: pointer; }
     editSolo: null,
     editRate: null,
     openFolds: {},
+    epsOpen: null,
+    epsMode: "ensemble",
+    pending: [],
     busy: {}
   };
   var db = null;
@@ -664,11 +697,61 @@ button { cursor: pointer; }
   }
   function rateEditing(it, where) { return !state.readOnly && state.editRate && state.editRate.id === it.id && state.editRate.where === where && canRate(it); }
 
+  function epsLineHTML(it) {
+    if (it.kind !== "serie") return '';
+    var N = epCount(it), me = getName();
+    if (state.readOnly) {
+      var t = 0; for (var k = 1; k <= N; k++) if (epT(it, k)) t++;
+      return N && t && !it.seen ? '<p class="eps-line who">Épisodes vus ensemble : <b>' + t + ' / ' + N + '</b></p>' : '';
+    }
+    if (doneForMe(it) && !epsOf(it).length) return '';
+    var label;
+    if (!N) label = '▸ Suivre les épisodes';
+    else {
+      var d = epsDoneFor(it, me), nx = nextEp(it, me);
+      label = (state.epsOpen === it.id ? '▾' : '▸') + ' Épisodes <span class="bar-mini"><i style="width:' + Math.round(d / N * 100) + '%"></i></span>' + d + ' / ' + N +
+        (nx ? ' <span class="nx">· prochain : ép. ' + nx + '</span>' : '');
+    }
+    return '<p class="eps-line"><button type="button" class="eps-btn" data-act="eps-open" data-id="' + esc(it.id) + '" aria-expanded="' + (state.epsOpen === it.id) + '">' + label + '</button></p>';
+  }
+
+  function epsEditorHTML(it) {
+    var N = epCount(it), me = getName(), id = esc(it.id);
+    if (!N) {
+      return '<div class="date-edit eps-edit">' +
+        '<label class="lbl" for="n-' + id + '">Nombre d\'épisodes de la saison</label>' +
+        '<input class="ep-count" type="number" inputmode="numeric" min="1" max="500" id="n-' + id + '">' +
+        '<button type="button" class="save" data-act="eps-count" data-id="' + id + '">Enregistrer</button>' +
+        '<button type="button" data-act="eps-close">Fermer</button></div>';
+    }
+    var mode = state.epsMode === "solo" ? "solo" : "ensemble", chips = '';
+    for (var k = 1; k <= N; k++) {
+      var t = epT(it, k), m = epBy(it, k, me);
+      var cls = t ? ' ep-t' : m ? ' ep-m' : '';
+      var tip = t ? 'vu ensemble' + (t.date ? ' le ' + fmtDate(t.date) : '') + ', cliquer pour retirer'
+        : m ? 'vu en solo' + (m.date ? ' le ' + fmtDate(m.date) : '') + ', cliquer pour retirer' : 'pas vu, cliquer pour cocher';
+      chips += '<button type="button" class="ep' + cls + '" data-act="ep-toggle" data-id="' + id + '" data-n="' + k + '" data-what="' + (t ? 't' : m ? 'm' : 'add') + '"' +
+        ' aria-pressed="' + !!(t || m) + '" aria-label="Épisode ' + k + ' : ' + esc(tip) + '" title="Épisode ' + k + ' : ' + esc(tip) + '">' + k + '</button>';
+    }
+    return '<div class="date-edit eps-edit">' +
+      '<span class="lbl">Vu</span>' +
+      '<span class="seg-mini" role="group" aria-label="Comment">' +
+      '<button type="button" data-act="eps-mode" data-v="ensemble" aria-pressed="' + (mode === "ensemble") + '">Ensemble</button>' +
+      '<button type="button" data-act="eps-mode" data-v="solo" aria-pressed="' + (mode === "solo") + '">En solo</button></span>' +
+      '<label class="lbl" for="e-' + id + '">le</label>' +
+      '<input type="date" id="e-' + id + '" value="' + todayStr() + '" max="' + todayStr() + '">' +
+      '<button type="button" data-act="eps-close">Fermer</button>' +
+      '<div class="ep-grid" role="group" aria-label="Épisodes">' + chips + '</div>' +
+      '<p class="ep-help"><i class="t"></i>vu ensemble<i class="m"></i>vu en solo par toi. Le dernier épisode coché enregistre la saison.</p>' +
+      '</div>';
+  }
+
   function ticketHTML(it, n, isNext, acc) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
     var editingSolo = !state.readOnly && state.editSolo === it.id && !!mySolo(it);
     var editingRate = rateEditing(it, "ticket");
+    var editingEps = !state.readOnly && state.epsOpen === it.id && it.kind === "serie";
     var stampInner = (it.together ? 'Vu ensemble' : 'Vu') + (it.seenAt ? '<small>' + esc(fmtDate(it.seenAt)) + '</small>' : '<small>date ?</small>');
     var stampCls = 'stamp' + (it.together ? ' together' : '');
     var act;
@@ -686,7 +769,7 @@ button { cursor: pointer; }
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
       act = main + (state.choose === it.id ? '' : del);
     }
-    return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo || editingRate ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
+    return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo || editingRate || editingEps ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
       '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? "Série" : "Film") + '</span></div>' +
       '<div class="body">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
       '<h4>' + esc(it.title) + '</h4>' +
@@ -695,9 +778,10 @@ button { cursor: pointer; }
       (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
       whoHTML(it) +
       ratesHTML(it, "ticket") +
+      epsLineHTML(it) +
       '</div>' +
       '<div class="act">' + act + '</div>' +
-      (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : editingRate ? rateEditorHTML(it) : '') +
+      (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : editingRate ? rateEditorHTML(it) : editingEps ? epsEditorHTML(it) : '') +
       '</article>';
   }
 
@@ -737,6 +821,7 @@ button { cursor: pointer; }
           '<p class="meta">' + meta + '</p>' +
           voHTML(it) +
           (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
+          (it.kind === "serie" && epCount(it) && epsDoneFor(it, getName()) ? '<p class="who">Prochain épisode : <b>' + nextEp(it, getName()) + ' / ' + epCount(it) + '</b></p>' : '') +
           (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return '<b>' + esc(x.by) + '</b>'; }).join(', ') + '</p>' : '') +
           (state.readOnly ? '' : seenButtonHTML(it)) +
           '</article>';
@@ -764,13 +849,22 @@ button { cursor: pointer; }
     state.items.forEach(function (it) {
       if (it.seen) rows.push({ it: it, kind: "ensemble", date: dayOf(it.seenAt), touch: lastTouch(it) });
       soloOf(it).forEach(function (x) { rows.push({ it: it, kind: "solo", by: x.by, date: dayOf(x.date), touch: String(x.at || lastTouch(it)) }); });
+      // Épisodes : regroupés par jour, ensemble ou par personne
+      var eg = {};
+      epsOf(it).forEach(function (e) {
+        var key = e.mode + "|" + (e.mode === "solo" ? e.by : "") + "|" + dayOf(e.date);
+        if (!eg[key]) { eg[key] = { it: it, kind: e.mode === "ensemble" ? "ep-ensemble" : "ep-solo", by: e.by, date: dayOf(e.date), touch: "", ns: [] }; rows.push(eg[key]); }
+        eg[key].ns.push(e.n);
+        if (String(e.at || "") > eg[key].touch) eg[key].touch = String(e.at || "");
+      });
     });
     rows.sort(function (a, b) {
       if (!!a.date !== !!b.date) return a.date ? -1 : 1;
       return b.date.localeCompare(a.date) || b.touch.localeCompare(a.touch);
     });
     var nGroup = rows.filter(function (r) { return r.kind === "ensemble"; }).length;
-    html += '<section class="home-block"><header><h2>Journal des visionnages</h2><span>' + nGroup + ' vu' + (nGroup > 1 ? 's' : '') + ' ensemble · ' + (rows.length - nGroup) + ' en solo</span></header>';
+    var nSolo = rows.filter(function (r) { return r.kind === "solo"; }).length;
+    html += '<section class="home-block"><header><h2>Journal des visionnages</h2><span>' + nGroup + ' vu' + (nGroup > 1 ? 's' : '') + ' ensemble · ' + nSolo + ' en solo</span></header>';
     if (!rows.length) {
       html += '<div class="empty">Rien de vu pour l\'instant.</div>';
     } else {
@@ -778,6 +872,16 @@ button { cursor: pointer; }
       var me = getName();
       rows.forEach(function (r) {
         var it = r.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
+        if (r.kind === "ep-ensemble" || r.kind === "ep-solo") {
+          html += '<div class="tl-row" style="--acc:' + acc + '">' +
+            '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
+            '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
+            '<span class="tl-ep">' + esc(epRange(r.ns)) + '</span>' +
+            (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
+            (r.kind === "ep-ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
+            '</span><span class="tl-act"></span></div>';
+          return;
+        }
         var mine = r.kind === "solo" && me && r.by === me;
         var where = r.kind === "ensemble" ? "journal-e" : "journal-s-" + r.by;
         var editingRate = (r.kind === "ensemble" || mine) && rateEditing(it, where);
@@ -787,17 +891,20 @@ button { cursor: pointer; }
           btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
           if (canRate(it)) btn += '<button type="button" class="btn-edit" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : '☆ Noter') + '</span></button>';
         }
-        // Note : moyenne du groupe sur une séance ensemble, note de la personne sur un visionnage solo
-        var shown = null;
-        if (r.kind === "ensemble") shown = avgRate(it);
-        else { var rr = ratingsOf(it).filter(function (x) { return x.by === r.by; })[0]; shown = rr ? rr.value : null; }
+        // Notes avec le prénom : toutes sur une séance ensemble, celle de la personne sur un visionnage solo
+        var rl = ratingsOf(it).filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
+        var shown = !rl.length ? '' : r.kind === "solo"
+          ? '<span class="tl-rates">sa note <span class="s">★ ' + fmtRate(rl[0].value) + '</span></span>'
+          : '<span class="tl-rates">' + (rl.length > 1 ? 'notes ' : 'note ') + rl.map(function (x) {
+              return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>';
+            }).join(' · ') + '</span>';
         html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
           '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
           '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
           (it.year ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
           (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
-          (shown ? '<span class="tl-rate">★ ' + fmtRate(shown) + '</span>' : '') + '</span>' +
+          shown + '</span>' +
           '<span class="tl-act">' + btn + '</span>' +
           (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
           '</div>';
@@ -806,6 +913,17 @@ button { cursor: pointer; }
     }
     html += '</section></div>';
     $("main").innerHTML = html;
+  }
+
+  // [1,2,3,5] → « Ép. 1–3, 5 »
+  function epRange(ns) {
+    ns = ns.slice().sort(function (a, b) { return a - b; });
+    var out = [], a = ns[0], b = ns[0];
+    for (var k = 1; k <= ns.length; k++) {
+      if (ns[k] === b + 1) { b = ns[k]; continue; }
+      out.push(a === b ? String(a) : a + "–" + b); a = b = ns[k];
+    }
+    return "Ép. " + out.join(", ");
   }
 
   function renderMain() {
@@ -882,6 +1000,8 @@ button { cursor: pointer; }
     var typed = open ? open.value : null, hadFocus = open && document.activeElement === open;
     var openS = state.editSolo ? document.getElementById("s-" + state.editSolo) : null;
     var typedS = openS ? openS.value : null;
+    var openE = state.epsOpen ? document.getElementById("e-" + state.epsOpen) : null;
+    var typedE = openE ? openE.value : null;
     if (state.editDate) {
       var ed = itemById(state.editDate);
       if (!ed || !ed.seen) state.editDate = null;
@@ -901,6 +1021,10 @@ button { cursor: pointer; }
       var again = document.getElementById("d-" + state.editDate);
       if (again) { again.value = typed; if (hadFocus) again.focus(); }
     }
+    if (typedE !== null && state.epsOpen) {
+      var againE = document.getElementById("e-" + state.epsOpen);
+      if (againE) againE.value = typedE;
+    }
     if (typedS !== null && state.editSolo) {
       var againS = document.getElementById("s-" + state.editSolo);
       if (againS) againS.value = typedS;
@@ -918,6 +1042,11 @@ button { cursor: pointer; }
   function dbStore(d) {
     return {
       update: function (id, f) { return d.doc("items/" + id).update(f); },
+      patch: function (id, fn) {
+        var it = clone(itemById(id) || {}); fn(it);
+        return d.doc("items/" + id).update({ eps: it.eps || [], episodes: it.episodes || null, seen: !!it.seen, seenAt: it.seenAt || null,
+          together: it.together || null, seenBy: it.seenBy || null, solo: soloOf(it), updatedAt: nowIso() });
+      },
       setRating: function (id, name, entry) {
         var it = itemById(id);
         var arr = ratingsOf(it || {}).filter(function (x) { return x.by !== name; });
@@ -1020,6 +1149,54 @@ button { cursor: pointer; }
     var r = ratingsOf(it); if (!r.length) return null;
     return r.reduce(function (a, x) { return a + x.value; }, 0) / r.length;
   }
+  // Épisodes d'une saison : episodes = nombre ; eps = [{ n, mode: "ensemble"|"solo", by, date, at }]
+  // « ensemble » : une entrée par épisode pour le groupe ; « solo » : une par personne et par épisode
+  function epsOf(it) {
+    return Array.isArray(it.eps) ? it.eps.filter(function (e) { return e && e.n >= 1 && (e.mode === "ensemble" || (e.mode === "solo" && e.by)); }) : [];
+  }
+  function epCount(it) { var n = Math.round(Number(it.episodes)); return n >= 1 && n <= 500 ? n : 0; }
+  function epT(it, n) { return epsOf(it).filter(function (e) { return e.n === n && e.mode === "ensemble"; })[0]; }
+  function epBy(it, n, name) { return epsOf(it).filter(function (e) { return e.n === n && e.mode === "solo" && e.by === name; })[0]; }
+  function epsDoneFor(it, name) {
+    var N = epCount(it), k = 0;
+    for (var n = 1; n <= N; n++) if (epT(it, n) || (name && epBy(it, n, name))) k++;
+    return k;
+  }
+  function nextEp(it, name) {
+    var N = epCount(it);
+    for (var n = 1; n <= N; n++) if (!epT(it, n) && !(name && epBy(it, n, name))) return n;
+    return 0;
+  }
+  function maxDay(list) { return list.map(function (e) { return dayOf(e.date); }).filter(Boolean).sort().pop() || null; }
+  // Coche (what = "add") ou décoche (what = "t" ensemble, "m" mon solo) un épisode, puis
+  // enregistre la saison quand tous les épisodes sont vus. Renvoie "ensemble", "solo" ou null.
+  function epsApply(i, name, n, what, mode, date) {
+    var eps = epsOf(i);
+    if (what === "t") eps = eps.filter(function (e) { return !(e.n === n && e.mode === "ensemble"); });
+    else if (what === "m") eps = eps.filter(function (e) { return !(e.n === n && e.mode === "solo" && e.by === name); });
+    else if (mode === "ensemble" && !epT(i, n)) {
+      eps = eps.filter(function (e) { return !(e.n === n && e.mode === "solo" && e.by === name); });
+      eps.push({ n: n, mode: "ensemble", by: name, date: date, at: nowIso() });
+    } else if (mode === "solo" && !epT(i, n) && !epBy(i, n, name)) eps.push({ n: n, mode: "solo", by: name, date: date, at: nowIso() });
+    i.eps = eps;
+    if (what !== "add") return null;
+    var N = epCount(i); if (!N) return null;
+    var tog = [], mine = [], allT = true, allMe = true;
+    for (var k = 1; k <= N; k++) {
+      var t = epT(i, k), m = epBy(i, k, name);
+      if (t) tog.push(t); else allT = false;
+      if (t || m) mine.push(t || m); else allMe = false;
+    }
+    if (allT && !i.seen) {
+      Object.assign(i, { seen: true, together: true, seenAt: maxDay(tog) || todayStr(), seenBy: name });
+      return "ensemble";
+    }
+    if (!allT && allMe && !i.seen && !soloOf(i).some(function (x) { return x.by === name; })) {
+      i.solo = soloOf(i).concat([{ by: name, date: maxDay(mine) || todayStr(), at: nowIso() }]);
+      return "solo";
+    }
+    return null;
+  }
   function normalizeItems(arr) { return (Array.isArray(arr) ? arr : []).map(normalizeItem); }
   // « Prochaine séance » propre à chacun : on saute ce qui est vu ensemble
   // et ce que la personne connectée a déjà vu en solo. Les compteurs restent ceux du groupe.
@@ -1030,6 +1207,9 @@ button { cursor: pointer; }
   function applyData(j) {
     state.tabs = Array.isArray(j.tabs) ? j.tabs : [];
     state.items = normalizeItems(j.items);
+    state.pending.forEach(function (p) {
+      state.items = state.items.map(function (i) { if (i.id !== p.id) return i; var c = clone(i); p.fn(c); return c; });
+    });
     state.staticDate = j.exportedAt || null;
     state.loadedTabs = state.loadedItems = true;
     state.dbStatus = "ok";
@@ -1074,6 +1254,15 @@ button { cursor: pointer; }
         return ghCommit(function (d) { d.items = d.items.filter(function (i) { return i.id !== id; }); }, msg);
       },
       // Relit data.json au moment d'écrire : le visionnage solo d'un pote n'est jamais écrasé
+      // Modification d'un titre appliquée sur la version la plus récente de data.json
+      patch: function (id, fn, msg) {
+        return ghCommit(function (d) {
+          d.items.forEach(function (i, k) {
+            if (i.id !== id) return;
+            var n = normalizeItem(clone(i)); fn(n); n.updatedAt = nowIso(); d.items[k] = n;
+          });
+        }, msg);
+      },
       // Relit data.json au moment d'écrire : la note d'un pote n'est jamais écrasée
       setRating: function (id, name, entry, msg) {
         return ghCommit(function (d) {
@@ -1184,6 +1373,41 @@ button { cursor: pointer; }
       .then(function () { delete state.busy[id]; });
   }
 
+  function epsWrite(id, fn, msg, done) {
+    if (!store || needName()) return;
+    var res, p = { id: id, fn: fn };
+    state.items = state.items.map(function (i) { if (i.id !== id) return i; var c = clone(i); res = fn(c); return c; });
+    state.pending.push(p);
+    render();
+    store.patch(id, fn, by(msg))
+      .then(function () { var m = done && done(res); if (m) toast(m); })
+      .catch(handleWriteError)
+      .then(function () { state.pending = state.pending.filter(function (x) { return x !== p; }); });
+  }
+  function toggleEp(id, n, what) {
+    var it = itemById(id);
+    if (!it || needName()) return;
+    var name = getName(); if (!name) return;
+    var input = document.getElementById("e-" + id), date = input && input.value;
+    if (what === "add" && date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Date invalide. Choisis-la dans le calendrier."); return; }
+    if (what === "add" && date > todayStr()) { toast("La date ne peut pas être dans le futur."); return; }
+    date = date || todayStr();
+    var mode = state.epsMode === "solo" ? "solo" : "ensemble";
+    var msg = (what === "add" ? "Épisode " + n + (mode === "solo" ? " vu en solo : " : " vu ensemble : ") : "Épisode " + n + " retiré : ") + it.title;
+    epsWrite(id, function (i) { return epsApply(i, name, n, what, mode, date); }, msg, function (r) {
+      if (r === "ensemble") { state.epsOpen = null; render(); return "Saison terminée : « " + it.title + " » vue ensemble. Tu peux la noter."; }
+      if (r === "solo") { state.epsOpen = null; render(); return "Saison terminée : « " + it.title + " » ajoutée à tes visionnages solo. Tu peux la noter."; }
+      return "";
+    });
+  }
+  function saveEpCount(id) {
+    var it = itemById(id), input = document.getElementById("n-" + id);
+    if (!it || !input) return;
+    var v = Math.round(Number(input.value));
+    if (!(v >= 1 && v <= 500)) { toast("Indique un nombre d'épisodes entre 1 et 500."); input.focus(); return; }
+    epsWrite(id, function (i) { i.episodes = v; return null; }, "Épisodes : " + it.title + " (" + v + ")", function () { return v + " épisodes enregistrés. Coche-les au fur et à mesure."; });
+  }
+
   function markSolo(id) {
     if (!store || state.busy[id] || needName()) return;
     var it = itemById(id);
@@ -1271,6 +1495,7 @@ button { cursor: pointer; }
     var cur = activeTabId();
     if (cur === "accueil") cur = (tabs.filter(function (t) { return t.id === "autre"; })[0] || tabs[0]).id;
     $("add-form").reset();
+    $("f-episodes-wrap").hidden = true;
     $("f-tab").value = cur;
     fillSectionSelect();
     $("form-error").hidden = true;
@@ -1293,6 +1518,8 @@ button { cursor: pointer; }
     var yearRaw = $("f-year").value.trim();
     var year = yearRaw ? Math.round(Number(yearRaw)) : null;
     if (yearRaw && !(year >= 1890 && year <= 2100)) { err.textContent = "L'année doit être comprise entre 1890 et 2100."; err.hidden = false; return; }
+    var epRaw = $("f-episodes").value.trim(), episodes = epRaw ? Math.round(Number(epRaw)) : null;
+    if (kind === "serie" && epRaw && !(episodes >= 1 && episodes <= 500)) { err.textContent = "Le nombre d'épisodes doit être compris entre 1 et 500."; err.hidden = false; return; }
     var maxOrder = 0;
     itemsOfTab(tabId).forEach(function (i) { maxOrder = Math.max(maxOrder, num(i.order, 0)); });
     var id = slug(title) + "-" + Date.now().toString(36);
@@ -1303,6 +1530,7 @@ button { cursor: pointer; }
       order: maxOrder + 10, seen: false, seenAt: null, addedAt: nowIso(), updatedAt: nowIso(),
       addedBy: getName() || null
     };
+    if (kind === "serie" && episodes) doc.episodes = episodes;
     $("submit-add").disabled = true;
     store.add(id, doc, by("Ajout : " + title))
       .then(function () {
@@ -1316,7 +1544,7 @@ button { cursor: pointer; }
 
   /* ---------- Événements ---------- */
   function goTo(id) {
-    state.confirmDel = null; state.editDate = null; state.editSolo = null; state.editRate = null; state.choose = null;
+    state.confirmDel = null; state.editDate = null; state.editSolo = null; state.editRate = null; state.epsOpen = null; state.choose = null;
     if ((location.hash || "").slice(1) === id) render(); else location.hash = id;
   }
   $("tabs").addEventListener("click", function (e) {
@@ -1352,6 +1580,7 @@ button { cursor: pointer; }
     if (g && !g.contains(e.relatedTarget)) { var it = itemById(state.editRate && state.editRate.id); var m = it && myRating(it); previewStars(g, m ? m.value : 0); }
   });
   $("main").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("ep-count")) { e.preventDefault(); saveEpCount(e.target.id.slice(2)); return; }
     if (e.key === "Enter" && e.target.matches('.date-edit input[type="date"]')) {
       e.preventDefault();
       if (e.target.id.indexOf("s-") === 0) saveSolo(e.target.id.slice(2)); else saveDate(e.target.id.slice(2));
@@ -1363,6 +1592,17 @@ button { cursor: pointer; }
     var b = e.target.closest("[data-act]");
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+    if (act === "eps-open") {
+      if (state.epsOpen === id) { state.epsOpen = null; render(); return; }
+      state.epsOpen = id; state.editDate = null; state.editSolo = null; state.editRate = null; state.confirmDel = null; state.choose = null; render();
+      var f = document.querySelector('.eps-edit .ep:not(.ep-t):not(.ep-m)') || document.querySelector('.eps-edit input');
+      if (f) f.focus();
+      return;
+    }
+    if (act === "eps-close") { state.epsOpen = null; render(); return; }
+    if (act === "eps-mode") { state.epsMode = b.getAttribute("data-v"); render(); return; }
+    if (act === "ep-toggle") { toggleEp(id, Number(b.getAttribute("data-n")), b.getAttribute("data-what")); return; }
+    if (act === "eps-count") { saveEpCount(id); return; }
     if (act === "rate-open") {
       state.editRate = { id: id, where: b.getAttribute("data-where") || "ticket" };
       state.editDate = null; state.editSolo = null; state.confirmDel = null; state.choose = null; render();
@@ -1407,6 +1647,7 @@ button { cursor: pointer; }
   Array.prototype.forEach.call(document.querySelectorAll('input[name="kind"]'), function (r) {
     r.addEventListener("change", function () {
       if (r.checked && r.value === "serie" && $("f-tab").value === "autre" && tabById("series")) { $("f-tab").value = "series"; fillSectionSelect(); }
+      if (r.checked) $("f-episodes-wrap").hidden = r.value !== "serie";
     });
   });
   $("add-form").addEventListener("submit", submitAdd);
