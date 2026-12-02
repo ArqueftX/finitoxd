@@ -656,12 +656,23 @@
       "section": null,
       "note": "La relance de 2005",
       "order": 10,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-12-02",
       "addedAt": "2026-11-20T23:18:21.516Z",
-      "updatedAt": "2026-12-02T15:15:44.065Z",
+      "updatedAt": "2026-12-02T15:16:00.697Z",
       "addedBy": "ArqueftX",
-      "episodes": 1
+      "episodes": 1,
+      "eps": [
+        {
+          "n": 1,
+          "mode": "ensemble",
+          "by": "ArqueftX",
+          "date": "2026-12-02",
+          "at": "2026-12-02T15:16:00.697Z"
+        }
+      ],
+      "together": true,
+      "seenBy": "ArqueftX"
     },
     {
       "id": "the-substance-mwpmmhmu",
