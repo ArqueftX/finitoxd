@@ -9493,7 +9493,11 @@
     },
     "Lanterns": {
       "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, légende des Green Lantern, sont deux policiers intergalactiques entraînés dans une sombre enquête sur Terre, alors qu’ils cherchent à élucider un meurtre au cœur des États-Unis.",
-      "wiki": []
+      "wiki": [],
+      "poster": "posters/lanterns-officielle.jpg",
+      "posters": [
+        "posters/lanterns-officielle.jpg"
+      ]
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham.",
