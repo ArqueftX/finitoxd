@@ -953,7 +953,11 @@ button { cursor: pointer; }
           (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
           (it.kind === "serie" && epCount(it) && epsDoneFor(it, getName()) ? '<p class="who">Prochain épisode : <b>' + nextEp(it, getName()) + ' / ' + epCount(it) + '</b></p>' : '') +
           (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return '<b>' + esc(x.by) + '</b>'; }).join(', ') + '</p>' : '') +
-          (state.readOnly ? '' : seenButtonHTML(it)) +
+          (state.readOnly ? '' : it.kind === "serie"
+            // Épisode : les deux choix tout de suite, comme pour les séries suivies épisode par épisode
+            ? '<div class="choose"><button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
+              (mySolo(it) ? '' : '<button type="button" class="btn-seen" data-act="seen-solo" data-id="' + esc(it.id) + '">En solo</button>') + '</div>'
+            : seenButtonHTML(it)) +
           '</article>';
       });
       html += '</div>';
