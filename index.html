@@ -282,6 +282,26 @@ button { cursor: pointer; }
 .tl-rates b { color: var(--ink); font-weight: 500; }
 .tl-rates .s { color: var(--finito); }
 #f-episodes-wrap[hidden] { display: none; }
+/* Note demandée juste après un visionnage */
+.rate-sheet { width: min(440px, 100%); text-align: center; justify-items: center; }
+.rate-sheet h2 { font-size: 24px; text-transform: none; font-weight: 800; letter-spacing: 0; line-height: 1.15; }
+.rate-kicker { margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--finito); }
+.rate-sheet .vo { justify-content: center; margin-top: -10px; }
+.rate-prompt { display: grid; justify-items: center; gap: 8px; }
+.rate-prompt .stars { gap: 6px; }
+.rate-prompt .star { width: 40px; height: 40px; }
+.rate-prompt .star::before, .rate-prompt .star::after { font-size: 40px; line-height: 40px; width: 40px; }
+.rate-prompt .star::after { width: 0; }
+.rate-prompt .star.f-half::after { width: 20px; }
+.rate-prompt .star.f-full::after { width: 40px; }
+.rate-prompt .rate-val { font-size: 15px; min-width: 0; }
+.rate-sheet .sheet-actions { justify-content: center; }
+.rate-steps { margin: 0; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.ep-rates { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.date-edit .ep-rates button { padding: 3px 9px; font-family: var(--mono); font-size: 12px; }
+.date-edit .ep-rates button.has { color: var(--finito); border-color: color-mix(in oklab, var(--finito) 50%, var(--line)); }
+.next-ep { margin: 2px 0 0; font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+.next-ep b { color: var(--acc, var(--finito)); font-weight: 500; }
 
 /* Accueil */
 .home { display: grid; gap: 34px; }
@@ -453,6 +473,21 @@ button { cursor: pointer; }
   </form>
 </div>
 
+<div class="overlay" id="rate-overlay" hidden>
+  <div class="sheet rate-sheet" role="dialog" aria-modal="true" aria-labelledby="rate-title">
+    <p class="rate-kicker" id="rate-kicker">Ta note</p>
+    <h2 id="rate-title"></h2>
+    <div id="rate-vo"></div>
+    <p class="sheet-intro" id="rate-sub"></p>
+    <div class="rate-prompt" id="rate-prompt"></div>
+    <p class="rate-steps" id="rate-steps" hidden></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="rate-remove" hidden>Retirer ma note</button>
+      <button type="button" class="btn-ghost" id="rate-skip">Passer</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -470,6 +505,7 @@ button { cursor: pointer; }
     editSolo: null,
     editRate: null,
     openFolds: {},
+    prompts: [],
     epsOpen: null,
     epsMode: "ensemble",
     pending: [],
@@ -697,6 +733,70 @@ button { cursor: pointer; }
   }
   function rateEditing(it, where) { return !state.readOnly && state.editRate && state.editRate.id === it.id && state.editRate.where === where && canRate(it); }
 
+  // File de notes à demander : { id, kind: "item" | "ep" | "season", n, kicker }
+  function askRatings(list) {
+    if (state.readOnly || !getName()) return;
+    state.prompts = state.prompts.concat(list.filter(Boolean));
+    showPrompt();
+  }
+  function promptFor(it, kind, n, kicker) { return it ? { id: it.id, kind: kind, n: n, kicker: kicker } : null; }
+  function seenPrompts(it, how) {
+    var l = [promptFor(it, "item", null, how)];
+    if (it.seasonEnd) l.push(promptFor(it, "season", null, "Fin de saison"));
+    return l;
+  }
+  function showPrompt() {
+    var p = state.prompts[0], ov = $("rate-overlay");
+    var it = p && itemById(p.id);
+    if (!p || !it) { state.prompts = []; ov.hidden = true; return; }
+    var mine = myRatingFor(it, p.kind, p.n), v = mine ? mine.value : 0, stars = '';
+    for (var k = 1; k <= 5; k++) {
+      stars += '<span class="star ' + (v >= k ? 'f-full' : v >= k - 0.5 ? 'f-half' : '') + '" data-star="' + k + '">' +
+        '<button type="button" class="h l" data-v="' + (k - 0.5) + '" aria-label="' + fmtRate(k - 0.5) + ' sur 5"></button>' +
+        '<button type="button" class="h r" data-v="' + k + '" aria-label="' + k + ' sur 5"></button></span>';
+    }
+    $("rate-kicker").textContent = p.kicker || "Ta note";
+    $("rate-title").textContent = p.kind === "season" ? (it.seasonTitle || it.title) : it.title;
+    $("rate-vo").innerHTML = p.kind === "season" ? '' : voHTML(it);
+    var isSeason = p.kind === "season" || p.kicker === "Fin de saison";
+    $("rate-sub").textContent = p.kind === "ep" ? "Ta note pour l'épisode " + p.n + " ?" : isSeason ? "Et ta note pour la saison entière ?" : "Ta note ?";
+    $("rate-prompt").innerHTML = '<span class="stars" role="group" aria-label="Ta note sur 5">' + stars + '</span><span class="rate-val">' + (v ? fmtRate(v) + ' / 5' : '— / 5') + '</span>';
+    $("rate-steps").hidden = state.prompts.length < 2;
+    $("rate-steps").textContent = state.prompts.length > 1 ? "Ensuite : " + (state.prompts[1].kind === "season" || state.prompts[1].kicker === "Fin de saison" ? "la note de la saison" : state.prompts[1].kind === "ep" ? "l'épisode " + state.prompts[1].n : "un autre titre") : "";
+    $("rate-skip").textContent = mine ? "Garder" : "Passer";
+    $("rate-remove").hidden = !mine;
+    var wasOpen = !ov.hidden;
+    ov.hidden = false;
+    var f = ov.querySelector('.h' + (v ? '[data-v="' + v + '"]' : ''));
+    if (f && !wasOpen) f.focus(); else if (f) f.focus();
+  }
+  function nextPrompt() { state.prompts.shift(); showPrompt(); }
+  function savePrompt(value) {
+    var p = state.prompts[0], it = p && itemById(p.id), name = getName();
+    if (!it || !name) { nextPrompt(); return; }
+    var what = p.kind === "ep" ? "épisode " + p.n + " de " + it.title : p.kind === "season" ? "saison " + (it.seasonTitle || it.title) : it.title;
+    epsWrite(it.id, function (i) { applyRating(i, p.kind, p.n, name, value); return null; },
+      value === null ? "Retrait note : " + what : "Note : " + what + " " + fmtRate(value) + "/5",
+      function () { return value === null ? "Ta note est retirée." : "Note enregistrée : " + fmtRate(value) + " / 5."; });
+    nextPrompt();
+  }
+  function closePrompts() { state.prompts = []; showPrompt(); }
+
+  function seasonRatesHTML(it) {
+    if (!it.seasonEnd) return '';
+    var list = ratingsFor(it, "season"), me = getName(), parts = [];
+    var editable = !state.readOnly && canRate(it);
+    if (!list.length && !editable) return '';
+    list.forEach(function (r) {
+      var label = '<b>' + esc(r.by) + '</b> ' + fmtRate(r.value) + '★';
+      parts.push(editable && me && r.by === me
+        ? '<button type="button" class="rate-me" data-act="rate-prompt" data-kind="season" data-id="' + esc(it.id) + '" title="Modifier ta note de la saison">' + label + '</button>'
+        : '<span>' + label + '</span>');
+    });
+    if (editable && !myRatingFor(it, "season")) parts.push('<button type="button" class="rate-add" data-act="rate-prompt" data-kind="season" data-id="' + esc(it.id) + '">☆ Noter la saison</button>');
+    return '<p class="rates"><span>Fin de saison :</span>' + parts.join('') + '</p>';
+  }
+
   function epsLineHTML(it) {
     if (it.kind !== "serie") return '';
     var N = epCount(it), me = getName();
@@ -714,6 +814,17 @@ button { cursor: pointer; }
         (nx ? ' <span class="nx">· prochain : ép. ' + nx + '</span>' : '');
     }
     return '<p class="eps-line"><button type="button" class="eps-btn" data-act="eps-open" data-id="' + esc(it.id) + '" aria-expanded="' + (state.epsOpen === it.id) + '">' + label + '</button></p>';
+  }
+
+  function epRatesRowHTML(it) {
+    var me = getName(), N = epCount(it), b = '';
+    for (var k = 1; k <= N; k++) {
+      if (!(epT(it, k) || epBy(it, k, me))) continue;
+      var r = myRatingFor(it, "ep", k);
+      b += '<button type="button" class="' + (r ? 'has' : '') + '" data-act="rate-prompt" data-kind="ep" data-n="' + k + '" data-id="' + esc(it.id) + '" aria-label="Noter l\'épisode ' + k + '">' +
+        k + ' ' + (r ? '★ ' + fmtRate(r.value) : '☆') + '</button>';
+    }
+    return b ? '<div class="ep-rates"><span>Tes notes :</span>' + b + '</div>' : '';
   }
 
   function epsEditorHTML(it) {
@@ -744,6 +855,7 @@ button { cursor: pointer; }
       '<button type="button" data-act="eps-close">Fermer</button>' +
       '<div class="ep-grid" role="group" aria-label="Épisodes">' + chips + '</div>' +
       '<p class="ep-help"><i class="t"></i>vu ensemble<i class="m"></i>vu en solo par toi. Le dernier épisode coché enregistre la saison.</p>' +
+      epRatesRowHTML(it) +
       '</div>';
   }
 
@@ -779,6 +891,7 @@ button { cursor: pointer; }
       (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
       whoHTML(it) +
       ratesHTML(it, "ticket") +
+      seasonRatesHTML(it) +
       epsLineHTML(it) +
       '</div>' +
       '<div class="act">' + act + '</div>' +
@@ -815,6 +928,22 @@ button { cursor: pointer; }
         }
         var it = n.item;
         var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
+        var N = it.kind === "serie" ? epCount(it) : 0;
+        if (N > 1) {
+          // Saison suivie épisode par épisode : on propose directement l'épisode suivant
+          var me = getName(), nx = nextEp(it, me) || 1;
+          var sec2 = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
+          html += '<article class="next-card" style="--acc:' + acc + '">' +
+            '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec2 ? ' · ' + esc(sec2.name) : '') + '</button>' +
+            '<h3>' + esc(it.title) + ' · ép. ' + nx + '</h3>' +
+            '<p class="meta">' + meta + '</p>' +
+            '<p class="next-ep">Épisode <b>' + nx + '</b> sur ' + N + (epsDoneFor(it, me) ? ' · ' + epsDoneFor(it, me) + ' déjà vu' + (epsDoneFor(it, me) > 1 ? 's' : '') : '') + '</p>' +
+            (state.readOnly ? '' : '<div class="choose">' +
+              '<button type="button" class="btn-seen together" data-act="next-ep" data-mode="ensemble" data-n="' + nx + '" data-id="' + esc(it.id) + '">Ép. ' + nx + ' vu ensemble</button>' +
+              '<button type="button" class="btn-seen" data-act="next-ep" data-mode="solo" data-n="' + nx + '" data-id="' + esc(it.id) + '">En solo</button></div>') +
+            '</article>';
+          return;
+        }
         var sec = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
         html += '<article class="next-card" style="--acc:' + acc + '">' +
           '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec ? ' · ' + esc(sec.name) : '') + '</button>' +
@@ -880,6 +1009,7 @@ button { cursor: pointer; }
             '<span class="tl-ep">' + esc(epRange(r.ns)) + '</span>' +
             (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
             (r.kind === "ep-ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
+            epGroupRatesHTML(it, r) +
             '</span><span class="tl-act"></span></div>';
           return;
         }
@@ -905,7 +1035,7 @@ button { cursor: pointer; }
           (it.year ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
           (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
-          shown + '</span>' +
+          shown + seasonJournalHTML(it, r) + '</span>' +
           '<span class="tl-act">' + btn + '</span>' +
           (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
           '</div>';
@@ -914,6 +1044,26 @@ button { cursor: pointer; }
     }
     html += '</section></div>';
     $("main").innerHTML = html;
+  }
+
+  // Notes des épisodes d'une ligne du journal : moyenne de chacun sur ces épisodes, avec son prénom
+  function epGroupRatesHTML(it, r) {
+    var per = {};
+    rlist(it.epRatings).forEach(function (x) {
+      if (r.ns.indexOf(x.n) < 0 || (r.kind === "ep-solo" && x.by !== r.by)) return;
+      (per[x.by] = per[x.by] || []).push(x.value);
+    });
+    var names = Object.keys(per);
+    if (!names.length) return '';
+    return '<span class="tl-rates">' + (names.length > 1 ? 'notes ' : 'note ') + names.map(function (b) {
+      var a = per[b].reduce(function (s, v) { return s + v; }, 0) / per[b].length;
+      return '<b>' + esc(b) + '</b> <span class="s">★ ' + fmtRate(a) + '</span>';
+    }).join(' · ') + '</span>';
+  }
+  function seasonJournalHTML(it, r) {
+    if (!it.seasonEnd) return '';
+    var l = ratingsFor(it, "season").filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
+    return l.length ? '<span class="tl-rates">saison ' + l.map(function (x) { return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>'; }).join(' · ') + '</span>' : '';
   }
 
   // [1,2,3,5] → « Ép. 1–3, 5 »
@@ -1046,7 +1196,8 @@ button { cursor: pointer; }
       patch: function (id, fn) {
         var it = clone(itemById(id) || {}); fn(it);
         return d.doc("items/" + id).update({ eps: it.eps || [], episodes: it.episodes || null, seen: !!it.seen, seenAt: it.seenAt || null,
-          together: it.together || null, seenBy: it.seenBy || null, solo: soloOf(it), updatedAt: nowIso() });
+          together: it.together || null, seenBy: it.seenBy || null, solo: soloOf(it), ratings: rlist(it.ratings),
+          epRatings: rlist(it.epRatings), seasonRatings: rlist(it.seasonRatings), updatedAt: nowIso() });
       },
       setRating: function (id, name, entry) {
         var it = itemById(id);
@@ -1198,6 +1349,20 @@ button { cursor: pointer; }
     }
     return null;
   }
+  // Notes d'épisode (epRatings : { n, by, value, at }) et de saison (seasonRatings, sur le dernier épisode d'une saison)
+  function rlist(arr) { return Array.isArray(arr) ? arr.filter(function (r) { return r && r.by && validRate(r.value); }) : []; }
+  function ratingField(kind) { return kind === "ep" ? "epRatings" : kind === "season" ? "seasonRatings" : "ratings"; }
+  function ratingsFor(it, kind, n) {
+    var l = rlist(it[ratingField(kind)]);
+    return kind === "ep" ? l.filter(function (r) { return r.n === n; }) : l;
+  }
+  function myRatingFor(it, kind, n) { var me = getName(); return me ? ratingsFor(it, kind, n).filter(function (r) { return r.by === me; })[0] : null; }
+  function applyRating(i, kind, n, name, value) {
+    var f = ratingField(kind);
+    var arr = rlist(i[f]).filter(function (r) { return !(r.by === name && (kind !== "ep" || r.n === n)); });
+    if (value !== null) { var e = { by: name, value: value, at: nowIso() }; if (kind === "ep") e.n = n; arr.push(e); }
+    i[f] = arr;
+  }
   function normalizeItems(arr) { return (Array.isArray(arr) ? arr : []).map(normalizeItem); }
   // « Prochaine séance » propre à chacun : on saute ce qui est vu ensemble
   // et ce que la personne connectée a déjà vu en solo. Les compteurs restent ceux du groupe.
@@ -1330,6 +1495,7 @@ button { cursor: pointer; }
     var fields = { seen: nowSeen, seenAt: nowSeen ? todayStr() : null, seenBy: nowSeen ? (getName() || null) : null,
       together: nowSeen ? true : null, updatedAt: nowIso() };
     render();
+    if (nowSeen) askRatings(seenPrompts(it, "Vu ensemble"));
     store.update(id, fields, by((nowSeen ? "Vu ensemble : " : "À voir : ") + it.title))
       .then(function () { if (nowSeen) toast("« " + it.title + " » vu ensemble aujourd'hui. Clique sur le tampon pour changer la date."); })
       .catch(handleWriteError)
@@ -1384,22 +1550,27 @@ button { cursor: pointer; }
       .then(function () { var m = done && done(res); if (m) toast(m); })
       .catch(handleWriteError)
       .then(function () { state.pending = state.pending.filter(function (x) { return x !== p; }); });
+    return res;
   }
   function toggleEp(id, n, what) {
-    var it = itemById(id);
-    if (!it || needName()) return;
-    var name = getName(); if (!name) return;
     var input = document.getElementById("e-" + id), date = input && input.value;
     if (what === "add" && date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Date invalide. Choisis-la dans le calendrier."); return; }
     if (what === "add" && date > todayStr()) { toast("La date ne peut pas être dans le futur."); return; }
-    date = date || todayStr();
-    var mode = state.epsMode === "solo" ? "solo" : "ensemble";
+    logEp(id, n, what, state.epsMode === "solo" ? "solo" : "ensemble", date || todayStr());
+  }
+  // Coche ou décoche un épisode ; après un épisode coché, demande sa note (puis celle de la saison si elle est finie)
+  function logEp(id, n, what, mode, date) {
+    var it = itemById(id);
+    if (!it || needName()) return;
+    var name = getName(); if (!name) return;
     var msg = (what === "add" ? "Épisode " + n + (mode === "solo" ? " vu en solo : " : " vu ensemble : ") : "Épisode " + n + " retiré : ") + it.title;
-    epsWrite(id, function (i) { return epsApply(i, name, n, what, mode, date); }, msg, function (r) {
-      if (r === "ensemble") { state.epsOpen = null; render(); return "Saison terminée : « " + it.title + " » vue ensemble. Tu peux la noter."; }
-      if (r === "solo") { state.epsOpen = null; render(); return "Saison terminée : « " + it.title + " » ajoutée à tes visionnages solo. Tu peux la noter."; }
-      return "";
+    var r = epsWrite(id, function (i) { return epsApply(i, name, n, what, mode, date); }, msg, function (res) {
+      return res === "ensemble" ? "Saison terminée : « " + it.title + " » vue ensemble."
+        : res === "solo" ? "Saison terminée : « " + it.title + " » ajoutée à tes visionnages solo." : "";
     });
+    if (r) { state.epsOpen = null; render(); }
+    if (what === "add") askRatings([promptFor(it, "ep", n, "Épisode " + n + (mode === "solo" ? " · vu en solo" : " · vu ensemble")),
+      r ? promptFor(it, "item", null, "Fin de saison") : null]);
   }
   function saveEpCount(id) {
     var it = itemById(id), input = document.getElementById("n-" + id);
@@ -1416,6 +1587,7 @@ button { cursor: pointer; }
     state.choose = null;
     soloWrite(id, { by: getName(), date: todayStr(), at: nowIso() }, "Vu en solo : " + it.title,
       "« " + it.title + " » vu en solo aujourd'hui. Clique sur ton prénom pour changer la date.");
+    askRatings(seenPrompts(it, "Vu en solo"));
   }
   function saveSolo(id) {
     if (!store || state.busy[id] || needName()) return;
@@ -1593,6 +1765,8 @@ button { cursor: pointer; }
     var b = e.target.closest("[data-act]");
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+    if (act === "rate-prompt") { askRatings([promptFor(itemById(id), b.getAttribute("data-kind"), Number(b.getAttribute("data-n")) || null, b.getAttribute("data-kind") === "season" ? "Fin de saison" : null)]); return; }
+    if (act === "next-ep") { logEp(id, Number(b.getAttribute("data-n")), "add", b.getAttribute("data-mode"), todayStr()); return; }
     if (act === "eps-open") {
       if (state.epsOpen === id) { state.epsOpen = null; render(); return; }
       state.epsOpen = id; state.editDate = null; state.editSolo = null; state.editRate = null; state.confirmDel = null; state.choose = null; render();
@@ -1657,6 +1831,27 @@ button { cursor: pointer; }
     if (e.key !== "Escape") return;
     if (!$("overlay").hidden) closeAdd();
     if (!$("gh-overlay").hidden) closeGh();
+    if (!$("rate-overlay").hidden) nextPrompt();
+  });
+  // Fenêtre de note
+  $("rate-overlay").addEventListener("click", function (e) {
+    if (e.target === $("rate-overlay")) { closePrompts(); return; }
+    var h = e.target.closest(".h"); if (h) { savePrompt(Number(h.getAttribute("data-v"))); return; }
+  });
+  $("rate-skip").addEventListener("click", nextPrompt);
+  $("rate-remove").addEventListener("click", function () { savePrompt(null); });
+  $("rate-overlay").addEventListener("mouseover", function (e) {
+    var h = e.target.closest(".h"); if (h) previewStars(h.closest(".stars"), Number(h.getAttribute("data-v")));
+  });
+  $("rate-overlay").addEventListener("focusin", function (e) {
+    var h = e.target.closest(".h"); if (h && h.matches(":focus-visible")) previewStars(h.closest(".stars"), Number(h.getAttribute("data-v")));
+  });
+  $("rate-overlay").addEventListener("mouseout", function (e) {
+    var g = e.target.closest(".stars");
+    if (g && !g.contains(e.relatedTarget)) {
+      var p = state.prompts[0], it = p && itemById(p.id), m = it && myRatingFor(it, p.kind, p.n);
+      previewStars(g, m ? m.value : 0);
+    }
   });
 
   /* ---------- Connexion GitHub ---------- */
