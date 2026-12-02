@@ -430,6 +430,10 @@ button { cursor: pointer; }
 .tl-mon > summary:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
 .tl-count { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .timeline > .tl-mon:first-child .tl-month { margin-top: 4px; }
+.j-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; display: inline-flex; align-items: baseline; gap: 10px; }
+.j-toggle:hover { color: var(--finito); }
+.j-toggle:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
+.j-arrow { color: var(--finito); font-size: .7em; }
 .tl-finish { font-family: var(--mono); font-size: 11.5px; color: #16140f; background: var(--acc); border-radius: 999px; padding: 1px 8px; }
 .tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
@@ -599,6 +603,7 @@ button { cursor: pointer; }
     editRate: null,
     openFolds: {},
     prompts: [],
+    journalFull: {},
     shows: {},
     seasonsMeta: {},
     closedMonths: (function () { try { return JSON.parse(localStorage.getItem("wpf-closed-months") || "{}") || {}; } catch (e) { return {}; } })(),
@@ -1292,7 +1297,14 @@ button { cursor: pointer; }
       if (!!a.date !== !!b.date) return a.date ? -1 : 1;
       return b.date.localeCompare(a.date) || b.touch.localeCompare(a.touch);
     });
-    var html = '<section class="home-block"><header><h2>' + esc(title) + '</h2><span>' + esc(sub) + ' · ' + rows.length + ' ligne' + (rows.length > 1 ? 's' : '') + '</span></header>';
+    // Les 5 dernières entrées ; un clic sur le titre affiche tout
+    var full = !!state.journalFull[prefix], LIMIT = 5, total = rows.length;
+    if (!full) rows = rows.slice(0, LIMIT);
+    var more = total > LIMIT;
+    var html = '<section class="home-block"><header><h2>' +
+      (more ? '<button type="button" class="j-toggle" data-act="journal-toggle" data-j="' + esc(prefix) + '" aria-expanded="' + full + '">' +
+        '<span class="j-arrow">' + (full ? '▾' : '▸') + '</span>' + esc(title) + '</button>' : esc(title)) + '</h2>' +
+      '<span>' + esc(sub) + ' · ' + (more ? (full ? 'tout (' + total + ')' : LIMIT + ' dernières sur ' + total) : total + ' ligne' + (total > 1 ? 's' : '')) + '</span></header>';
     if (!rows.length) return html + '<div class="empty">Rien pour l\'instant.</div></section>';
     html += '<div class="timeline">';
     var me = getName(), curMonth = null;
@@ -2229,6 +2241,14 @@ button { cursor: pointer; }
     var g = e.target.closest("[data-tab]");
     if (g) { goTo(g.getAttribute("data-tab")); return; }
     var b = e.target.closest("[data-act]");
+    if (b && b.getAttribute("data-act") === "journal-toggle") {
+      var jk = b.getAttribute("data-j");
+      state.journalFull[jk] = !state.journalFull[jk];
+      render();
+      var again = document.querySelector('[data-act="journal-toggle"][data-j="' + jk + '"]');
+      if (again) again.focus();
+      return;
+    }
     if (b && b.getAttribute("data-act") === "goto-order") {
       var o = document.getElementById("ordre-visionnage");
       if (o) { o.scrollIntoView({ behavior: "smooth", block: "start" }); o.focus({ preventScroll: true }); }
