@@ -824,18 +824,18 @@
       "section": null,
       "note": null,
       "order": 60.02,
-      "seen": true,
-      "seenAt": "2026-12-02",
+      "seen": false,
+      "seenAt": null,
       "addedAt": null,
-      "updatedAt": "2026-12-02T16:46:22.126Z",
+      "updatedAt": "2026-12-02T16:46:40.493Z",
       "addedBy": "ArqueftX",
       "airDate": "2026-08-23",
       "season": "lanterns-s1",
       "seasonTitle": "Lanterns — Saison 1",
       "vo": "Trust Fall",
       "show": "Lanterns",
-      "seenBy": "ArqueftX",
-      "together": true
+      "seenBy": null,
+      "together": null
     },
     {
       "id": "lanterns-s1-e03",
