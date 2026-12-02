@@ -162,7 +162,8 @@
           "value": 2,
           "at": "2026-12-02T14:52:11.536Z"
         }
-      ]
+      ],
+      "synopsis": "Quatre histoires inspirées de faits divers dans la Chine contemporaine : un mineur révolté par la corruption, un travailleur migrant, une hôtesse d'accueil humiliée, un jeune ouvrier à bout. Quatre explosions de violence face aux injustices."
     },
     {
       "id": "zodiac",
@@ -186,7 +187,8 @@
           "value": 4,
           "at": "2026-12-02T14:51:54.624Z"
         }
-      ]
+      ],
+      "synopsis": "À San Francisco, à partir de 1969, un tueur en série se faisant appeler le Zodiaque nargue la police et la presse avec des lettres codées. Un dessinateur, un journaliste et un inspecteur deviennent obsédés par l'enquête pendant des années."
     },
     {
       "id": "fruitvale-station",
@@ -217,7 +219,8 @@
           "value": 5,
           "at": "2026-12-02T14:50:23.420Z"
         }
-      ]
+      ],
+      "synopsis": "La dernière journée de 2008 d'Oscar Grant, 22 ans, à Oakland : sa famille, sa fille, ses bonnes résolutions, jusqu'à une nuit dans une station de métro. D'après une histoire vraie."
     },
     {
       "id": "peacemaker-s1-e01",
@@ -580,7 +583,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:09:09.841Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Superman, journaliste au Daily Planet sous le nom de Clark Kent, essaie de concilier son héritage kryptonien et ses valeurs humaines, pendant que Lex Luthor monte l'opinion contre lui. Le premier film du nouvel univers DC."
     },
     {
       "id": "peacemaker-s2-e01",
@@ -782,7 +786,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:10:52.211Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Kara Zor-El, la cousine de Superman, plus désabusée que lui, croise la route de Ruthye, une jeune fille qui veut venger son père. Elles partent ensemble à travers l'espace."
     },
     {
       "id": "lanterns-s1-e01",
@@ -996,7 +1001,8 @@
       "together": true,
       "updatedAt": "2026-11-20T21:09:20.329Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Pendant sa deuxième année de justicier, Batman traque le Sphinx, un tueur qui s'en prend à l'élite de Gotham et laisse des énigmes derrière lui. L'enquête le mène au cœur de la corruption de la ville… et de sa propre famille."
     },
     {
       "id": "the-penguin-e01",
@@ -1190,7 +1196,8 @@
       "updatedAt": "2026-11-20T21:10:54.395Z",
       "together": true,
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Mi-homme mi-vampire, Blade chasse les vampires qui contrôlent en secret le monde de la nuit, et affronte Deacon Frost, qui veut réveiller un dieu du sang."
     },
     {
       "id": "blade-2",
@@ -1207,7 +1214,8 @@
       "seenBy": "ArqueftX",
       "updatedAt": "2026-11-20T21:10:57.815Z",
       "together": true,
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Une nouvelle race de mutants, les Faucheurs, s'attaque aussi bien aux humains qu'aux vampires. Blade doit faire équipe avec un commando de vampires pour les arrêter."
     },
     {
       "id": "blade-trinity",
@@ -1224,7 +1232,8 @@
       "updatedAt": "2026-11-20T21:11:16.816Z",
       "together": true,
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Piégé par les vampires et recherché par le FBI, Blade s'allie aux Nightstalkers, un groupe de chasseurs, contre Dracula ressuscité."
     },
     {
       "id": "4-fantastiques-2005",
@@ -1242,7 +1251,8 @@
       "updatedAt": "2026-11-20T21:10:49.895Z",
       "seenBy": "ArqueftX",
       "vo": "Fantastic Four",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Après une expédition spatiale exposée à un nuage cosmique, quatre astronautes obtiennent des pouvoirs : élasticité, invisibilité, feu et force de pierre. Victor Von Fatalis, lui aussi touché, devient leur ennemi."
     },
     {
       "id": "4-fantastiques-surfer",
@@ -1260,7 +1270,8 @@
       "updatedAt": "2026-11-20T21:03:10.623Z",
       "together": true,
       "vo": "Fantastic Four: Rise of the Silver Surfer",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Alors que Red et Jane préparent leur mariage, un mystérieux Surfer d'Argent sème le chaos sur Terre, annonçant l'arrivée d'une menace capable de dévorer des planètes."
     },
     {
       "id": "daredevil-2003",
@@ -1277,7 +1288,8 @@
       "updatedAt": "2026-11-20T21:11:05.973Z",
       "together": true,
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Avocat aveugle le jour, justicier la nuit, Matt Murdock affronte le Caïd et son tueur Bullseye, tout en tombant amoureux d'Elektra."
     },
     {
       "id": "elektra",
@@ -1294,7 +1306,8 @@
       "updatedAt": "2026-11-20T21:11:26.968Z",
       "together": true,
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Ramenée d'entre les morts et devenue tueuse à gages, Elektra refuse un contrat et protège un père et sa fille traqués par la Main, une organisation de ninjas."
     },
     {
       "id": "hulk-2003",
@@ -1311,7 +1324,8 @@
       "addedBy": "ArqueftX",
       "seenBy": null,
       "together": null,
-      "updatedAt": "2026-12-02T15:19:37.084Z"
+      "updatedAt": "2026-12-02T15:19:37.084Z",
+      "synopsis": "Le scientifique Bruce Banner est exposé à des rayons gamma lors d'un accident. Depuis, la colère le transforme en géant vert incontrôlable, que l'armée veut capturer."
     },
     {
       "id": "punisher-2004",
@@ -1325,7 +1339,8 @@
       "order": 90,
       "seen": false,
       "seenAt": null,
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Après le massacre de toute sa famille par un caïd de Tampa, l'agent du FBI Frank Castle se transforme en justicier implacable : le Punisher."
     },
     {
       "id": "punisher-war-zone",
@@ -1339,7 +1354,8 @@
       "order": 100,
       "seen": false,
       "seenAt": null,
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Frank Castle continue sa guerre contre la mafia de New York. Il défigure un gangster qui revient sous le nom de Jigsaw, bien décidé à se venger."
     },
     {
       "id": "4-fantastiques-2015",
@@ -1355,7 +1371,8 @@
       "seenAt": null,
       "vo": "Fantastic Four",
       "updatedAt": null,
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "De jeunes scientifiques mettent au point une machine de téléportation vers une autre dimension. L'expérience tourne mal et les transforme profondément."
     },
     {
       "id": "carlitos-way",
@@ -1372,7 +1389,8 @@
       "addedAt": "2026-11-20T20:12:00Z",
       "vo": "Carlito's Way",
       "updatedAt": "2026-11-20T20:12:00Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Sorti de prison grâce à son avocat, l'ancien caïd portoricain Carlito Brigante veut se ranger et partir avec la femme qu'il aime. Mais son passé et sa loyauté envers son avocat le rattrapent."
     },
     {
       "id": "the-amazing-bulk",
@@ -1388,7 +1406,8 @@
       "seenAt": null,
       "addedAt": "2026-11-20T20:15:00Z",
       "updatedAt": "2026-11-20T20:15:00Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Un jeune scientifique teste une formule sur lui-même pour impressionner le père de sa fiancée, et se transforme en géant violet. Un nanar culte aux effets spéciaux mémorables."
     },
     {
       "id": "man-of-steel",
@@ -1404,7 +1423,8 @@
       "seenAt": null,
       "addedAt": "2026-11-20T20:16:00Z",
       "updatedAt": "2026-11-20T20:15:55Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Envoyé sur Terre bébé depuis Krypton, Clark Kent grandit en cachant ses pouvoirs. Quand le général Zod arrive pour transformer la Terre, il doit assumer son rôle de Superman."
     },
     {
       "id": "batman-v-superman",
@@ -1421,7 +1441,8 @@
       "addedAt": "2026-11-20T20:37:00Z",
       "vo": "Batman v Superman: Dawn of Justice",
       "updatedAt": "2026-11-20T20:37:00Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Batman voit en Superman une menace pour l'humanité, pendant que Lex Luthor manipule les deux héros pour qu'ils s'affrontent."
     },
     {
       "id": "arrival-mwplkfqj",
@@ -1438,7 +1459,8 @@
       "addedAt": "2026-11-20T23:15:24.715Z",
       "updatedAt": "2026-11-20T23:15:24.715Z",
       "addedBy": "ReoZ",
-      "vo": "Arrival"
+      "vo": "Arrival",
+      "synopsis": "Douze vaisseaux extraterrestres se posent autour du globe. La linguiste Louise Banks est chargée de comprendre leur langage avant qu'un conflit n'éclate."
     },
     {
       "id": "buddy-mwplln2r",
@@ -1454,7 +1476,8 @@
       "seenAt": null,
       "addedAt": "2026-11-20T23:16:20.883Z",
       "updatedAt": "2026-11-20T23:16:20.883Z",
-      "addedBy": "ReoZ"
+      "addedBy": "ReoZ",
+      "synopsis": "Buddy, la licorne orange d'une émission pour enfants, apprend la gentillesse à ses jeunes amis. Mais quand une petite fille refuse de jouer le jeu, ce monde trop parfait se fissure. Comédie d'horreur."
     },
     {
       "id": "i-see-you-mwplmwa9",
@@ -1470,7 +1493,8 @@
       "seenAt": null,
       "addedAt": "2026-11-20T23:17:19.473Z",
       "updatedAt": "2026-11-20T23:17:19.473Z",
-      "addedBy": "ReoZ"
+      "addedBy": "ReoZ",
+      "synopsis": "Dans une petite ville où un enfant a disparu, l'inspecteur chargé de l'enquête et sa famille vivent des événements de plus en plus étranges dans leur propre maison."
     },
     {
       "id": "cloudy-with-a-chance-of-meatballs-mwplnga2",
@@ -1487,7 +1511,8 @@
       "addedAt": "2026-11-20T23:17:45.386Z",
       "updatedAt": "2026-11-20T23:17:45.386Z",
       "addedBy": "ReoZ",
-      "vo": "Cloudy with a Chance of Meatballs"
+      "vo": "Cloudy with a Chance of Meatballs",
+      "synopsis": "Flint Lockwood, inventeur malchanceux, crée une machine qui transforme l'eau en nourriture. Bientôt, il pleut des hamburgers sur sa petite île… et la météo s'emballe."
     },
     {
       "id": "cloudy-with-a-chance-of-meatballs-2-mwplo1n0",
@@ -1504,7 +1529,8 @@
       "addedAt": "2026-11-20T23:18:13.068Z",
       "updatedAt": "2026-11-20T23:18:13.068Z",
       "addedBy": "ReoZ",
-      "vo": "Cloudy with a Chance of Meatballs 2"
+      "vo": "Cloudy with a Chance of Meatballs 2",
+      "synopsis": "Flint retourne sur son île, où sa machine fabrique désormais des animaux-nourriture vivants, les Miam-nimaux, pendant qu'un célèbre inventeur cache ses vraies intentions."
     },
     {
       "id": "the-substance-mwpmmhmu",
@@ -1520,7 +1546,8 @@
       "seenAt": null,
       "addedAt": "2026-11-20T23:45:00.102Z",
       "updatedAt": "2026-11-20T23:45:00.102Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Une star de l'aérobic vieillissante, écartée de la télé, essaie une substance mystérieuse qui crée une version plus jeune d'elle-même. Les deux corps doivent se partager le temps, avec des règles très strictes."
     },
     {
       "id": "the-thing-mwpmrw0y",
@@ -1536,7 +1563,8 @@
       "seenAt": null,
       "addedAt": "2026-11-20T23:49:12.034Z",
       "updatedAt": "2026-11-20T23:49:12.034Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "En Antarctique, une équipe scientifique recueille un chien qui fuyait une base norvégienne. Ils découvrent qu'une créature capable d'imiter n'importe quel être vivant s'est glissée parmi eux."
     },
     {
       "id": "heredite",
@@ -1553,7 +1581,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T20:56:25Z",
       "updatedAt": "2026-11-21T20:56:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Après la mort de sa grand-mère, une famille voit des événements de plus en plus terrifiants s'abattre sur elle, comme si un héritage maudit se transmettait."
     },
     {
       "id": "suicide-squad-2016",
@@ -1569,7 +1598,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Amanda Waller réunit des super-vilains emprisonnés, dont Harley Quinn et Deadshot, pour une mission suicide contre une menace surnaturelle."
     },
     {
       "id": "wonder-woman-2017",
@@ -1585,7 +1615,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Diana, princesse amazone, quitte son île pour la première fois quand un pilote s'y écrase, et part en pleine Première Guerre mondiale pour arrêter Arès, le dieu de la guerre."
     },
     {
       "id": "aquaman-2018",
@@ -1601,7 +1632,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Arthur Curry, mi-humain mi-Atlante, doit revendiquer le trône d'Atlantide pour empêcher son demi-frère de déclarer la guerre au monde de la surface."
     },
     {
       "id": "shazam-2019",
@@ -1617,7 +1649,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Billy Batson, un ado placé en famille d'accueil, reçoit d'un sorcier le pouvoir de se transformer en super-héros adulte en prononçant un seul mot : « Shazam ! »."
     },
     {
       "id": "birds-of-prey",
@@ -1634,7 +1667,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Après sa rupture avec le Joker, Harley Quinn n'est plus protégée à Gotham. Elle fait équipe avec d'autres femmes pour protéger une jeune pickpocket d'un caïd."
     },
     {
       "id": "wonder-woman-1984",
@@ -1650,7 +1684,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "En 1984, Diana travaille au Smithsonian quand une pierre antique capable d'exaucer les vœux tombe entre les mains d'un homme d'affaires ambitieux."
     },
     {
       "id": "zack-snyders-justice-league",
@@ -1666,7 +1701,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "La version voulue par Zack Snyder : après la mort de Superman, Batman et Wonder Woman réunissent une équipe de héros pour arrêter Steppenwolf et les Boîtes Mères."
     },
     {
       "id": "black-adam",
@@ -1682,7 +1718,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Libéré après 5 000 ans d'emprisonnement, Teth-Adam, antihéros aux pouvoirs divins, impose sa propre justice, face à la Société de Justice d'Amérique."
     },
     {
       "id": "shazam-2",
@@ -1699,7 +1736,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Billy et ses frères et sœurs, tous dotés de pouvoirs, affrontent les filles d'Atlas, venues récupérer la magie qui leur a été volée."
     },
     {
       "id": "the-flash-2023",
@@ -1715,7 +1753,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Barry Allen remonte le temps pour sauver sa mère, mais change le passé et se retrouve dans un monde sans super-héros, où le général Zod attaque."
     },
     {
       "id": "aquaman-2",
@@ -1732,7 +1771,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Arthur, devenu roi et père, doit s'allier à son demi-frère Orm contre Black Manta, armé d'un trident ancien et maléfique."
     },
     {
       "id": "dune-2021",
@@ -1748,7 +1788,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Paul Atréides suit sa famille sur Arrakis, planète désertique et seule source de l'Épice, la ressource la plus précieuse de l'univers. Une trahison bouleverse son destin."
     },
     {
       "id": "dune-2",
@@ -1765,7 +1806,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Réfugié chez les Fremen du désert avec sa mère, Paul s'allie à Chani et à son peuple pour se venger, tout en redoutant la guerre sainte qu'il voit dans ses visions."
     },
     {
       "id": "sans-un-bruit-2",
@@ -1782,7 +1824,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Après les événements du premier film, la famille Abbott quitte sa ferme et découvre que d'autres survivants, pas toujours bien intentionnés, vivent dans le silence."
     },
     {
       "id": "la-main",
@@ -1799,7 +1842,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Un groupe d'ados découvre qu'une main embaumée permet de communiquer avec les morts. Le jeu devient une habitude, jusqu'à ce que l'une d'elles aille trop loin."
     },
     {
       "id": "sans-un-bruit-jour-1",
@@ -1816,7 +1860,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Le jour où les créatures attirées par le bruit envahissent New York, vu à travers une jeune femme malade et un étudiant anglais qui tentent de survivre."
     },
     {
       "id": "substitution-bring-her-back",
@@ -1833,7 +1878,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Un frère et sa demi-sœur malvoyante sont placés chez une mère d'accueil aux méthodes très étranges, qui vit avec un garçon mutique. La maison cache un rituel inquiétant."
     },
     {
       "id": "les-indestructibles",
@@ -1850,7 +1896,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Les super-héros sont interdits et M. Indestructible s'ennuie dans un travail de bureau. Une mission secrète le pousse à reprendre du service, et toute sa famille finit par s'en mêler."
     },
     {
       "id": "la-haut",
@@ -1867,7 +1914,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Carl, veuf de 78 ans, accroche des milliers de ballons à sa maison pour partir en Amérique du Sud, sans savoir qu'un jeune scout s'est glissé à bord."
     },
     {
       "id": "la-grande-aventure-lego",
@@ -1884,7 +1932,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Emmet, un ouvrier Lego ordinaire, est pris pour l'Élu d'une prophétie et embarqué dans une aventure pour sauver l'univers Lego d'un tyran qui veut tout figer."
     },
     {
       "id": "watchmen",
@@ -1901,7 +1950,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Dans des États-Unis alternatifs de 1985, des justiciers à la retraite enquêtent sur le meurtre de l'un d'eux et découvrent un complot aux dimensions mondiales."
     },
     {
       "id": "the-whale",
@@ -1917,7 +1967,8 @@
       "seenAt": null,
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Charlie, professeur d'anglais reclus et en très grave surpoids, tente de renouer avec sa fille adolescente pendant ce qui pourrait être ses derniers jours."
     },
     {
       "id": "sans-un-bruit-mwsf7t0i",
@@ -1936,7 +1987,8 @@
       "updatedAt": "2026-11-22T22:41:36.687Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Dans un monde envahi par des créatures qui chassent au moindre bruit, une famille survit dans le silence total, alors que la mère attend un bébé."
     },
     {
       "id": "la-guerre-des-mondes-mwwplil9",
@@ -1955,7 +2007,8 @@
       "updatedAt": "2026-11-25T22:43:01.507Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Un analyste de la sécurité intérieure surveille l'invasion extraterrestre à travers ses écrans et tente de protéger sa famille. Nouvelle version racontée entièrement via des écrans."
     },
     {
       "id": "x-men-mx2foj8h",
@@ -1974,7 +2027,8 @@
       "updatedAt": "2026-11-29T23:01:29.275Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Dans un monde qui craint les mutants, la jeune Malicia et Wolverine rejoignent l'école du professeur Xavier, qui affronte le plan de Magnéto."
     },
     {
       "id": "x-men-2-mx2fpb55",
@@ -1993,7 +2047,8 @@
       "updatedAt": "2026-11-29T23:01:48.456Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Après une attaque contre le président, le colonel Stryker lance une offensive contre les mutants. X-Men et Magnéto doivent faire alliance, tandis que Wolverine découvre des pans de son passé."
     },
     {
       "id": "x-men-l-affrontement-final-mx2fpzxs",
@@ -2012,7 +2067,8 @@
       "updatedAt": "2026-11-29T23:02:00.726Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Un « remède » capable de supprimer le gène mutant divise les mutants, pendant que Jean Grey revient sous une forme incontrôlable."
     },
     {
       "id": "x-men-origins-wolverine-mx2fr8s2",
@@ -2031,7 +2087,8 @@
       "updatedAt": "2026-11-29T23:02:11.825Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Le passé de Logan avant les X-Men : son frère Victor, l'équipe de Stryker et l'origine de son squelette en adamantium."
     },
     {
       "id": "x-men-le-commencement-mx2fsvzh",
@@ -2050,7 +2107,8 @@
       "updatedAt": "2026-11-29T23:02:31.835Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Dans les années 60, en pleine Guerre froide, Charles Xavier et Erik Lehnsherr, encore amis, réunissent de jeunes mutants pour empêcher une guerre nucléaire."
     },
     {
       "id": "wolverine-le-combat-de-l-immortel-mx2ftp8s",
@@ -2069,7 +2127,8 @@
       "updatedAt": "2026-11-29T23:02:47.966Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Au Japon, Logan retrouve un homme qu'il a sauvé pendant la guerre. Privé de sa capacité à guérir, il doit protéger sa petite-fille."
     },
     {
       "id": "x-men-days-of-future-past-mx2fuxji",
@@ -2088,7 +2147,8 @@
       "updatedAt": "2026-11-29T23:02:59.044Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Dans un futur où les Sentinelles exterminent les mutants, Wolverine est renvoyé en 1973 pour réunir les jeunes Xavier et Magnéto et changer l'histoire."
     },
     {
       "id": "x-men-apocalypse-mx2fvvna",
@@ -2107,7 +2167,8 @@
       "updatedAt": "2026-11-29T23:03:26.145Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "En 1983, Apocalypse, le tout premier mutant, se réveille après des millénaires et recrute ses quatre Cavaliers pour refaire le monde."
     },
     {
       "id": "logan-mx2fwi28",
@@ -2126,7 +2187,8 @@
       "updatedAt": "2026-11-29T23:03:36.134Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "En 2029, Logan, vieilli et usé, cache un Charles Xavier malade près de la frontière mexicaine. Une petite fille aux pouvoirs très proches des siens le force à reprendre la route."
     },
     {
       "id": "x-men-dark-phoenix-mx2fx5fm",
@@ -2145,7 +2207,8 @@
       "updatedAt": "2026-11-29T23:03:53.116Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Lors d'une mission spatiale, Jean Grey est frappée par une force cosmique qui décuple ses pouvoirs et la rend dangereuse pour les X-Men."
     },
     {
       "id": "water-park-shark-mx2fyd7q",
@@ -2164,7 +2227,8 @@
       "updatedAt": "2026-11-29T23:05:01.565Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Le jour de l'ouverture d'une nouvelle attraction, des grands requins blancs envahissent un parc aquatique de Cape Cod. Un maître-nageur et la cheffe de la police doivent arrêter le carnage. Par le réalisateur de Sharknado."
     },
     {
       "id": "popeye-the-slayer-man-mx2fzdtd",
@@ -2183,7 +2247,8 @@
       "updatedAt": "2026-11-29T23:05:18.115Z",
       "addedBy": "ReoZ",
       "seenBy": "ReoZ",
-      "together": true
+      "together": true,
+      "synopsis": "Des amis s'introduisent dans une conserverie d'épinards abandonnée, où rôderait un marin monstrueux. Popeye version slasher."
     },
     {
       "id": "invincible-saison-4-mx2gmr0s-e01",
@@ -2576,7 +2641,8 @@
       "seenAt": null,
       "addedAt": "2026-11-30T21:53:32.601Z",
       "updatedAt": "2026-11-30T21:53:32.601Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Dans le désert californien, un pneu prend vie et découvre qu'il peut faire exploser les choses par la pensée. Il part en balade meurtrière, sous le regard de spectateurs. Signé Quentin Dupieux."
     },
     {
       "id": "carrie-1976",
@@ -2593,7 +2659,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Carrie White, lycéenne timide et humiliée, élevée par une mère fanatique, découvre ses pouvoirs de télékinésie. Le soir du bal de fin d'année, une farce cruelle va trop loin."
     },
     {
       "id": "vendredi-13-1980",
@@ -2610,7 +2677,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "En 1980, des moniteurs rouvrent le camp de Crystal Lake, fermé depuis la noyade d'un enfant des années plus tôt. Un tueur invisible commence à les éliminer un par un."
     },
     {
       "id": "in-a-violent-nature",
@@ -2626,7 +2694,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Un pendentif retiré d'une tour d'incendie réveille Johnny, un tueur mort-vivant, qui traque un groupe de jeunes en forêt. Un slasher filmé de son point de vue."
     },
     {
       "id": "it-ends",
@@ -2642,7 +2711,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Quatre amis tout juste diplômés partent en voiture chercher à manger en pleine nuit et se retrouvent sur une route qui ne finit jamais, entourée d'horreurs qu'ils ne comprennent pas."
     },
     {
       "id": "colony-2026",
@@ -2658,7 +2728,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Un mystérieux virus éclate dans un immeuble et transforme les infectés en créatures qui ne cessent d'évoluer. Une professeure en biotechnologie et un petit groupe de survivants tentent de s'en sortir. Par le réalisateur de Dernier Train pour Busan."
     },
     {
       "id": "ice-cream-man-2026",
@@ -2674,7 +2745,8 @@
       "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
       "updatedAt": "2026-12-02T14:33:25Z",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "synopsis": "Dans une petite ville tranquille en plein été, un marchand de glaces sert aux enfants des douceurs aux effets horribles. Une comédie d'horreur gore d'Eli Roth."
     },
     {
       "id": "carrie-2026-e01",
@@ -9306,7 +9378,171 @@
           "value": 4.5,
           "at": "2026-12-02T16:32:05.000Z"
         }
-      ]
+      ],
+      "synopsis": "Amanda Waller envoie une nouvelle équipe de super-vilains, dont Harley Quinn, Bloodsport et Peacemaker, sur l'île de Corto Maltese pour détruire un laboratoire où se cache un secret."
     }
-  ]
+  ],
+  "shows": {
+    "Doctor Who": {
+      "synopsis": "Le Docteur, un extraterrestre de la race des Seigneurs du Temps, voyage dans l'espace et le temps à bord du TARDIS, une vieille cabine de police bleue bien plus grande à l'intérieur. Accompagné d'humains, il affronte Daleks, Cybermen et autres menaces. Quand il est mortellement blessé, il se régénère : nouveau visage, nouvelle personnalité."
+    },
+    "Torchwood": {
+      "synopsis": "À Cardiff, l'Institut Torchwood, une petite équipe secrète menée par le Capitaine Jack Harkness, un ancien compagnon du Docteur qui ne peut pas mourir, traque ce qui passe par une faille dans l'espace-temps. Une série dérivée de Doctor Who, plus sombre et pour adultes."
+    },
+    "The Sarah Jane Adventures": {
+      "synopsis": "Sarah Jane Smith, ancienne compagne du Docteur devenue journaliste, enquête en secret sur les extraterrestres depuis sa maison de la banlieue de Londres, avec son fils adoptif Luke, des ados du quartier et un super-ordinateur caché dans le grenier. La série dérivée jeunesse de Doctor Who."
+    },
+    "Class": {
+      "synopsis": "Au lycée Coal Hill de Londres, des failles dans l'espace-temps attirent des monstres. Quatre élèves et une professeure extraterrestre réfugiée doivent protéger l'école, entre combats et problèmes d'ados. Une série dérivée de Doctor Who, plus sombre."
+    },
+    "The War Between the Land and the Sea": {
+      "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who."
+    },
+    "Peacemaker": {
+      "synopsis": "Christopher Smith, alias Peacemaker, justicier brutal prêt à tout pour la paix, a survécu à The Suicide Squad. Il est enrôlé dans une petite équipe secrète pour des missions douteuses, tout en affrontant son père et sa propre conscience. Une comédie d'action déjantée signée James Gunn."
+    },
+    "Creature Commandos": {
+      "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC."
+    },
+    "Lanterns": {
+      "synopsis": "Deux Green Lanterns, le vétéran Hal Jordan et la recrue John Stewart, enquêtent sur un meurtre dans l'Amérique profonde, une affaire terrestre qui cache une menace venue d'ailleurs. Un polar de l'univers DC."
+    },
+    "The Penguin": {
+      "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
+    },
+    "Invincible": {
+      "synopsis": "Mark Grayson, fils d'Omni-Man, le plus puissant super-héros de la Terre, découvre enfin ses propres pouvoirs. Il apprend vite que l'héritage de son père et de son peuple, les Viltrumites, est bien plus lourd qu'il ne le pensait. Série animée adulte, très violente."
+    },
+    "The Amazing Digital Circus": {
+      "synopsis": "Pomni se réveille prisonnière d'un monde virtuel en forme de cirque, transformée en bouffonne, avec cinq autres humains devenus personnages de dessin animé. Tous sont sous la coupe de Caine, une IA maître de piste qui leur impose des aventures absurdes, et personne ne trouve la sortie."
+    },
+    "Carrie": {
+      "synopsis": "Nouvelle adaptation du roman de Stephen King par Mike Flanagan. Carrie White, lycéenne harcelée élevée par une mère fanatique, découvre qu'elle a des pouvoirs de télékinésie, à l'ère des réseaux sociaux."
+    },
+    "Crystal Lake": {
+      "synopsis": "Préquelle de Vendredi 13 : la vie de Pamela Voorhees et de son fils Jason au bord du lac de Crystal Lake, bien avant le massacre du camp de vacances."
+    }
+  },
+  "seasons": {
+    "doctor-who-s1": {
+      "synopsis": "Le 9e Docteur (Christopher Eccleston), encore hanté par une guerre qui a détruit son peuple, emmène Rose Tyler, vendeuse londonienne, à travers le temps. Partout où ils vont, les mots « Grand Méchant Loup » réapparaissent."
+    },
+    "doctor-who-s2": {
+      "synopsis": "Le 10e Docteur (David Tennant) poursuit ses voyages avec Rose. Retour des Cybermen, retrouvailles avec Sarah Jane Smith, et un mystérieux Institut Torchwood qui s'intéresse de près au Docteur."
+    },
+    "doctor-who-s3": {
+      "synopsis": "Martha Jones, étudiante en médecine, devient la nouvelle compagne du Docteur : Shakespeare, Daleks à New York, les Anges pleureurs… Le Capitaine Jack revient, et un vieil ennemi du Docteur aussi."
+    },
+    "doctor-who-s4": {
+      "synopsis": "Donna Noble, rencontrée un soir de Noël, retrouve le Docteur et devient sa compagne. Des planètes disparaissent, les abeilles aussi, et tous les anciens alliés du Docteur finissent par se croiser."
+    },
+    "doctor-who-speciaux-2008-2010": {
+      "synopsis": "Cinq épisodes spéciaux pour les dernières aventures du 10e Docteur, qui voyage seul après la saison 4. Une prophétie annonce sa fin : « il frappera quatre fois ». Les adieux de David Tennant."
+    },
+    "doctor-who-s5": {
+      "synopsis": "Le 11e Docteur (Matt Smith) atterrit dans le jardin de la petite Amy Pond, et revient la chercher des années plus tard. Une étrange fissure dans l'univers les suit partout. Première saison de Steven Moffat."
+    },
+    "doctor-who-s6": {
+      "synopsis": "Amy, Rory et la mystérieuse River Song assistent à quelque chose d'impossible dès le premier épisode. Le Silence, l'identité de River et le destin du Docteur forment le fil rouge de la saison."
+    },
+    "doctor-who-s7": {
+      "synopsis": "Les derniers voyages d'Amy et Rory, puis l'arrivée de Clara Oswald, « la fille impossible » que le Docteur a déjà croisée deux fois. La saison se termine sur le secret le mieux gardé du Docteur : son nom."
+    },
+    "doctor-who-s8": {
+      "synopsis": "Le 12e Docteur (Peter Capaldi), plus âgé et plus abrupt, se demande s'il est quelqu'un de bien. Clara jongle entre ses voyages et sa vie de professeure avec Danny Pink, pendant qu'une certaine Missy observe dans l'ombre."
+    },
+    "doctor-who-s9": {
+      "synopsis": "Le Docteur et Clara enchaînent les aventures en deux parties : Davros, une Viking immortelle, l'invasion des Zygons… Une saison qui va très loin, jusqu'à la planète natale du Docteur."
+    },
+    "doctor-who-s10": {
+      "synopsis": "Le Docteur enseigne dans une université de Bristol où il garde un mystérieux coffre-fort. Il prend sous son aile Bill Potts, une serveuse curieuse de tout, avec Nardole. Les dernières aventures de Peter Capaldi."
+    },
+    "doctor-who-s11": {
+      "synopsis": "Le 13e Docteur (Jodie Whittaker), la première femme dans le rôle, tombe littéralement du ciel à Sheffield et embarque Graham, Ryan et Yasmin. Une saison d'histoires autonomes, souvent historiques. Première saison de Chris Chibnall."
+    },
+    "doctor-who-s12": {
+      "synopsis": "Un vieil ennemi revient, les Cybermen aussi, et le Docteur découvre des secrets enfouis sur son propre passé qui remettent en cause tout ce qu'elle croyait savoir d'elle-même."
+    },
+    "doctor-who-s13": {
+      "synopsis": "Une seule grande histoire en six chapitres : le Flux, une vague de destruction, ravage l'univers. Le Docteur et Yaz, rejoints par Dan, un Liverpuldien au grand cœur, traversent les époques pour l'arrêter."
+    },
+    "doctor-who-speciaux-2022": {
+      "synopsis": "Trois épisodes spéciaux : une boucle temporelle avec des Daleks un soir de réveillon, des pirates dans la Chine du XIXe siècle, puis les adieux de Jodie Whittaker pour le centenaire de la BBC."
+    },
+    "doctor-who-speciaux-60-ans": {
+      "synopsis": "Pour les 60 ans de la série, le Docteur revient avec le visage de David Tennant et retrouve Donna Noble, sauvée de justesse. Trois aventures anniversaire, avec Russell T Davies de retour aux commandes."
+    },
+    "doctor-who-s14": {
+      "synopsis": "Le 15e Docteur (Ncuti Gatwa) voyage avec Ruby Sunday, une jeune femme abandonnée bébé un soir de Noël et dont l'origine intrigue jusqu'au Docteur lui-même. Un ton plus féerique et musical. Diffusée comme « saison 1 » sur Disney+."
+    },
+    "doctor-who-s15": {
+      "synopsis": "Le Docteur promet de ramener Belinda Chandra, une infirmière enlevée par des robots, chez elle sur Terre, à une date bien précise. Mais quelque chose l'empêche d'y arriver. Diffusée comme « saison 2 » sur Disney+."
+    },
+    "special:Doctor Who": {
+      "synopsis": "Les épisodes spéciaux (Noël, Nouvel An, 50 ans…) diffusés entre les saisons. Plusieurs font le lien entre deux saisons ou deux Docteurs : mieux vaut les regarder dans l'ordre de visionnage."
+    },
+    "torchwood-s1": {
+      "synopsis": "Gwen Cooper, policière à Cardiff, découvre l'existence de Torchwood et rejoint l'équipe du Capitaine Jack : extraterrestres, objets étranges tombés de la faille, et des secrets dans chaque membre de l'équipe."
+    },
+    "torchwood-s2": {
+      "synopsis": "Jack revient après avoir voyagé avec le Docteur. Un ancien partenaire de Jack refait surface, et le passé de chaque membre de l'équipe finit par les rattraper."
+    },
+    "torchwood-s3": {
+      "synopsis": "Mini-série en cinq jours : un matin, tous les enfants du monde s'arrêtent en même temps et parlent d'une seule voix. Une espèce extraterrestre annonce sa venue, et le gouvernement britannique cache un secret vieux de 1965."
+    },
+    "torchwood-s4": {
+      "synopsis": "Un jour, plus personne ne meurt sur Terre, et Jack devient mortel. Torchwood enquête des deux côtés de l'Atlantique sur ce « Jour du miracle » qui menace l'humanité. Coproduction américaine."
+    },
+    "the-sarah-jane-adventures-s1": {
+      "synopsis": "Sarah Jane, Luke, Maria et Clyde affrontent les Slitheen, une gorgone et d'autres menaces, tandis que Maria découvre peu à peu le passé de sa voisine. Chaque histoire tient en deux épisodes."
+    },
+    "the-sarah-jane-adventures-s2": {
+      "synopsis": "Maria part, Rani arrive : nouvelle venue dans la rue, elle rêve d'être journaliste. Sontariens, clown maléfique et vieux ennemis reviennent menacer la petite équipe."
+    },
+    "the-sarah-jane-adventures-s3": {
+      "synopsis": "L'équipe affronte des Judoon, une pièce hantée et un tableau vivant, et Sarah Jane pense enfin vivre une histoire d'amour. Le 10e Docteur fait une apparition."
+    },
+    "the-sarah-jane-adventures-s4": {
+      "synopsis": "Luke part à l'université, Sky n'est pas encore là, et Sarah Jane retrouve le 11e Docteur et une autre ancienne compagne dans une aventure en deux parties."
+    },
+    "the-sarah-jane-adventures-s5": {
+      "synopsis": "La dernière saison, raccourcie à six épisodes : un bébé tombé du ciel bouleverse la vie de Sarah Jane. La série s'arrête avec la disparition d'Elisabeth Sladen."
+    },
+    "special:The Sarah Jane Adventures": {
+      "synopsis": "L'épisode d'ouverture : la jeune Maria emménage en face de chez Sarah Jane et découvre qu'une boisson très populaire cache une invasion extraterrestre."
+    },
+    "class-s1": {
+      "synopsis": "Après la visite du Docteur, quatre élèves de Coal Hill et une enseignante extraterrestre deviennent les gardiens d'une école fragilisée par des failles spatio-temporelles. Une saison unique, sombre et adolescente."
+    },
+    "the-war-between-the-land-and-the-sea-s1": {
+      "synopsis": "Cinq épisodes : les Démons des mers surgissent de l'océan, l'UNIT négocie, et un fonctionnaire ordinaire devient le porte-parole de l'humanité face à leur représentante."
+    },
+    "peacemaker-s1": {
+      "synopsis": "Sorti de l'hôpital, Peacemaker rejoint une équipe dirigée par Clemson Murn pour le mystérieux « Projet Papillon ». Avec Vigilante et son aigle Eagly, il découvre peu à peu de quoi il s'agit vraiment."
+    },
+    "peacemaker-s2": {
+      "synopsis": "Chris découvre une porte vers un monde parallèle où sa vie semble parfaite, pendant que Rick Flag Sr., désormais à la tête d'ARGUS, le traque pour se venger. La saison s'inscrit dans le nouvel univers DC."
+    },
+    "creature-commandos": {
+      "synopsis": "Les Creature Commandos sont envoyés au Pokolistan pour protéger la princesse Ilana, menacée par la sorcière Circé. Entre deux missions, on découvre le passé tragique de chaque monstre."
+    },
+    "lanterns-s1": {
+      "synopsis": "Hal Jordan, Green Lantern vétéran, forme John Stewart, sa nouvelle recrue, en enquêtant sur une mort suspecte dans une petite ville du Nebraska. L'histoire se déroule sur deux époques, à dix ans d'écart."
+    },
+    "the-penguin": {
+      "synopsis": "Mini-série en huit épisodes : Oz Cobb manœuvre entre les familles Falcone et Maroni pour s'emparer du trafic de drogue de Gotham, avec l'aide d'un jeune garçon des rues, Victor, et face à Sofia Falcone."
+    },
+    "invincible-saison-4-mx2gmr0s": {
+      "synopsis": "Après la guerre qui a ravagé la planète, Mark et les héros aident le monde à se relever, avant que le conflit avec l'empire viltrumite n'éclate pour de bon. Nouveaux ennemis : Thragg, Dinosaurus et Universa."
+    },
+    "the-amazing-digital-circus-mx2gpn2g": {
+      "synopsis": "Les neuf épisodes de la web-série : chaque épisode, Caine lance la troupe dans une nouvelle « aventure » pendant que Pomni cherche une sortie et que les autres tentent de ne pas perdre la tête. Conclue par l'épisode final en 2026."
+    },
+    "carrie-2026": {
+      "synopsis": "Mini-série en huit épisodes, chacun nommé d'après un cours de l'emploi du temps de Carrie au lycée d'Ewen, jusqu'au bal de promo."
+    },
+    "crystal-lake": {
+      "synopsis": "Huit épisodes dont les titres reprennent ceux des films Vendredi 13 : Pamela élève Jason à Crystal Lake, et les secrets de la ville remontent à la surface."
+    }
+  }
 }
