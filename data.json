@@ -449,9 +449,12 @@
       "section": "avant-avengers-doomsday",
       "note": null,
       "order": 80,
-      "seen": false,
-      "seenAt": null,
-      "addedBy": "ArqueftX"
+      "seen": true,
+      "seenAt": "2026-12-02",
+      "addedBy": "ArqueftX",
+      "seenBy": "ArqueftX",
+      "together": true,
+      "updatedAt": "2026-12-02T15:19:28.981Z"
     },
     {
       "id": "punisher-2004",
