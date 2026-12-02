@@ -131,9 +131,16 @@
       "seen": true,
       "seenAt": "2026-09-13",
       "together": true,
-      "updatedAt": "2026-11-20T21:10:47.631Z",
+      "updatedAt": "2026-12-02T14:51:54.626Z",
       "seenBy": "ArqueftX",
-      "addedBy": "ArqueftX"
+      "addedBy": "ArqueftX",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-02T14:51:54.624Z"
+        }
+      ]
     },
     {
       "id": "fruitvale-station",
