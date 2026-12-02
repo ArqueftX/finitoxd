@@ -9405,7 +9405,12 @@
       "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC."
     },
     "Lanterns": {
-      "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, légende des Lanterns, sont deux policiers intergalactiques entraînés dans une sombre histoire sur Terre."
+      "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, légende des Lanterns, sont deux policiers intergalactiques entraînés dans une sombre histoire sur Terre.",
+      "poster": "posters/lanterns-are-you-afraid.jpg",
+      "posters": [
+        "posters/lanterns-are-you-afraid.jpg",
+        "posters/lanterns-teaser-anneau.jpg"
+      ]
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
