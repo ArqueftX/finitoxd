@@ -126,6 +126,37 @@ button { cursor: pointer; }
 .stub-avg span { white-space: nowrap; }
 .stub-avg small { display: block; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .body { grid-area: body; padding: 14px 16px; display: grid; gap: 3px; align-content: center; min-width: 0; }
+/* Affiches : un petit cadre 2:3, cliquable pour l'agrandir */
+.body.with-poster { display: flex; gap: 14px; align-items: center; }
+.body-txt { display: grid; gap: 3px; align-content: center; min-width: 0; flex: 1; }
+.poster {
+  flex: none; padding: 0; border: 0; border-radius: 6px; overflow: hidden; aspect-ratio: 2 / 3; display: grid; place-items: center;
+  background: color-mix(in oklab, var(--acc, var(--finito)) 14%, var(--surface-2)); box-shadow: 0 3px 12px rgba(0, 0, 0, .4); cursor: zoom-in;
+}
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.poster:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
+.poster.empty { box-shadow: none; border: 1px dashed color-mix(in oklab, var(--acc, var(--finito)) 45%, var(--line)); background: transparent; cursor: pointer; }
+span.poster.empty { cursor: default; }
+.poster-ph { font-family: var(--display); font-weight: 900; font-size: 20px; line-height: 1; text-transform: uppercase; color: color-mix(in oklab, var(--acc, var(--finito)) 55%, var(--muted)); }
+.p-ticket { width: 58px; }
+.p-next { width: 76px; }
+.p-tl { width: 30px; border-radius: 4px; box-shadow: none; }
+.p-tl .poster-ph { font-size: 12px; }
+.p-ov { width: 54px; }
+.p-ovs { width: 34px; border-radius: 4px; }
+.p-ovs .poster-ph { font-size: 12px; }
+.ticket.is-seen .poster img { filter: saturate(.75) brightness(.85); }
+#rate-poster img { width: 120px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; box-shadow: 0 6px 22px rgba(0, 0, 0, .5); display: block; }
+.poster-sheet { width: min(460px, 100%); justify-items: center; text-align: center; }
+.poster-sheet h2 { font-size: 24px; text-transform: none; font-weight: 800; letter-spacing: 0; line-height: 1.15; }
+#poster-big img { width: auto; max-width: min(320px, 70vw); max-height: 58vh; border-radius: 10px; box-shadow: 0 10px 34px rgba(0, 0, 0, .55); display: block; }
+.poster-none { width: min(220px, 60vw); aspect-ratio: 2 / 3; border: 1px dashed var(--line); border-radius: 10px; display: grid; place-items: center; color: var(--muted); font-size: 13.5px; padding: 12px; }
+.poster-from { margin: 0; font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+.poster-tools { display: grid; gap: 10px; justify-items: center; }
+.poster-tools .lvl { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 13.5px; }
+.poster-tools .lvl label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.poster-tools .lvl input { accent-color: var(--finito); }
+.poster-tools .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .body h4 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .meta { margin: 0; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .note { margin: 2px 0 0; font-size: 12.5px; color: var(--acc); font-family: var(--mono); letter-spacing: .02em; }
@@ -332,6 +363,7 @@ button { cursor: pointer; }
 .ov-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .ov-avg { font-family: var(--mono); font-size: 12px; color: var(--finito); white-space: nowrap; }
 .ov-show > .syn { margin: 6px 0 4px 18px; }
+.ov > summary:has(> .poster) { align-items: center; }
 .ov-season { margin: 8px 0 0 18px; border-top: 1px solid var(--line); padding-top: 8px; }
 .ov-sname { font-weight: 600; font-size: 15px; }
 .ov-season > .syn { margin: 6px 0 2px 18px; }
@@ -390,7 +422,9 @@ button { cursor: pointer; }
 .home-block > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .home-block h2 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; }
 .home-block header span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.next-card.with-poster { display: flex; gap: 14px; align-items: flex-start; }
+.next-txt { display: grid; gap: 6px; align-content: start; min-width: 0; flex: 1; }
 .next-card {
   background: var(--surface); border-radius: 10px; border-top: 3px solid var(--acc);
   padding: 14px 16px; display: grid; gap: 6px; align-content: start;
@@ -415,11 +449,12 @@ button { cursor: pointer; }
 .cat .c b { color: var(--ink); font-weight: 500; font-size: 18px; }
 .timeline { display: grid; }
 .tl-row {
-  display: grid; grid-template-columns: 86px 1fr auto; grid-template-areas: "date main act"; align-items: center;
+  display: grid; grid-template-columns: 86px 30px 1fr auto; grid-template-areas: "date poster main act"; align-items: center;
   gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line);
 }
-.tl-row.has-editor { grid-template-areas: "date main act" "edit edit edit"; }
-.tl-row .date-edit { padding: 2px 0 4px 98px; }
+.tl-row.has-editor { grid-template-areas: "date poster main act" "edit edit edit edit"; }
+.tl-row .date-edit { padding: 2px 0 4px 140px; }
+.tl-row > .poster { grid-area: poster; }
 .tl-date { grid-area: date; font-family: var(--mono); font-size: 13.5px; color: var(--seen); font-variant-numeric: tabular-nums; }
 .tl-month { margin: 18px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .tl-mon > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
@@ -459,7 +494,12 @@ button { cursor: pointer; }
   .tab-count { font-size: 11px; }
   .ticket { grid-template-columns: 62px 1fr; grid-template-areas: "stub body" "stub act"; }
   .ticket.has-editor { grid-template-areas: "stub body" "stub act" "stub edit"; }
-  .tl-row { grid-template-columns: 74px 1fr auto; }
+  .tl-row { grid-template-columns: 74px 26px 1fr auto; gap: 10px; }
+  .p-tl { width: 26px; }
+  .p-ticket { width: 46px; }
+  .body.with-poster { gap: 11px; }
+  .p-next { width: 64px; }
+  .next-grid { grid-template-columns: 1fr; }
   .tl-row .date-edit { padding-left: 0; }
   .ticket::before, .ticket::after { left: 54px; }
   .num { font-size: 24px; }
@@ -575,6 +615,7 @@ button { cursor: pointer; }
 
 <div class="overlay" id="rate-overlay" hidden>
   <div class="sheet rate-sheet" role="dialog" aria-modal="true" aria-labelledby="rate-title">
+    <div id="rate-poster"></div>
     <p class="rate-kicker" id="rate-kicker">Ta note</p>
     <h2 id="rate-title"></h2>
     <div id="rate-vo"></div>
@@ -588,6 +629,17 @@ button { cursor: pointer; }
     </div>
   </div>
 </div>
+
+<div class="overlay" id="poster-overlay" hidden>
+  <div class="sheet poster-sheet" role="dialog" aria-modal="true" aria-labelledby="poster-title">
+    <h2 id="poster-title"></h2>
+    <div id="poster-big"></div>
+    <p class="poster-from" id="poster-from"></p>
+    <div class="poster-tools" id="poster-tools"></div>
+    <div class="sheet-actions"><button type="button" class="btn-ghost" id="poster-close">Fermer</button></div>
+  </div>
+</div>
+<input type="file" id="poster-file" accept="image/*" hidden>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -908,6 +960,7 @@ button { cursor: pointer; }
         '<button type="button" class="h l" data-v="' + (k - 0.5) + '" aria-label="' + fmtRate(k - 0.5) + ' sur 5"></button>' +
         '<button type="button" class="h r" data-v="' + k + '" aria-label="' + k + ' sur 5"></button></span>';
     }
+    paintRatePoster();
     $("rate-kicker").textContent = p.kicker || "Ta note";
     $("rate-title").textContent = p.kind === "season" ? (it.seasonTitle || it.title) : it.title;
     $("rate-vo").innerHTML = p.kind === "season" ? '' : voHTML(it);
@@ -1093,6 +1146,204 @@ button { cursor: pointer; }
     return p.length > 1 ? p.slice(1).join(" — ") : (t ? "Saison 1" : "Épisodes spéciaux");
   }
 
+  /* ---------- Affiches ----------
+     1. Une affiche ajoutée par la bande (champ poster : chemin dans le dépôt, ex. posters/lanterns.jpg) passe toujours en premier.
+        Épisodes : affiche de la saison, sinon celle de la série.
+     2. Sinon, l'affiche est cherchée sur Wikipédia (en anglais) à partir du champ wiki, directement depuis le navigateur,
+        puis gardée en cache. Seules les images en hauteur sont gardées (une affiche, pas un logo ni une photo). */
+  var WIKI_KEY = "wpf-wiki-posters-v1";
+  var wikiCache = (function () { try { return JSON.parse(localStorage.getItem(WIKI_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+  var wikiQueue = {}, wikiTimer = null, wikiBusy = false, localPosters = {}, renderTimer = null;
+  function wikiFresh(r) { return !!r && (Date.now() - r.at) < (r.u ? 30 : 7) * 864e5; }
+  function wikiLookup(cands) {
+    var out = "", blocked = false;
+    cands.forEach(function (c) {
+      c = String(c || "").trim();
+      if (!c) return;
+      var r = wikiCache[c];
+      if (!wikiFresh(r)) wikiQueue[c] = 1;
+      if (out || blocked) return;
+      if (r && r.u) out = r.u; else if (!r) blocked = true;   // on attend la réponse avant de passer au suivant
+    });
+    if (!wikiTimer && !wikiBusy && Object.keys(wikiQueue).length) wikiTimer = setTimeout(runWiki, 30);
+    return out;
+  }
+  function runWiki() {
+    wikiTimer = null;
+    var titles = Object.keys(wikiQueue).slice(0, 45);
+    if (!titles.length || typeof fetch !== "function") return;
+    titles.forEach(function (t) { delete wikiQueue[t]; });
+    wikiBusy = true;
+    var url = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1" +
+      "&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&pilimit=50&titles=" + encodeURIComponent(titles.join("|"));
+    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var q = (j && j.query) || {}, norm = {}, red = {}, pages = {}, now = Date.now();
+      (q.normalized || []).forEach(function (n) { norm[n.from] = n.to; });
+      (q.redirects || []).forEach(function (n) { red[n.from] = n.to; });
+      (q.pages || []).forEach(function (pg) { pages[pg.title] = pg; });
+      titles.forEach(function (t) {
+        var x = norm[t] || t; x = red[x] || x;
+        var th = pages[x] && pages[x].thumbnail;
+        var ok = th && th.source && th.width && th.height >= th.width * 1.2;
+        wikiCache[t] = { u: ok ? th.source : "", at: now };
+      });
+    }).catch(function () {
+      // Wikipédia ne répond pas : on réessaiera dans une demi-journée
+      var at = Date.now() - 6.5 * 864e5;
+      titles.forEach(function (t) { if (!wikiCache[t]) wikiCache[t] = { u: "", at: at }; });
+    }).then(function () {
+      try { localStorage.setItem(WIKI_KEY, JSON.stringify(wikiCache)); } catch (e) {}
+      wikiBusy = false;
+      if (Object.keys(wikiQueue).length) wikiTimer = setTimeout(runWiki, 30);
+      clearTimeout(renderTimer); renderTimer = setTimeout(rerenderPosters, 60);
+    });
+  }
+  function rerenderPosters() {
+    // Pas de nouveau rendu pendant une saisie : on réessaie un peu plus tard
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("main").contains(a)) { renderTimer = setTimeout(rerenderPosters, 1500); return; }
+    if (state.loadedItems) render();
+    if (!$("rate-overlay").hidden) paintRatePoster();
+    if (!$("poster-overlay").hidden && state.posterFor) openPoster(state.posterFor.id, state.posterFor.level);
+  }
+  function posterSrc(p) {
+    if (!p) return "";
+    p = String(p);
+    if (localPosters[p]) return localPosters[p];
+    if (/^(https?:)?\/\//.test(p) || /^data:image\//.test(p)) return p;
+    var h = location.hostname;
+    if (/github\.io$/.test(h) || h === "localhost" || h === "127.0.0.1" || location.protocol === "file:") return p.replace(/^\/+/, "");
+    return "https://" + GH.owner.toLowerCase() + ".github.io/" + GH.repo + "/" + p.replace(/^\/+/, "");
+  }
+  function wikiList(w) { return w ? [].concat(w) : []; }
+  function autoWiki(it) {
+    var t = it.vo || it.title;
+    return it.year ? [t + " (" + String(it.year).slice(0, 4) + " film)", t + " (film)", t] : [t + " (film)", t];
+  }
+  function seasonKeyOf(it) { return it.season || "special:" + showOf(it); }
+  function isSeriesItem(it) { return it.kind === "serie"; }
+  // Affiche d'un titre. level : "show" force l'affiche de la série (ligne « Série terminée » du journal)
+  function posterOf(it, level) {
+    if (!it) return "";
+    if (!isSeriesItem(it)) return posterSrc(it.poster) || wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it));
+    var sh = showOf(it), S = state.shows[sh] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
+    var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster);
+    if (custom) return custom;
+    return (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]);
+  }
+  // Où est rangée l'affiche perso, selon le niveau choisi
+  function customPoster(it, level) {
+    if (!isSeriesItem(it)) return it.poster || "";
+    if (level === "season") return (state.seasonsMeta[seasonKeyOf(it)] || {}).poster || "";
+    return (state.shows[showOf(it)] || {}).poster || "";
+  }
+  function posterName(it, level) {
+    if (!isSeriesItem(it)) return it.title;
+    if (level === "season" && it.season) return it.seasonTitle || showOf(it);
+    return showOf(it);
+  }
+  function posterHTML(it, cls, level) {
+    var src = posterOf(it, level), name = posterName(it, level);
+    var ph = '<span class="poster-ph" aria-hidden="true">' + esc(String(name).replace(/^(the|le|la|les|l')\s*/i, "").charAt(0) || "?") + '</span>';
+    var attrs = ' data-act="poster" data-id="' + esc(it.id) + '"' + (level ? ' data-level="' + esc(level) + '"' : '');
+    if (src) return '<button type="button" class="poster ' + cls + '"' + attrs + ' aria-label="Agrandir l\'affiche de ' + esc(name) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>';
+    if (state.readOnly) return '<span class="poster empty ' + cls + '">' + ph + '</span>';
+    return '<button type="button" class="poster empty ' + cls + '"' + attrs + ' aria-label="Ajouter une affiche pour ' + esc(name) + '" title="Ajouter une affiche">' + ph + '</button>';
+  }
+  function paintRatePoster() {
+    var p = state.prompts[0], it = p && itemById(p.id), src = it ? posterOf(it, p.kind === "season" ? "season" : null) : "";
+    $("rate-poster").innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '';
+    $("rate-poster").hidden = !src;
+  }
+
+  // Fenêtre de l'affiche : en grand, et pour qui peut modifier, choisir une image ou revenir à l'affiche automatique
+  function openPoster(id, level) {
+    var it = itemById(id);
+    if (!it) return;
+    var ser = isSeriesItem(it);
+    if (ser && !level) level = "show";
+    if (level === "season" && !it.season) level = "show";
+    state.posterFor = { id: id, level: level || null };
+    var src = posterOf(it, level === "show" ? "show" : null), mine = customPoster(it, level);
+    var M = ser ? (state.seasonsMeta[seasonKeyOf(it)] || {}) : {};
+    var inherited = ser && level === "season" && !mine && src && !(M.wiki && wikiLookup(wikiList(M.wiki)));   // la saison reprend l'affiche de la série
+    $("poster-title").textContent = posterName(it, level);
+    $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
+    $("poster-from").textContent = !src ? '' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : 'Affiche trouvée sur Wikipédia.';
+    var tools = '';
+    if (!state.readOnly && state.mode === "github") {
+      if (ser && it.season) {
+        tools += '<div class="lvl" role="radiogroup" aria-label="Pour quoi ?">' +
+          '<label><input type="radio" name="p-lvl" value="show"' + (level !== "season" ? ' checked' : '') + '> Toute la série</label>' +
+          '<label><input type="radio" name="p-lvl" value="season"' + (level === "season" ? ' checked' : '') + '> Cette saison seulement</label></div>';
+      }
+      tools += '<div class="row"><button type="button" class="btn-add" id="poster-pick">' + (src ? 'Changer l\'affiche…' : 'Choisir une image…') + '</button>' +
+        (mine ? '<button type="button" class="btn-ghost" id="poster-reset">Revenir à l\'affiche automatique</button>' : '') + '</div>';
+    }
+    $("poster-tools").innerHTML = tools;
+    var ov = $("poster-overlay"), was = !ov.hidden;
+    ov.hidden = false;
+    if (!was) { var f = $("poster-pick") || $("poster-close"); f.focus(); }
+  }
+  function closePoster() { state.posterFor = null; $("poster-overlay").hidden = true; }
+  // Image choisie : réduite à 600 px de large en JPEG, envoyée dans posters/ du dépôt, puis reliée au titre
+  function shrinkImage(file) {
+    return new Promise(function (ok, ko) {
+      var fr = new FileReader();
+      fr.onerror = ko;
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = ko;
+        img.onload = function () {
+          var w = Math.min(600, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth);
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          ok(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function ghPutFile(path, b64, message) {
+    return fetch("https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + path, {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + getToken(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: JSON.stringify({ message: message, content: b64, branch: GH.branch })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.message || ("HTTP " + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+  function setPoster(it, level, path) {
+    var name = posterName(it, level), msg = (path ? "Affiche : " : "Affiche retirée : ") + name;
+    if (!isSeriesItem(it)) return store.patch(it.id, function (i) { if (path) i.poster = path; else delete i.poster; }, msg);
+    return level === "season"
+      ? store.setMeta("seasons", seasonKeyOf(it), { poster: path || null }, msg)
+      : store.setMeta("shows", showOf(it), { poster: path || null }, msg);
+  }
+  function uploadPoster(file) {
+    var P = state.posterFor, it = P && itemById(P.id);
+    if (!it || !file || !store || !store.setMeta) return;
+    if (!/^image\//.test(file.type)) { toast("Choisis une image (JPEG, PNG ou WebP)."); return; }
+    var lv = document.querySelector('input[name="p-lvl"]:checked');
+    var level = lv ? lv.value : P.level;
+    var who = getName(), name = posterName(it, level);
+    var path = "posters/" + slug(name) + "-" + Date.now().toString(36) + ".jpg";
+    toast("Envoi de l'affiche…");
+    shrinkImage(file).then(function (dataUrl) {
+      return ghPutFile(path, dataUrl.split(",")[1], "Affiche : " + name + (who ? " (par " + who + ")" : "")).then(function () {
+        localPosters[path] = dataUrl;   // visible tout de suite, avant la mise en ligne par GitHub Pages
+        return setPoster(it, level, path);
+      });
+    }).then(function () {
+      toast("Affiche enregistrée.");
+      if (state.posterFor) openPoster(it.id, level);
+    }).catch(handleWriteError);
+  }
+
   function ticketHTML(it, n, isNext, acc, extra) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
@@ -1121,7 +1372,7 @@ button { cursor: pointer; }
     }
     return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo || editingRate || editingEps ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
       '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? (it.season ? "Épisode" : "Série") : "Film") + '</span>' + stubAvgHTML(it) + '</div>' +
-      '<div class="body">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
+      '<div class="body with-poster">' + posterHTML(it, "p-ticket") + '<div class="body-txt">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
       '<h4>' + esc(it.title) + '</h4>' +
       '<p class="meta">' + meta + '</p>' +
       voHTML(it) +
@@ -1132,7 +1383,7 @@ button { cursor: pointer; }
       seasonRatesHTML(it) +
       epsLineHTML(it) +
       (extra || '') +
-      '</div>' +
+      '</div></div>' +
       '<div class="act">' + act + '</div>' +
       (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : editingRate ? rateEditorHTML(it) : editingEps ? epsEditorHTML(it) : '') +
       '</article>';
@@ -1172,7 +1423,7 @@ button { cursor: pointer; }
           // Saison suivie épisode par épisode : on propose directement l'épisode suivant
           var me = getName(), nx = nextEp(it, me) || 1;
           var sec2 = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
-          html += '<article class="next-card" style="--acc:' + acc + '">' +
+          html += '<article class="next-card with-poster" style="--acc:' + acc + '">' + posterHTML(it, "p-next") + '<div class="next-txt">' +
             '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec2 ? ' · ' + esc(sec2.name) : '') + '</button>' +
             '<h3>' + esc(it.title) + ' · ép. ' + nx + '</h3>' +
             '<p class="meta">' + meta + '</p>' +
@@ -1181,11 +1432,11 @@ button { cursor: pointer; }
             (state.readOnly ? '' : '<div class="choose">' +
               '<button type="button" class="btn-seen together" data-act="next-ep" data-mode="ensemble" data-n="' + nx + '" data-id="' + esc(it.id) + '">Ép. ' + nx + ' vu ensemble</button>' +
               '<button type="button" class="btn-seen" data-act="next-ep" data-mode="solo" data-n="' + nx + '" data-id="' + esc(it.id) + '">En solo</button></div>') +
-            '</article>';
+            '</div></article>';
           return;
         }
         var sec = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
-        html += '<article class="next-card" style="--acc:' + acc + '">' +
+        html += '<article class="next-card with-poster" style="--acc:' + acc + '">' + posterHTML(it, "p-next") + '<div class="next-txt">' +
           '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec ? ' · ' + esc(sec.name) : '') + '</button>' +
           '<h3>' + esc(it.title) + '</h3>' +
           '<p class="meta">' + meta + '</p>' +
@@ -1198,7 +1449,7 @@ button { cursor: pointer; }
             ? '<div class="choose"><button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
               (mySolo(it) ? '' : '<button type="button" class="btn-seen" data-act="seen-solo" data-id="' + esc(it.id) + '">En solo</button>') + '</div>'
             : seenButtonHTML(it)) +
-          '</article>';
+          '</div></article>';
       });
       html += '</div>';
     }
@@ -1371,7 +1622,7 @@ button { cursor: pointer; }
           return '<b>' + esc(n) + '</b> <span class="s">★ ' + fmtRate(meanOf(per[n].map(function (v) { return { value: v }; }))) + '</span>';
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row tl-done" style="--acc:' + acc + '">' +
-          tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) +
+          tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) + posterHTML(it, "p-tl", r.done === "show" ? "show" : null) +
           '<span class="tl-main"><strong>' + esc(r.label) + '</strong>' +
           '<span class="tl-finish">' + (r.done === "show" ? 'Série terminée' : r.alsoShow ? 'Saison et série terminées' : 'Saison terminée') + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates +
@@ -1387,7 +1638,7 @@ button { cursor: pointer; }
           return '<b>' + esc(b) + '</b> <span class="s">★ ' + fmtRate(per2[b].reduce(function (s2, v) { return s2 + v; }, 0) / per2[b].length) + '</span>';
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row" style="--acc:' + acc + '">' +
-          tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) +
+          tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) + posterHTML(it, "p-tl") +
           '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
@@ -1410,7 +1661,7 @@ button { cursor: pointer; }
             return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>';
           }).join(' · ') + '</span>';
       html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
-        tlDateHTML(r.date, avgRate(it)) +
+        tlDateHTML(r.date, avgRate(it)) + posterHTML(it, "p-tl") +
         '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
         (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + finishTagsHTML(r) + '</span>' +
@@ -1464,19 +1715,22 @@ button { cursor: pointer; }
       var tog = eps.filter(function (i) { return i.seen; }).length;
       var kS = "ov:show:" + S.name;
       html += '<details class="ov ov-show" data-fold="' + esc(kS) + '"' + (state.openFolds[kS] === false ? '' : ' open') + '>' +
-        '<summary><span class="ov-name">' + esc(S.name) + '</span><span class="ov-count">' + S.seasons.length + ' saison' + (S.seasons.length > 1 ? 's' : '') +
+        '<summary>' + posterHTML(S.seasons[0].items[0], "p-ov", "show") + '<span class="ov-name">' + esc(S.name) + '</span><span class="ov-count">' + S.seasons.length + ' saison' + (S.seasons.length > 1 ? 's' : '') +
         ' · ' + tog + ' / ' + eps.length + ' épisodes vus ensemble</span></summary>' +
-        synHTML("show:" + S.name, showSyn(S.name), "Synopsis de la série");
+        synHTML("show:" + S.name, showSyn(S.name) || (S.seasons.length === 1 ? seasonSyn(S.seasons[0].key) : ""), S.seasons.length === 1 ? "Synopsis" : "Synopsis de la série");
+      var showPoster = posterOf(S.seasons[0].items[0], "show");
       S.seasons.forEach(function (x) {
         var key = x.key, list = x.items, fin = list.filter(function (i) { return i.seasonEnd; })[0];
         var st = list.filter(function (i) { return i.seen; }).length, mine = list.filter(doneForMe).length;
         var sAvg = fin ? meanOf(ratingsFor(fin, "season")) : null;
         var kK = "ov:season:" + key;
         html += '<details class="ov ov-season" data-fold="' + esc(kK) + '"' + (state.openFolds[kK] ? ' open' : '') + '>' +
-          '<summary><span class="ov-sname">' + esc(key.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(key, list[0])) + '</span>' +
+          '<summary>' + (S.seasons.length > 1 && posterOf(list[0]) && posterOf(list[0]) !== showPoster ? posterHTML(list[0], "p-ovs", "season") : '') +
+          '<span class="ov-sname">' + esc(key.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(key, list[0])) + '</span>' +
           '<span class="ov-count">' + list.length + ' ép. · ' + st + ' vus ensemble' + (mine !== st ? ' · ' + mine + ' pour toi' : '') + '</span>' +
           (sAvg !== null ? '<span class="ov-avg">★ ' + fmtRate(sAvg) + '</span>' : '') + '</summary>' +
-          synHTML("season:" + key, seasonSyn(key), "Synopsis de la saison") +
+          // Série en une seule saison : un seul synopsis, celui de la série
+          synHTML("season:" + key, S.seasons.length > 1 && seasonSyn(key) !== showSyn(S.name) ? seasonSyn(key) : "", "Synopsis de la saison") +
           '<ol class="ov-eps">';
         list.forEach(function (it, k) {
           var ms = mySolo(it), a = avgRate(it);
@@ -1851,9 +2105,9 @@ button { cursor: pointer; }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   // Applique une modification : affichage immédiat, puis commit de data.json (une écriture à la fois).
   function ghCommit(mutate, message) {
-    var preview = clone({ tabs: state.tabs, items: state.items, exportedAt: state.staticDate });
+    var preview = clone({ tabs: state.tabs, items: state.items, shows: state.shows, seasons: state.seasonsMeta, exportedAt: state.staticDate });
     mutate(preview);
-    state.items = preview.items;
+    state.items = preview.items; state.shows = preview.shows || {}; state.seasonsMeta = preview.seasons || {};
     render();
     function attempt(retried) {
       var next = clone(gh.data);
@@ -1931,6 +2185,15 @@ button { cursor: pointer; }
       },
       addMany: function (list, msg) {
         return ghCommit(function (d) { list.forEach(function (x) { d.items.push(Object.assign({ id: x.id }, x.doc)); }); }, msg);
+      },
+      // Infos d'une série (shows) ou d'une saison (seasons) : une valeur null retire le champ
+      setMeta: function (kind, key, f, msg) {
+        return ghCommit(function (d) {
+          d[kind] = d[kind] || {};
+          var m = d[kind][key] = d[kind][key] || {};
+          Object.keys(f).forEach(function (k) { if (f[k] == null) delete m[k]; else m[k] = f[k]; });
+          if (!Object.keys(m).length) delete d[kind][key];
+        }, msg);
       }
     };
   }
@@ -2302,6 +2565,11 @@ button { cursor: pointer; }
       window.scrollTo(0, 0);
       return;
     }
+    if (b && b.getAttribute("data-act") === "poster") {
+      e.preventDefault();   // dans un <summary> : ne pas replier la série
+      openPoster(b.getAttribute("data-id"), b.getAttribute("data-level"));
+      return;
+    }
     if (b && b.getAttribute("data-act") === "goto-order") {
       var o = document.getElementById("ordre-visionnage");
       if (o) { o.scrollIntoView({ behavior: "smooth", block: "start" }); o.focus({ preventScroll: true }); }
@@ -2378,7 +2646,30 @@ button { cursor: pointer; }
     if (!$("overlay").hidden) closeAdd();
     if (!$("gh-overlay").hidden) closeGh();
     if (!$("rate-overlay").hidden) nextPrompt();
+    if (!$("poster-overlay").hidden) closePoster();
   });
+  // Fenêtre de l'affiche
+  $("poster-close").addEventListener("click", closePoster);
+  $("poster-overlay").addEventListener("click", function (e) {
+    if (e.target === $("poster-overlay")) { closePoster(); return; }
+    if (e.target.closest("#poster-pick")) { $("poster-file").value = ""; $("poster-file").click(); return; }
+    if (e.target.closest("#poster-reset")) {
+      var P = state.posterFor, it = P && itemById(P.id), lv = document.querySelector('input[name="p-lvl"]:checked');
+      var level = lv ? lv.value : P && P.level;
+      if (it) setPoster(it, level, null).then(function () { toast("Affiche automatique remise."); if (state.posterFor) openPoster(it.id, level); }).catch(handleWriteError);
+    }
+  });
+  $("poster-overlay").addEventListener("change", function (e) {
+    if (e.target.name === "p-lvl" && state.posterFor) openPoster(state.posterFor.id, e.target.value);
+  });
+  $("poster-file").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; if (f) uploadPoster(f); });
+  // Affiche introuvable (lien cassé) : on affiche le cadre vide à la place
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains("poster")) {
+      t.parentNode.classList.add("empty"); t.parentNode.innerHTML = '<span class="poster-ph" aria-hidden="true">?</span>';
+    }
+  }, true);
   // Fenêtre de note
   $("rate-overlay").addEventListener("click", function (e) {
     if (e.target === $("rate-overlay")) { closePrompts(); return; }
