@@ -1717,7 +1717,7 @@ span.poster.empty { cursor: default; }
       html += '<details class="ov ov-show" data-fold="' + esc(kS) + '"' + (state.openFolds[kS] === false ? '' : ' open') + '>' +
         '<summary>' + posterHTML(S.seasons[0].items[0], "p-ov", "show") + '<span class="ov-name">' + esc(S.name) + '</span><span class="ov-count">' + S.seasons.length + ' saison' + (S.seasons.length > 1 ? 's' : '') +
         ' · ' + tog + ' / ' + eps.length + ' épisodes vus ensemble</span></summary>' +
-        synHTML("show:" + S.name, showSyn(S.name) || (S.seasons.length === 1 ? seasonSyn(S.seasons[0].key) : ""), S.seasons.length === 1 ? "Synopsis" : "Synopsis de la série");
+        synHTML("show:" + S.name, showSyn(S.name) || (S.seasons.length === 1 ? seasonSyn(S.seasons[0].key) : ""), S.seasons.length === 1 && (!seasonSyn(S.seasons[0].key) || seasonSyn(S.seasons[0].key) === showSyn(S.name)) ? "Synopsis" : "Synopsis de la série");
       var showPoster = posterOf(S.seasons[0].items[0], "show");
       S.seasons.forEach(function (x) {
         var key = x.key, list = x.items, fin = list.filter(function (i) { return i.seasonEnd; })[0];
@@ -1729,8 +1729,8 @@ span.poster.empty { cursor: default; }
           '<span class="ov-sname">' + esc(key.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(key, list[0])) + '</span>' +
           '<span class="ov-count">' + list.length + ' ép. · ' + st + ' vus ensemble' + (mine !== st ? ' · ' + mine + ' pour toi' : '') + '</span>' +
           (sAvg !== null ? '<span class="ov-avg">★ ' + fmtRate(sAvg) + '</span>' : '') + '</summary>' +
-          // Série en une seule saison : un seul synopsis, celui de la série
-          synHTML("season:" + key, S.seasons.length > 1 && seasonSyn(key) !== showSyn(S.name) ? seasonSyn(key) : "", "Synopsis de la saison") +
+          // Même texte pour la série et la saison (série en une saison) : un seul synopsis, celui de la série
+          synHTML("season:" + key, seasonSyn(key) !== showSyn(S.name) && (showSyn(S.name) || S.seasons.length > 1) ? seasonSyn(key) : "", "Synopsis de la saison") +
           '<ol class="ov-eps">';
         list.forEach(function (it, k) {
           var ms = mySolo(it), a = avgRate(it);
