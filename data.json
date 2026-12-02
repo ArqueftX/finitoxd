@@ -84,7 +84,7 @@
       "kicker": "En vrac",
       "description": "Tout ce qui n'a pas encore d'onglet à lui, rangé par genre.",
       "accent": "#a59ac2",
-      "order": 10,
+      "order": 9,
       "sections": [
         {
           "id": "horreur",
@@ -137,15 +137,6 @@
           "name": "15e Docteur · Ncuti Gatwa"
         }
       ]
-    },
-    {
-      "id": "amazing-digital-circus",
-      "name": "The Amazing Digital Circus",
-      "order": 9,
-      "accent": "#e2557f",
-      "kicker": "Glitch Productions",
-      "description": "La web-série de Gooseworx et son film de fin, dans l'ordre de sortie.",
-      "sections": []
     }
   ],
   "items": [
@@ -2442,7 +2433,7 @@
       "kind": "serie",
       "year": 2023,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.01,
@@ -2464,7 +2455,7 @@
       "kind": "serie",
       "year": 2024,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.02,
@@ -2486,7 +2477,7 @@
       "kind": "serie",
       "year": 2024,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.03,
@@ -2508,7 +2499,7 @@
       "kind": "serie",
       "year": 2024,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.04,
@@ -2530,7 +2521,7 @@
       "kind": "serie",
       "year": 2025,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.05,
@@ -2552,7 +2543,7 @@
       "kind": "serie",
       "year": 2025,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.06,
@@ -2574,7 +2565,7 @@
       "kind": "serie",
       "year": 2025,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
       "note": null,
       "order": 20.07,
@@ -2596,9 +2587,9 @@
       "kind": "serie",
       "year": 2026,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
-      "note": "Aussi dans le film « Acte final »",
+      "note": null,
       "order": 20.08,
       "seen": true,
       "seenAt": "2026-06-28",
@@ -2618,9 +2609,9 @@
       "kind": "serie",
       "year": 2026,
       "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
+      "tab": "series",
       "section": null,
-      "note": "Aussi dans le film « Acte final »",
+      "note": null,
       "order": 20.09,
       "seen": true,
       "seenAt": "2026-06-28",
@@ -9389,24 +9380,6 @@
         }
       ],
       "synopsis": "Amanda Waller envoie une nouvelle équipe de super-vilains, dont Harley Quinn, Bloodsport et Peacemaker, sur l'île de Corto Maltese pour détruire un laboratoire où se cache un secret."
-    },
-    {
-      "id": "the-amazing-digital-circus-the-last-act",
-      "title": "The Amazing Digital Circus : Acte final",
-      "vo": "The Amazing Digital Circus: The Last Act",
-      "kind": "film",
-      "year": 2026,
-      "by": "Gooseworx",
-      "tab": "amazing-digital-circus",
-      "section": null,
-      "note": "Version cinéma qui réunit les épisodes 8 et 9",
-      "order": 10.085,
-      "seen": false,
-      "seenAt": null,
-      "addedAt": "2026-12-02T17:11:37.000Z",
-      "updatedAt": "2026-12-02T17:11:37.000Z",
-      "addedBy": "ArqueftX",
-      "synopsis": "La conclusion de la série au cinéma : la version longue des deux derniers épisodes, où la troupe découvre enfin la vérité sur le Cirque numérique et sur ce qui les y retient."
     }
   ],
   "shows": {
