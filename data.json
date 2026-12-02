@@ -1629,7 +1629,7 @@
       "updatedAt": "2026-11-21T21:08:17Z",
       "addedBy": "ArqueftX",
       "synopsis": "Amanda Waller réunit des super-vilains emprisonnés, dont Harley Quinn et Deadshot, pour une mission suicide contre une menace surnaturelle.",
-      "wiki": "Suicide Squad (film)"
+      "wiki": "Suicide Squad (2016 film)"
     },
     {
       "id": "wonder-woman-2017",
@@ -2001,7 +2001,7 @@
       "updatedAt": "2026-11-21T21:08:17Z",
       "addedBy": "ArqueftX",
       "synopsis": "Dans des États-Unis alternatifs de 1985, des justiciers à la retraite enquêtent sur le meurtre de l'un d'eux et découvrent un complot aux dimensions mondiales.",
-      "wiki": "Watchmen (film)"
+      "wiki": "Watchmen (2009 film)"
     },
     {
       "id": "the-whale",
@@ -9458,50 +9458,61 @@
   "shows": {
     "Doctor Who": {
       "synopsis": "Le Docteur, un extraterrestre de la race des Seigneurs du Temps, voyage dans l'espace et le temps à bord du TARDIS, une vieille cabine de police bleue bien plus grande à l'intérieur. Accompagné d'humains, il affronte Daleks, Cybermen et autres menaces. Quand il est mortellement blessé, il se régénère : nouveau visage, nouvelle personnalité.",
-      "wiki": "Doctor Who"
+      "wiki": "Doctor Who",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/488/1220400.jpg"
     },
     "Torchwood": {
       "synopsis": "À Cardiff, l'Institut Torchwood, une petite équipe secrète menée par le Capitaine Jack Harkness, un ancien compagnon du Docteur qui ne peut pas mourir, traque ce qui passe par une faille dans l'espace-temps. Une série dérivée de Doctor Who, plus sombre et pour adultes.",
-      "wiki": "Torchwood"
+      "wiki": "Torchwood",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/356/890285.jpg"
     },
     "The Sarah Jane Adventures": {
       "synopsis": "Sarah Jane Smith, ancienne compagne du Docteur devenue journaliste, enquête en secret sur les extraterrestres depuis sa maison de la banlieue de Londres, avec son fils adoptif Luke, des ados du quartier et un super-ordinateur caché dans le grenier. La série dérivée jeunesse de Doctor Who.",
-      "wiki": "The Sarah Jane Adventures"
+      "wiki": "The Sarah Jane Adventures",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/6/16437.jpg"
     },
     "Class": {
       "synopsis": "Au lycée Coal Hill de Londres, des failles dans l'espace-temps attirent des monstres. Quatre élèves et une professeure extraterrestre réfugiée doivent protéger l'école, entre combats et problèmes d'ados. Une série dérivée de Doctor Who, plus sombre.",
-      "wiki": "Class (2016 TV series)"
+      "wiki": "Class (2016 TV series)",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/269/673860.jpg"
     },
     "The War Between the Land and the Sea": {
       "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who.",
-      "wiki": "The War Between the Land and the Sea"
+      "wiki": "The War Between the Land and the Sea",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/602/1506196.jpg"
     },
     "Peacemaker": {
       "synopsis": "Christopher Smith, alias Peacemaker, justicier brutal prêt à tout pour la paix, a survécu à The Suicide Squad. Il est enrôlé dans une petite équipe secrète pour des missions douteuses, tout en affrontant son père et sa propre conscience. Une comédie d'action déjantée signée James Gunn.",
-      "wiki": "Peacemaker (TV series)"
+      "wiki": "Peacemaker (TV series)",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/586/1466413.jpg"
     },
     "Creature Commandos": {
       "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC.",
-      "wiki": "Creature Commandos (TV series)"
+      "wiki": "Creature Commandos (TV series)",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/546/1365583.jpg"
     },
     "Lanterns": {
       "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, légende des Lanterns, sont deux policiers intergalactiques entraînés dans une sombre histoire sur Terre.",
-      "poster": "posters/lanterns.jpg"
+      "poster": "posters/lanterns.jpg",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/637/1592971.jpg"
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham.",
       "wiki": [
         "The Penguin (TV series)",
         "The Penguin (miniseries)"
-      ]
+      ],
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/536/1340329.jpg"
     },
     "Invincible": {
       "synopsis": "Mark Grayson, fils d'Omni-Man, le plus puissant super-héros de la Terre, découvre enfin ses propres pouvoirs. Il apprend vite que l'héritage de son père et de son peuple, les Viltrumites, est bien plus lourd qu'il ne le pensait. Série animée adulte, très violente.",
-      "wiki": "Invincible (TV series)"
+      "wiki": "Invincible (TV series)",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/618/1545777.jpg"
     },
     "The Amazing Digital Circus": {
       "synopsis": "Pomni se réveille prisonnière d'un monde virtuel en forme de cirque, transformée en bouffonne, avec cinq autres humains devenus personnages de dessin animé. Tous sont sous la coupe de Caine, une IA maître de piste qui leur impose des aventures absurdes, et personne ne trouve la sortie.",
-      "wiki": "The Amazing Digital Circus"
+      "wiki": "The Amazing Digital Circus",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/483/1207540.jpg"
     },
     "Carrie": {
       "synopsis": "Nouvelle adaptation du roman de Stephen King par Mike Flanagan. Carrie White, lycéenne harcelée élevée par une mère fanatique, découvre qu'elle a des pouvoirs de télékinésie, à l'ère des réseaux sociaux.",
@@ -9509,29 +9520,35 @@
         "Carrie (TV series)",
         "Carrie (2026 TV series)",
         "Carrie (miniseries)"
-      ]
+      ],
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/644/1611660.jpg"
     },
     "Crystal Lake": {
       "synopsis": "Préquelle de Vendredi 13 : la vie de Pamela Voorhees et de son fils Jason au bord du lac de Crystal Lake, bien avant le massacre du camp de vacances.",
-      "wiki": "Crystal Lake (TV series)"
+      "wiki": "Crystal Lake (TV series)",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/643/1609653.jpg"
     }
   },
   "seasons": {
     "doctor-who-s1": {
       "synopsis": "Le 9e Docteur (Christopher Eccleston), encore hanté par une guerre qui a détruit son peuple, emmène Rose Tyler, vendeuse londonienne, à travers le temps. Partout où ils vont, les mots « Grand Méchant Loup » réapparaissent.",
-      "wiki": "Doctor Who series 1"
+      "wiki": "Doctor Who series 1",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/443002.jpg"
     },
     "doctor-who-s2": {
       "synopsis": "Le 10e Docteur (David Tennant) poursuit ses voyages avec Rose. Retour des Cybermen, retrouvailles avec Sarah Jane Smith, et un mystérieux Institut Torchwood qui s'intéresse de près au Docteur.",
-      "wiki": "Doctor Who series 2"
+      "wiki": "Doctor Who series 2",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/443001.jpg"
     },
     "doctor-who-s3": {
       "synopsis": "Martha Jones, étudiante en médecine, devient la nouvelle compagne du Docteur : Shakespeare, Daleks à New York, les Anges pleureurs… Le Capitaine Jack revient, et un vieil ennemi du Docteur aussi.",
-      "wiki": "Doctor Who series 3"
+      "wiki": "Doctor Who series 3",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/443000.jpg"
     },
     "doctor-who-s4": {
       "synopsis": "Donna Noble, rencontrée un soir de Noël, retrouve le Docteur et devient sa compagne. Des planètes disparaissent, les abeilles aussi, et tous les anciens alliés du Docteur finissent par se croiser.",
-      "wiki": "Doctor Who series 4"
+      "wiki": "Doctor Who series 4",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442999.jpg"
     },
     "doctor-who-speciaux-2008-2010": {
       "synopsis": "Cinq épisodes spéciaux pour les dernières aventures du 10e Docteur, qui voyage seul après la saison 4. Une prophétie annonce sa fin : « il frappera quatre fois ». Les adieux de David Tennant.",
@@ -9539,39 +9556,48 @@
     },
     "doctor-who-s5": {
       "synopsis": "Le 11e Docteur (Matt Smith) atterrit dans le jardin de la petite Amy Pond, et revient la chercher des années plus tard. Une étrange fissure dans l'univers les suit partout. Première saison de Steven Moffat.",
-      "wiki": "Doctor Who series 5"
+      "wiki": "Doctor Who series 5",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442998.jpg"
     },
     "doctor-who-s6": {
       "synopsis": "Amy, Rory et la mystérieuse River Song assistent à quelque chose d'impossible dès le premier épisode. Le Silence, l'identité de River et le destin du Docteur forment le fil rouge de la saison.",
-      "wiki": "Doctor Who series 6"
+      "wiki": "Doctor Who series 6",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442997.jpg"
     },
     "doctor-who-s7": {
       "synopsis": "Les derniers voyages d'Amy et Rory, puis l'arrivée de Clara Oswald, « la fille impossible » que le Docteur a déjà croisée deux fois. La saison se termine sur le secret le mieux gardé du Docteur : son nom.",
-      "wiki": "Doctor Who series 7"
+      "wiki": "Doctor Who series 7",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442996.jpg"
     },
     "doctor-who-s8": {
       "synopsis": "Le 12e Docteur (Peter Capaldi), plus âgé et plus abrupt, se demande s'il est quelqu'un de bien. Clara jongle entre ses voyages et sa vie de professeure avec Danny Pink, pendant qu'une certaine Missy observe dans l'ombre.",
-      "wiki": "Doctor Who series 8"
+      "wiki": "Doctor Who series 8",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442994.jpg"
     },
     "doctor-who-s9": {
       "synopsis": "Le Docteur et Clara enchaînent les aventures en deux parties : Davros, une Viking immortelle, l'invasion des Zygons… Une saison qui va très loin, jusqu'à la planète natale du Docteur.",
-      "wiki": "Doctor Who series 9"
+      "wiki": "Doctor Who series 9",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442992.jpg"
     },
     "doctor-who-s10": {
       "synopsis": "Le Docteur enseigne dans une université de Bristol où il garde un mystérieux coffre-fort. Il prend sous son aile Bill Potts, une serveuse curieuse de tout, avec Nardole. Les dernières aventures de Peter Capaldi.",
-      "wiki": "Doctor Who series 10"
+      "wiki": "Doctor Who series 10",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/177/442990.jpg"
     },
     "doctor-who-s11": {
       "synopsis": "Le 13e Docteur (Jodie Whittaker), la première femme dans le rôle, tombe littéralement du ciel à Sheffield et embarque Graham, Ryan et Yasmin. Une saison d'histoires autonomes, souvent historiques. Première saison de Chris Chibnall.",
-      "wiki": "Doctor Who series 11"
+      "wiki": "Doctor Who series 11",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/170/425229.jpg"
     },
     "doctor-who-s12": {
       "synopsis": "Un vieil ennemi revient, les Cybermen aussi, et le Docteur découvre des secrets enfouis sur son propre passé qui remettent en cause tout ce qu'elle croyait savoir d'elle-même.",
-      "wiki": "Doctor Who series 12"
+      "wiki": "Doctor Who series 12",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/237/594824.jpg"
     },
     "doctor-who-s13": {
       "synopsis": "Une seule grande histoire en six chapitres : le Flux, une vague de destruction, ravage l'univers. Le Docteur et Yaz, rejoints par Dan, un Liverpuldien au grand cœur, traversent les époques pour l'arrêter.",
-      "wiki": "Doctor Who series 13"
+      "wiki": "Doctor Who series 13",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/392/980311.jpg"
     },
     "doctor-who-speciaux-2022": {
       "synopsis": "Trois épisodes spéciaux : une boucle temporelle avec des Daleks un soir de réveillon, des pirates dans la Chine du XIXe siècle, puis les adieux de Jodie Whittaker pour le centenaire de la BBC.",
@@ -9583,30 +9609,36 @@
     },
     "doctor-who-s14": {
       "synopsis": "Le 15e Docteur (Ncuti Gatwa) voyage avec Ruby Sunday, une jeune femme abandonnée bébé un soir de Noël et dont l'origine intrigue jusqu'au Docteur lui-même. Un ton plus féerique et musical. Diffusée comme « saison 1 » sur Disney+.",
-      "wiki": "Doctor Who season 14"
+      "wiki": "Doctor Who season 14",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/564/1411489.jpg"
     },
     "doctor-who-s15": {
       "synopsis": "Le Docteur promet de ramener Belinda Chandra, une infirmière enlevée par des robots, chez elle sur Terre, à une date bien précise. Mais quelque chose l'empêche d'y arriver. Diffusée comme « saison 2 » sur Disney+.",
-      "wiki": "Doctor Who season 15"
+      "wiki": "Doctor Who season 15",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/564/1411489.jpg"
     },
     "special:Doctor Who": {
       "synopsis": "Les épisodes spéciaux (Noël, Nouvel An, 50 ans…) diffusés entre les saisons. Plusieurs font le lien entre deux saisons ou deux Docteurs : mieux vaut les regarder dans l'ordre de visionnage."
     },
     "torchwood-s1": {
       "synopsis": "Gwen Cooper, policière à Cardiff, découvre l'existence de Torchwood et rejoint l'équipe du Capitaine Jack : extraterrestres, objets étranges tombés de la faille, et des secrets dans chaque membre de l'équipe.",
-      "wiki": "Torchwood series 1"
+      "wiki": "Torchwood series 1",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/162/405608.jpg"
     },
     "torchwood-s2": {
       "synopsis": "Jack revient après avoir voyagé avec le Docteur. Un ancien partenaire de Jack refait surface, et le passé de chaque membre de l'équipe finit par les rattraper.",
-      "wiki": "Torchwood series 2"
+      "wiki": "Torchwood series 2",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/162/405610.jpg"
     },
     "torchwood-s3": {
       "synopsis": "Mini-série en cinq jours : un matin, tous les enfants du monde s'arrêtent en même temps et parlent d'une seule voix. Une espèce extraterrestre annonce sa venue, et le gouvernement britannique cache un secret vieux de 1965.",
-      "wiki": "Torchwood: Children of Earth"
+      "wiki": "Torchwood: Children of Earth",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/162/405613.jpg"
     },
     "torchwood-s4": {
       "synopsis": "Un jour, plus personne ne meurt sur Terre, et Jack devient mortel. Torchwood enquête des deux côtés de l'Atlantique sur ce « Jour du miracle » qui menace l'humanité. Coproduction américaine.",
-      "wiki": "Torchwood: Miracle Day"
+      "wiki": "Torchwood: Miracle Day",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/162/405614.jpg"
     },
     "the-sarah-jane-adventures-s1": {
       "synopsis": "Sarah Jane, Luke, Maria et Clyde affrontent les Slitheen, une gorgone et d'autres menaces, tandis que Maria découvre peu à peu le passé de sa voisine. Chaque histoire tient en deux épisodes.",
@@ -9635,34 +9667,43 @@
       "synopsis": "Au lycée Coal Hill de Londres, des failles dans l'espace-temps attirent des monstres. Quatre élèves et une professeure extraterrestre réfugiée doivent protéger l'école, entre combats et problèmes d'ados. Une série dérivée de Doctor Who, plus sombre."
     },
     "the-war-between-the-land-and-the-sea-s1": {
-      "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who."
+      "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who.",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/598/1495766.jpg"
     },
     "peacemaker-s1": {
       "synopsis": "Sorti de l'hôpital, Peacemaker rejoint une équipe dirigée par Clemson Murn pour le mystérieux « Projet Papillon ». Avec Vigilante et son aigle Eagly, il découvre peu à peu de quoi il s'agit vraiment.",
-      "wiki": "Peacemaker season 1"
+      "wiki": "Peacemaker season 1",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/396/990920.jpg"
     },
     "peacemaker-s2": {
       "synopsis": "Chris découvre une porte vers un monde parallèle où sa vie semble parfaite, pendant que Rick Flag Sr., désormais à la tête d'ARGUS, le traque pour se venger. La saison s'inscrit dans le nouvel univers DC.",
-      "wiki": "Peacemaker season 2"
+      "wiki": "Peacemaker season 2",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/577/1443526.jpg"
     },
     "creature-commandos": {
-      "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC."
+      "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC.",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/593/1484061.jpg"
     },
     "lanterns-s1": {
-      "synopsis": "Au cœur des États-Unis, John Stewart et Hal Jordan enquêtent sur un meurtre. Les deux policiers intergalactiques se retrouvent plongés dans un sombre mystère dont les ramifications s’étendent bien au-delà de la Terre."
+      "synopsis": "Au cœur des États-Unis, John Stewart et Hal Jordan enquêtent sur un meurtre. Les deux policiers intergalactiques se retrouvent plongés dans un sombre mystère dont les ramifications s’étendent bien au-delà de la Terre.",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/637/1592993.jpg"
     },
     "the-penguin": {
-      "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
+      "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham.",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/531/1329048.jpg"
     },
     "invincible-saison-4-mx2gmr0s": {
       "synopsis": "Après la guerre qui a ravagé la planète, Mark et les héros aident le monde à se relever, avant que le conflit avec l'empire viltrumite n'éclate pour de bon. Nouveaux ennemis : Thragg, Dinosaurus et Universa.",
-      "wiki": "Invincible season 4"
+      "wiki": "Invincible season 4",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/614/1535434.jpg"
     },
     "the-amazing-digital-circus-mx2gpn2g": {
-      "synopsis": "Pomni se réveille prisonnière d'un monde virtuel en forme de cirque, transformée en bouffonne, avec cinq autres humains devenus personnages de dessin animé. Tous sont sous la coupe de Caine, une IA maître de piste qui leur impose des aventures absurdes, et personne ne trouve la sortie."
+      "synopsis": "Pomni se réveille prisonnière d'un monde virtuel en forme de cirque, transformée en bouffonne, avec cinq autres humains devenus personnages de dessin animé. Tous sont sous la coupe de Caine, une IA maître de piste qui leur impose des aventures absurdes, et personne ne trouve la sortie.",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/521/1302639.jpg"
     },
     "carrie-2026": {
-      "synopsis": "Nouvelle adaptation du roman de Stephen King par Mike Flanagan. Carrie White, lycéenne harcelée élevée par une mère fanatique, découvre qu'elle a des pouvoirs de télékinésie, à l'ère des réseaux sociaux."
+      "synopsis": "Nouvelle adaptation du roman de Stephen King par Mike Flanagan. Carrie White, lycéenne harcelée élevée par une mère fanatique, découvre qu'elle a des pouvoirs de télékinésie, à l'ère des réseaux sociaux.",
+      "auto": "https://static.tvmaze.com/uploads/images/original_untouched/635/1587557.jpg"
     },
     "crystal-lake": {
       "synopsis": "Préquelle de Vendredi 13 : la vie de Pamela Voorhees et de son fils Jason au bord du lac de Crystal Lake, bien avant le massacre du camp de vacances."

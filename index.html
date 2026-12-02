@@ -1151,7 +1151,7 @@ span.poster.empty { cursor: default; }
         Épisodes : affiche de la saison, sinon celle de la série.
      2. Sinon, l'affiche est cherchée sur Wikipédia (en anglais) à partir du champ wiki, directement depuis le navigateur,
         puis gardée en cache. Seules les images en hauteur sont gardées (une affiche, pas un logo ni une photo). */
-  var WIKI_KEY = "wpf-wiki-posters-v1";
+  var WIKI_KEY = "wpf-wiki-posters-v2";
   var wikiCache = (function () { try { return JSON.parse(localStorage.getItem(WIKI_KEY) || "{}") || {}; } catch (e) { return {}; } })();
   var wikiQueue = {}, wikiTimer = null, wikiBusy = false, localPosters = {}, renderTimer = null;
   function wikiFresh(r) { return !!r && (Date.now() - r.at) < (r.u ? 30 : 7) * 864e5; }
@@ -1229,7 +1229,8 @@ span.poster.empty { cursor: default; }
     var sh = showOf(it), S = state.shows[sh] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
     var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster);
     if (custom) return custom;
-    return (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]) || seasonPosterOfShow(sh);
+    // Séries : affiche de TVmaze (champ auto), plus fiable que Wikipédia qui montre souvent un logo
+    return M.auto || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || S.auto || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]) || seasonPosterOfShow(sh);
   }
   // Sur Wikipédia, la page d'une série montre souvent un logo (écarté) et l'affiche est sur la page de chaque saison :
   // la série reprend alors l'affiche de sa première saison qui en a une.
@@ -1239,7 +1240,7 @@ span.poster.empty { cursor: default; }
       if (i.kind !== "serie" || !i.season || seen[i.season] || showOf(i) !== sh) return false;
       seen[i.season] = 1;
       var M = state.seasonsMeta[i.season] || {};
-      out = posterSrc(M.poster) || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "");
+      out = posterSrc(M.poster) || M.auto || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "");
       return !!out;
     });
     return out;
@@ -1259,10 +1260,12 @@ span.poster.empty { cursor: default; }
     var src = posterOf(it, level), name = posterName(it, level);
     var ph = '<span class="poster-ph" aria-hidden="true">' + esc(String(name).replace(/^(the|le|la|les|l')\s*/i, "").charAt(0) || "?") + '</span>';
     var attrs = ' data-act="poster" data-id="' + esc(it.id) + '"' + (level ? ' data-level="' + esc(level) + '"' : '');
-    if (src) return '<button type="button" class="poster ' + cls + '"' + attrs + ' aria-label="Agrandir l\'affiche de ' + esc(name) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>';
+    if (src) return '<button type="button" class="poster ' + cls + '"' + attrs + ' aria-label="Agrandir l\'affiche de ' + esc(name) + '"><img src="' + esc(smallPoster(src)) + '" alt="" loading="lazy" decoding="async"></button>';
     if (state.readOnly) return '<span class="poster empty ' + cls + '">' + ph + '</span>';
     return '<button type="button" class="poster empty ' + cls + '"' + attrs + ' aria-label="Ajouter une affiche pour ' + esc(name) + '" title="Ajouter une affiche">' + ph + '</button>';
   }
+  // TVmaze : petite version (210 px) pour les vignettes, l'originale reste pour l'affiche en grand
+  function smallPoster(src) { return String(src).replace("static.tvmaze.com/uploads/images/original_untouched/", "static.tvmaze.com/uploads/images/medium_portrait/"); }
   function paintRatePoster() {
     var p = state.prompts[0], it = p && itemById(p.id), src = it ? posterOf(it, p.kind === "season" ? "season" : null) : "";
     $("rate-poster").innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '';
@@ -1279,11 +1282,11 @@ span.poster.empty { cursor: default; }
     state.posterFor = { id: id, level: level || null };
     var src = posterOf(it, level === "show" ? "show" : null), mine = customPoster(it, level);
     var M = ser ? (state.seasonsMeta[seasonKeyOf(it)] || {}) : {};
-    var inherited = ser && level === "season" && !mine && src && !(M.wiki && wikiLookup(wikiList(M.wiki)));   // la saison reprend l'affiche de la série
+    var inherited = ser && level === "season" && !mine && src && !M.auto && !(M.wiki && wikiLookup(wikiList(M.wiki)));   // la saison reprend l'affiche de la série
     $("poster-title").textContent = posterName(it, level);
     $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
     var fromSeason = ser && level !== "season" && !mine && src && src === seasonPosterOfShow(showOf(it)) && !posterSrc((state.shows[showOf(it)] || {}).poster);
-    $("poster-from").textContent = !src ? '' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
+    $("poster-from").textContent = !src ? '' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
     var tools = '';
     if (!state.readOnly && state.mode === "github") {
       if (ser && it.season) {
