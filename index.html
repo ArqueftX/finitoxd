@@ -282,6 +282,13 @@ button { cursor: pointer; }
 .tl-rates b { color: var(--ink); font-weight: 500; }
 .tl-rates .s { color: var(--finito); }
 #f-episodes-wrap[hidden] { display: none; }
+/* Doctor Who : affichage par saison ou par épisode */
+.view-toggle { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.view-toggle .seg-mini button { border: 0; background: none; color: var(--muted); padding: 6px 12px; font-size: 13px; font-family: var(--body); }
+.view-toggle .seg-mini button[aria-pressed="true"] { background: var(--finito); color: #16140f; font-weight: 600; }
+.ticket.season-card .stub .kind { font-size: 9.5px; }
+.ep-next-title { color: var(--muted); }
+.date-edit button.all { border-style: dashed; }
 /* Note demandée juste après un visionnage */
 .rate-sheet { width: min(440px, 100%); text-align: center; justify-items: center; }
 .rate-sheet h2 { font-size: 24px; text-transform: none; font-weight: 800; letter-spacing: 0; line-height: 1.15; }
@@ -506,6 +513,7 @@ button { cursor: pointer; }
     editRate: null,
     openFolds: {},
     prompts: [],
+    dwView: (function () { try { return localStorage.getItem("wpf-dw-view") === "episode" ? "episode" : "season"; } catch (e) { return "season"; } })(),
     epsOpen: null,
     epsMode: "ensemble",
     pending: [],
@@ -1093,6 +1101,83 @@ button { cursor: pointer; }
     return "Ép. " + out.join(", ");
   }
 
+  // Affichage « par saison » d'un onglet où chaque titre est un épisode (Doctor Who) :
+  // les épisodes d'une saison sont regroupés dans une fiche, placée à la date de son premier épisode
+  function hasEpisodeItems(list) { return list.some(function (i) { return i.season && i.airDate; }); }
+  function seasonView(tab) { return state.dwView !== "episode" && hasEpisodeItems(itemsOfTab(tab.id)); }
+  function unitsOf(items) {
+    var units = [], byKey = {};
+    items.forEach(function (it) {
+      if (!it.season || !it.airDate) { units.push({ single: it }); return; }
+      if (!byKey[it.season]) { byKey[it.season] = { key: it.season, items: [] }; units.push(byKey[it.season]); }
+      byKey[it.season].items.push(it);
+    });
+    return units;
+  }
+  function seasonEpisodes(key) {
+    return state.items.filter(function (i) { return i.season === key; }).sort(byOrder);
+  }
+  function unitDone(u) { return u.single ? doneForMe(u.single) : u.items.every(doneForMe); }
+
+  function seasonCardHTML(u, n, isNext, acc) {
+    var eps = u.items, first = eps[0], last = eps[eps.length - 1], N = eps.length, me = getName();
+    var title = first.seasonTitle || first.title;
+    var d = eps.filter(doneForMe).length, tog = eps.filter(function (i) { return i.seen; });
+    var nx = eps.filter(function (i) { return !doneForMe(i); })[0];
+    var openId = "season:" + u.key, editing = !state.readOnly && state.epsOpen === openId;
+    var meta = ["Série", first.year === last.year ? first.year : first.year + "-" + last.year, first.by].filter(Boolean).map(esc).join(" · ");
+    var allT = tog.length === N;
+    var stamp = allT ? '<span class="stamp together">Vu ensemble<small>' + esc(fmtDate(tog.map(function (i) { return dayOf(i.seenAt); }).sort().pop())) + '</small></span>' : '';
+    var line = '<p class="eps-line"><button type="button" class="eps-btn" data-act="eps-open" data-id="' + esc(openId) + '" aria-expanded="' + editing + '">' +
+      (editing ? '▾' : '▸') + ' Épisodes <span class="bar-mini"><i style="width:' + Math.round(d / N * 100) + '%"></i></span>' + d + ' / ' + N +
+      (nx ? ' <span class="nx">· prochain : ép. ' + (eps.indexOf(nx) + 1) + '</span>' : '') + '</button></p>';
+    if (state.readOnly) line = '<p class="eps-line who">Épisodes vus ensemble : <b>' + tog.length + ' / ' + N + '</b></p>';
+    return '<article class="ticket season-card' + (allT ? ' is-seen' : '') + (isNext ? ' is-next' : '') + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
+      '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">Saison</span></div>' +
+      '<div class="body">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
+      '<h4>' + esc(title) + '</h4>' +
+      '<p class="meta">' + meta + ' · ' + N + ' épisode' + (N > 1 ? 's' : '') + '</p>' +
+      (nx && !state.readOnly ? '<p class="who ep-next-title">Prochain : ' + esc(nx.title) + '</p>' : '') +
+      (first.note ? '<p class="note">' + esc(first.note) + '</p>' : '') +
+      seasonRatesHTML(last) +
+      line +
+      '</div>' +
+      '<div class="act">' + stamp + '</div>' +
+      (editing ? seasonEditorHTML(u) : '') +
+      '</article>';
+  }
+
+  function seasonEditorHTML(u) {
+    var eps = u.items, me = getName(), mode = state.epsMode === "solo" ? "solo" : "ensemble", chips = '', rates = '';
+    var key = esc(u.key);
+    eps.forEach(function (it, k) {
+      var m = mySolo(it), t = it.seen;
+      var tip = it.title + (t ? ' : vu ensemble' + (it.seenAt ? ' le ' + fmtDate(it.seenAt) : '') + ', cliquer pour retirer'
+        : m ? ' : vu en solo' + (m.date ? ' le ' + fmtDate(m.date) : '') + ', cliquer pour retirer' : ' : pas vu, cliquer pour cocher');
+      chips += '<button type="button" class="ep' + (t ? ' ep-t' : m ? ' ep-m' : '') + '" data-act="sep-toggle" data-key="' + key + '" data-id="' + esc(it.id) + '"' +
+        ' data-what="' + (t ? 't' : m ? 'm' : 'add') + '" aria-pressed="' + !!(t || m) + '" aria-label="' + esc(tip) + '" title="' + esc(tip) + '">' + (k + 1) + '</button>';
+      if (t || m) {
+        var r = myRating(it);
+        rates += '<button type="button" class="' + (r ? 'has' : '') + '" data-act="rate-prompt" data-kind="item" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '">' +
+          (k + 1) + ' ' + (r ? '★ ' + fmtRate(r.value) : '☆') + '</button>';
+      }
+    });
+    var left = eps.filter(function (i) { return !doneForMe(i); }).length;
+    return '<div class="date-edit eps-edit">' +
+      '<span class="lbl">Vu</span>' +
+      '<span class="seg-mini" role="group" aria-label="Comment">' +
+      '<button type="button" data-act="eps-mode" data-v="ensemble" aria-pressed="' + (mode === "ensemble") + '">Ensemble</button>' +
+      '<button type="button" data-act="eps-mode" data-v="solo" aria-pressed="' + (mode === "solo") + '">En solo</button></span>' +
+      '<label class="lbl" for="e-season:' + key + '">le</label>' +
+      '<input type="date" id="e-season:' + key + '" value="' + todayStr() + '" max="' + todayStr() + '">' +
+      (left ? '<button type="button" class="all" data-act="sep-all" data-key="' + key + '">Tout cocher (' + left + ')</button>' : '') +
+      '<button type="button" data-act="eps-close">Fermer</button>' +
+      '<div class="ep-grid" role="group" aria-label="Épisodes">' + chips + '</div>' +
+      '<p class="ep-help"><i class="t"></i>vu ensemble<i class="m"></i>vu en solo par toi. Survole un numéro pour voir le titre de l\'épisode.</p>' +
+      (rates ? '<div class="ep-rates"><span>Tes notes :</span>' + rates + '</div>' : '') +
+      '</div>';
+  }
+
   function renderMain() {
     var main = $("main");
     if (state.dbStatus === "none") {
@@ -1124,7 +1209,11 @@ button { cursor: pointer; }
       '<h2>' + esc(tab.name) + '</h2>' +
       (tab.description ? '<p>' + esc(tab.description) + '</p>' : '') +
       (all.length ? '<span class="bar" aria-label="' + seen + ' sur ' + nAll + ' vus"><i style="width:' + pct + '%"></i></span>' : '') +
+      (hasEpisodeItems(all) ? '<div class="view-toggle"><span>Affichage</span><span class="seg-mini" role="group" aria-label="Affichage">' +
+        '<button type="button" data-act="dw-view" data-v="season" aria-pressed="' + (state.dwView !== "episode") + '">Par saison</button>' +
+        '<button type="button" data-act="dw-view" data-v="episode" aria-pressed="' + (state.dwView === "episode") + '">Par épisode</button></span></div>' : '') +
       '</header>';
+    var bySeason = seasonView(tab);
 
     if (!all.length) {
       html += '<div class="empty">Rien ici pour l\'instant. Ajoute un film ou une série avec le bouton en haut.</div>';
@@ -1140,10 +1229,11 @@ button { cursor: pointer; }
         }
         // À voir d'abord ; ce qui est vu (ensemble, ou en solo par la personne connectée) va dans « Déjà vu »
         var todo = '', done = '', nDone = 0;
-        g.items.forEach(function (it) {
+        (bySeason ? unitsOf(g.items) : g.items.map(function (it) { return { single: it }; })).forEach(function (u) {
           n++;
-          if (doneForMe(it)) { nDone++; done += ticketHTML(it, n, false, acc); }
-          else todo += ticketHTML(it, n, it.id === nextId, acc);
+          var isNext = u.single ? u.single.id === nextId : u.items.some(function (i) { return i.id === nextId; });
+          var h = u.single ? ticketHTML(u.single, n, isNext && !unitDone(u), acc) : seasonCardHTML(u, n, isNext && !unitDone(u), acc);
+          if (unitDone(u)) { nDone++; done += h; } else todo += h;
         });
         if (!g.items.length) html += '<div class="list"><div class="empty">Rien dans cette partie pour l\'instant.</div></div>';
         else if (todo) html += '<div class="list">' + todo + '</div>';
@@ -1209,6 +1299,10 @@ button { cursor: pointer; }
   function dbStore(d) {
     return {
       update: function (id, f) { return d.doc("items/" + id).update(f); },
+      patchMany: function (ids, fn) {
+        var self = this;
+        return Promise.all(ids.map(function (id) { return self.patch(id, fn); }));
+      },
       patch: function (id, fn) {
         var it = clone(itemById(id) || {}); fn(it);
         return d.doc("items/" + id).update({ eps: it.eps || [], episodes: it.episodes || null, seen: !!it.seen, seenAt: it.seenAt || null,
@@ -1436,6 +1530,14 @@ button { cursor: pointer; }
         return ghCommit(function (d) { d.items = d.items.filter(function (i) { return i.id !== id; }); }, msg);
       },
       // Relit data.json au moment d'écrire : le visionnage solo d'un pote n'est jamais écrasé
+      patchMany: function (ids, fn, msg) {
+        return ghCommit(function (d) {
+          d.items.forEach(function (i, k) {
+            if (ids.indexOf(i.id) < 0) return;
+            var n = normalizeItem(clone(i)); fn(n); n.updatedAt = nowIso(); d.items[k] = n;
+          });
+        }, msg);
+      },
       // Modification d'un titre appliquée sur la version la plus récente de data.json
       patch: function (id, fn, msg) {
         return ghCommit(function (d) {
@@ -1588,6 +1690,53 @@ button { cursor: pointer; }
     if (what === "add") askRatings([promptFor(it, "ep", n, "Épisode " + n + (mode === "solo" ? " · vu en solo" : " · vu ensemble")),
       r ? promptFor(it, "item", null, "Fin de saison") : null]);
   }
+  function epSeenApply(i, name, what, mode, date) {
+    if (what === "t") Object.assign(i, { seen: false, seenAt: null, seenBy: null, together: null });
+    else if (what === "m") i.solo = soloOf(i).filter(function (x) { return x.by !== name; });
+    else if (mode === "ensemble") { if (!i.seen) Object.assign(i, { seen: true, seenAt: date, together: true, seenBy: name }); }
+    else if (!i.seen && !soloOf(i).some(function (x) { return x.by === name; })) i.solo = soloOf(i).concat([{ by: name, date: date, at: nowIso() }]);
+  }
+  function seasonInputs(key) {
+    var input = document.getElementById("e-season:" + key), date = input && input.value;
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Date invalide. Choisis-la dans le calendrier."); return null; }
+    if (date > todayStr()) { toast("La date ne peut pas être dans le futur."); return null; }
+    return { date: date || todayStr(), mode: state.epsMode === "solo" ? "solo" : "ensemble" };
+  }
+  // Coche ou décoche un épisode depuis la fiche de saison, puis demande sa note (et celle de la saison si elle est finie)
+  function toggleSeasonEp(key, id, what) {
+    var it = itemById(id);
+    if (!it || needName()) return;
+    var name = getName(); if (!name) return;
+    var f = what === "add" ? seasonInputs(key) : { date: null, mode: null };
+    if (!f) return;
+    var msg = what === "add" ? (f.mode === "solo" ? "Vu en solo : " : "Vu ensemble : ") + it.title : (what === "t" ? "À voir : " : "Retrait solo : ") + it.title;
+    epsWrite(id, function (i) { epSeenApply(i, name, what, f.mode, f.date); return null; }, msg);
+    if (what !== "add") return;
+    var eps = seasonEpisodes(key), k = eps.indexOf(itemById(id)) + 1, finished = eps.every(doneForMe);
+    askRatings([promptFor(itemById(id), "item", null, "Épisode " + k + (f.mode === "solo" ? " · vu en solo" : " · vu ensemble")),
+      finished ? promptFor(eps[eps.length - 1], "season", null, "Fin de saison") : null]);
+    if (finished) { state.epsOpen = null; render(); }
+  }
+  // « Tout cocher » : tous les épisodes pas encore vus, en une seule écriture
+  function checkWholeSeason(key) {
+    if (!store || needName()) return;
+    var name = getName(); if (!name) return;
+    var f = seasonInputs(key); if (!f) return;
+    var eps = seasonEpisodes(key), ids = eps.filter(function (i) { return !doneForMe(i); }).map(function (i) { return i.id; });
+    if (!ids.length) return;
+    var fn = function (i) { epSeenApply(i, name, "add", f.mode, f.date); };
+    var pend = ids.map(function (id) { return { id: id, fn: fn }; });
+    state.items = state.items.map(function (i) { if (ids.indexOf(i.id) < 0) return i; var c = clone(i); fn(c); return c; });
+    state.pending = state.pending.concat(pend);
+    state.epsOpen = null;
+    render();
+    store.patchMany(ids, fn, by((f.mode === "solo" ? "Vu en solo : " : "Vu ensemble : ") + (eps[0].seasonTitle || eps[0].title) + " (" + ids.length + " épisodes)"))
+      .then(function () { toast(ids.length + " épisodes cochés."); })
+      .catch(handleWriteError)
+      .then(function () { state.pending = state.pending.filter(function (x) { return pend.indexOf(x) < 0; }); });
+    askRatings([promptFor(eps[eps.length - 1], "season", null, "Fin de saison")]);
+  }
+
   function saveEpCount(id) {
     var it = itemById(id), input = document.getElementById("n-" + id);
     if (!it || !input) return;
@@ -1781,6 +1930,9 @@ button { cursor: pointer; }
     var b = e.target.closest("[data-act]");
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+    if (act === "dw-view") { state.dwView = b.getAttribute("data-v") === "episode" ? "episode" : "season"; try { localStorage.setItem("wpf-dw-view", state.dwView); } catch (e) {} state.epsOpen = null; render(); return; }
+    if (act === "sep-toggle") { toggleSeasonEp(b.getAttribute("data-key"), id, b.getAttribute("data-what")); return; }
+    if (act === "sep-all") { checkWholeSeason(b.getAttribute("data-key")); return; }
     if (act === "rate-prompt") { askRatings([promptFor(itemById(id), b.getAttribute("data-kind"), Number(b.getAttribute("data-n")) || null, b.getAttribute("data-kind") === "season" ? "Fin de saison" : null)]); return; }
     if (act === "next-ep") { logEp(id, Number(b.getAttribute("data-n")), "add", b.getAttribute("data-mode"), todayStr()); return; }
     if (act === "eps-open") {

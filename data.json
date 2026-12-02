@@ -105,7 +105,7 @@
       "order": 7,
       "accent": "#2aa3d8",
       "kicker": "Depuis 2005",
-      "description": "Doctor Who depuis 2005 et ses séries dérivées (Torchwood, The Sarah Jane Adventures, Class, The War Between the Land and the Sea), épisode par épisode, dans l'ordre de diffusion.",
+      "description": "Doctor Who depuis 2005 et ses séries dérivées (Torchwood, The Sarah Jane Adventures, Class, The War Between the Land and the Sea), dans l'ordre de diffusion. Affichage par saison, ou épisode par épisode pour voir les séries s'alterner.",
       "sections": [
         {
           "id": "9e-docteur",
