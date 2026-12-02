@@ -1490,14 +1490,14 @@
       "section": null,
       "note": "Mini-série d'après Stephen King, pas le film de 1976",
       "order": 40,
-      "seen": true,
-      "seenAt": "2026-12-02",
+      "seen": false,
+      "seenAt": null,
       "addedAt": "2026-12-02T14:33:25Z",
-      "updatedAt": "2026-12-02T15:16:28.206Z",
+      "updatedAt": "2026-12-02T15:16:34.247Z",
       "addedBy": "ArqueftX",
       "episodes": 8,
-      "seenBy": "ArqueftX",
-      "together": true
+      "seenBy": null,
+      "together": null
     },
     {
       "id": "crystal-lake",
