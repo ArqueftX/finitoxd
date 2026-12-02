@@ -75,7 +75,8 @@
       "description": "Les séries à suivre ensemble qui ne font pas partie d'une saga. Celles d'une saga restent dans leur onglet, pour garder l'ordre.",
       "accent": "#3fb6a8",
       "order": 8,
-      "sections": []
+      "sections": [],
+      "priority": "crystal-lake-e01"
     },
     {
       "id": "autre",
