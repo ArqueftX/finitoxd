@@ -798,7 +798,7 @@ button { cursor: pointer; }
   }
 
   function epsLineHTML(it) {
-    if (it.kind !== "serie") return '';
+    if (it.kind !== "serie" || it.airDate) return '';   // un titre qui est déjà un épisode (Doctor Who) : rien à suivre
     var N = epCount(it), me = getName();
     if (N === 1) return '';   // épisode spécial unique : « Marquer vu » suffit
     if (state.readOnly) {
@@ -864,7 +864,7 @@ button { cursor: pointer; }
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
     var editingSolo = !state.readOnly && state.editSolo === it.id && !!mySolo(it);
     var editingRate = rateEditing(it, "ticket");
-    var editingEps = !state.readOnly && state.epsOpen === it.id && it.kind === "serie";
+    var editingEps = !state.readOnly && state.epsOpen === it.id && it.kind === "serie" && !it.airDate;
     var stampInner = (it.together ? 'Vu ensemble' : 'Vu') + (it.seenAt ? '<small>' + esc(fmtDate(it.seenAt)) + '</small>' : '<small>date ?</small>');
     var stampCls = 'stamp' + (it.together ? ' together' : '');
     var act;
@@ -928,7 +928,7 @@ button { cursor: pointer; }
         }
         var it = n.item;
         var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
-        var N = it.kind === "serie" ? epCount(it) : 0;
+        var N = it.kind === "serie" && !it.airDate ? epCount(it) : 0;
         if (N > 1) {
           // Saison suivie épisode par épisode : on propose directement l'épisode suivant
           var me = getName(), nx = nextEp(it, me) || 1;
