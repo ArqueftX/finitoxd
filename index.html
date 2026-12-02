@@ -1240,9 +1240,9 @@ span.poster.empty { cursor: default; }
   var AUTO_POSTERS = false;
   function posterOf(it, level) {
     if (!it) return "";
-    if (!isSeriesItem(it)) return posterSrc(it.poster) || (AUTO_POSTERS ? wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it)) : "");
+    if (!isSeriesItem(it)) return posterSrc(it.poster) || posterSrc((it.posters || [])[0]) || (AUTO_POSTERS ? wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it)) : "");
     var sh = showOf(it), S = state.shows[sh] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
-    var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster);
+    var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster) || posterSrc((M.posters || [])[0]) || posterSrc((S.posters || [])[0]);
     if (custom || !AUTO_POSTERS) return custom;
     // Séries : affiche de TVmaze (champ auto), plus fiable que Wikipédia qui montre souvent un logo
     return M.auto || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || S.auto || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]) || seasonPosterOfShow(sh);
@@ -1322,7 +1322,8 @@ span.poster.empty { cursor: default; }
           '<label><input type="radio" name="p-lvl" value="season"' + (level === "season" ? ' checked' : '') + '> Cette saison seulement</label></div>';
       }
       tools += '<div class="row"><button type="button" class="btn-add" id="poster-pick">' + (src ? 'Changer l\'affiche…' : 'Choisir une image…') + '</button>' +
-        (mine ? '<button type="button" class="btn-ghost" id="poster-reset">Revenir à l\'affiche automatique</button>' : '') + '</div>';
+        (mine && AUTO_POSTERS ? '<button type="button" class="btn-ghost" id="poster-reset">Revenir à l\'affiche automatique</button>' : '') +
+        (prev && posterSrc(prev) !== cur ? '<button type="button" class="btn-add" id="poster-use">Mettre cette affiche</button>' : '') + '</div>';
     }
     $("poster-tools").innerHTML = tools;
     var ov = $("poster-overlay"), was = !ov.hidden;
@@ -2710,14 +2711,18 @@ span.poster.empty { cursor: default; }
     var alt = e.target.closest("[data-alt]");
     if (alt && state.posterFor) {
       var P0 = state.posterFor, it0 = itemById(P0.id), path = alt.getAttribute("data-alt");
-      if (!state.readOnly && state.mode === "github" && it0) {
-        var lv0 = document.querySelector('input[name="p-lvl"]:checked'), level0 = lv0 ? lv0.value : P0.level;
+      // Un clic montre l'affiche en grand ; « Mettre cette affiche » la choisit vraiment
+      state.posterPreview = { id: P0.id, path: path };
+      openPoster(P0.id, P0.level);
+      return;
+    }
+    if (e.target.closest("#poster-use") && state.posterPreview) {
+      var P1 = state.posterFor, it1 = P1 && itemById(P1.id), lv1 = document.querySelector('input[name="p-lvl"]:checked');
+      var level1 = lv1 ? lv1.value : P1 && P1.level, path1 = state.posterPreview.path;
+      if (it1) {
         state.posterPreview = null;
-        setPoster(it0, level0, path).then(function () { toast("Affiche choisie."); if (state.posterFor) openPoster(it0.id, level0); }).catch(handleWriteError);
-        if (state.posterFor) openPoster(it0.id, level0);
-      } else {
-        state.posterPreview = { id: P0.id, path: path };
-        openPoster(P0.id, P0.level);
+        setPoster(it1, level1, path1).then(function () { toast("Affiche choisie."); if (state.posterFor) openPoster(it1.id, level1); }).catch(handleWriteError);
+        openPoster(it1.id, level1);
       }
       return;
     }
