@@ -433,7 +433,11 @@ button { cursor: pointer; }
 .j-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; display: inline-flex; align-items: baseline; gap: 10px; }
 .j-toggle:hover { color: var(--finito); }
 .j-toggle:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
-.j-arrow { color: var(--finito); font-size: .7em; }
+.j-arrow { color: var(--finito); font-size: .8em; }
+.back { background: none; border: 0; padding: 0; font-family: var(--mono); font-size: 13px; color: var(--muted); cursor: pointer; justify-self: start; }
+.back:hover { color: var(--finito); }
+.back:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
+.j-switch { margin: 4px 0 0; }
 .tl-finish { font-family: var(--mono); font-size: 11.5px; color: #16140f; background: var(--acc); border-radius: 999px; padding: 1px 8px; }
 .tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
@@ -603,7 +607,6 @@ button { cursor: pointer; }
     editRate: null,
     openFolds: {},
     prompts: [],
-    journalFull: {},
     shows: {},
     seasonsMeta: {},
     closedMonths: (function () { try { return JSON.parse(localStorage.getItem("wpf-closed-months") || "{}") || {}; } catch (e) { return {}; } })(),
@@ -716,6 +719,7 @@ button { cursor: pointer; }
   function activeTabId() {
     var h = decodeURIComponent((location.hash || "").slice(1));
     if (state.tabs.some(function (x) { return x.id === h; })) return h;
+    if (h === "journal" || h === "journal-episodes") return h;
     return "accueil";
   }
   function tabById(id) { return state.tabs.filter(function (t) { return t.id === id; })[0]; }
@@ -1200,37 +1204,9 @@ button { cursor: pointer; }
     }
     html += '</section>';
 
-    // Deux journaux : films / saisons / séries d'un côté, épisodes / saisons / séries de l'autre
-    var filmRows = [], epRows = [];
-    state.items.forEach(function (it) {
-      var target = it.kind === "serie" ? epRows : filmRows;
-      if (it.seen) target.push({ it: it, kind: "ensemble", date: dayOf(it.seenAt), touch: lastTouch(it) });
-      soloOf(it).forEach(function (x) { target.push({ it: it, kind: "solo", by: x.by, date: dayOf(x.date), touch: String(x.at || lastTouch(it)) }); });
-    });
-    // Les épisodes d'une même saison vus le même jour (ensemble, ou en solo par la même personne) tiennent sur une ligne
-    var grouped = {}, merged = [];
-    epRows.forEach(function (r) {
-      if (!r.it.season) { merged.push(r); return; }
-      var key = r.it.season + "|" + r.kind + "|" + (r.by || "") + "|" + r.date;
-      if (!grouped[key]) { grouped[key] = { kind: r.kind, by: r.by, date: r.date, touch: r.touch, it: r.it, items: [], group: true }; merged.push(grouped[key]); }
-      var g = grouped[key]; g.items.push(r.it); if (r.touch > g.touch) g.touch = r.touch;
-    });
-    epRows = merged.map(function (g) { return g.group && g.items.length === 1 ? { it: g.it, kind: g.kind, by: g.by, date: g.date, touch: g.touch } : g; });
-    var doneRows = completionRows();
-    // Journal des épisodes : une saison (ou série) finie le jour de ses derniers épisodes
-    // s'affiche sur la même ligne que ces épisodes, au lieu d'une seconde ligne
-    var epDone = doneRows.filter(function (d) {
-      var last = d.list.slice().sort(byOrder).pop();
-      var match = epRows.filter(function (r) {
-        var its = r.group ? r.items : [r.it];
-        return r.kind === d.kind && (r.by || "") === (d.by || "") && r.date === d.date && its.indexOf(last) >= 0;
-      })[0];
-      if (!match) return true;
-      (match.finishes = match.finishes || []).push(d);
-      return false;
-    });
-    html += journalHTML("Journal des visionnages", "Films, saisons et séries terminées", filmRows.concat(doneRows), "m:");
-    html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", epRows.concat(epDone), "e:");
+    var J = journalRows();
+    html += journalHTML("Journal des visionnages", "Films, saisons et séries terminées", J.main, "m:", "journal");
+    html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", J.eps, "e:", "journal-episodes");
     html += '</div>';
     $("main").innerHTML = html;
   }
@@ -1327,19 +1303,50 @@ button { cursor: pointer; }
     }).join(' · ') + '</span>' : '');
   }
 
-  function journalHTML(title, sub, rows, prefix) {
+  // Lignes des deux journaux : films / saisons / séries d'un côté, épisodes / saisons / séries de l'autre
+  function journalRows() {
+    var filmRows = [], epRows = [];
+    state.items.forEach(function (it) {
+      var target = it.kind === "serie" ? epRows : filmRows;
+      if (it.seen) target.push({ it: it, kind: "ensemble", date: dayOf(it.seenAt), touch: lastTouch(it) });
+      soloOf(it).forEach(function (x) { target.push({ it: it, kind: "solo", by: x.by, date: dayOf(x.date), touch: String(x.at || lastTouch(it)) }); });
+    });
+    // Les épisodes d'une même saison vus le même jour (ensemble, ou en solo par la même personne) tiennent sur une ligne
+    var grouped = {}, merged = [];
+    epRows.forEach(function (r) {
+      if (!r.it.season) { merged.push(r); return; }
+      var key = r.it.season + "|" + r.kind + "|" + (r.by || "") + "|" + r.date;
+      if (!grouped[key]) { grouped[key] = { kind: r.kind, by: r.by, date: r.date, touch: r.touch, it: r.it, items: [], group: true }; merged.push(grouped[key]); }
+      var g = grouped[key]; g.items.push(r.it); if (r.touch > g.touch) g.touch = r.touch;
+    });
+    epRows = merged.map(function (g) { return g.group && g.items.length === 1 ? { it: g.it, kind: g.kind, by: g.by, date: g.date, touch: g.touch } : g; });
+    var doneRows = completionRows();
+    // Journal des épisodes : une saison (ou série) finie le jour de ses derniers épisodes
+    // s'affiche sur la même ligne que ces épisodes, au lieu d'une seconde ligne
+    var epDone = doneRows.filter(function (d) {
+      var last = d.list.slice().sort(byOrder).pop();
+      var match = epRows.filter(function (r) {
+        var its = r.group ? r.items : [r.it];
+        return r.kind === d.kind && (r.by || "") === (d.by || "") && r.date === d.date && its.indexOf(last) >= 0;
+      })[0];
+      if (!match) return true;
+      (match.finishes = match.finishes || []).push(d);
+      return false;
+    });
+    return { main: filmRows.concat(doneRows), eps: epRows.concat(epDone) };
+  }
+
+  function journalHTML(title, sub, rows, prefix, page) {
     rows.sort(function (a, b) {
       if (!!a.date !== !!b.date) return a.date ? -1 : 1;
       return b.date.localeCompare(a.date) || b.touch.localeCompare(a.touch);
     });
-    // Les 5 dernières entrées ; un clic sur le titre affiche tout
-    var full = !!state.journalFull[prefix], LIMIT = 5, total = rows.length;
-    if (!full) rows = rows.slice(0, LIMIT);
-    var more = total > LIMIT;
+    // Sur l'accueil : les 5 dernières entrées, le titre mène à la page du journal (page = null : page complète)
+    var LIMIT = 5, total = rows.length;
+    if (page) rows = rows.slice(0, LIMIT);
     var html = '<section class="home-block"><header><h2>' +
-      (more ? '<button type="button" class="j-toggle" data-act="journal-toggle" data-j="' + esc(prefix) + '" aria-expanded="' + full + '">' +
-        '<span class="j-arrow">' + (full ? '▾' : '▸') + '</span>' + esc(title) + '</button>' : esc(title)) + '</h2>' +
-      '<span>' + esc(sub) + ' · ' + (more ? (full ? 'tout (' + total + ')' : LIMIT + ' dernières sur ' + total) : total + ' ligne' + (total > 1 ? 's' : '')) + '</span></header>';
+      (page ? '<button type="button" class="j-toggle" data-act="open-journal" data-j="' + esc(page) + '">' + esc(title) + '<span class="j-arrow">→</span></button>' : esc(title)) + '</h2>' +
+      '<span>' + esc(sub) + ' · ' + (page && total > LIMIT ? LIMIT + ' dernières sur ' + total : total + ' ligne' + (total > 1 ? 's' : '')) + '</span></header>';
     if (!rows.length) return html + '<div class="empty">Rien pour l\'instant.</div></section>';
     html += '<div class="timeline">';
     var me = getName(), curMonth = null;
@@ -1489,6 +1496,19 @@ button { cursor: pointer; }
     return html + '</section><h3 class="order-title" id="ordre-visionnage" tabindex="-1">Ordre de visionnage</h3>';
   }
 
+  function renderJournalPage(view) {
+    var J = journalRows(), ep = view === "journal-episodes";
+    var html = '<div class="home"><section class="panel journal-page" style="--acc:var(--finito)">' +
+      '<header class="panel-head"><button type="button" class="back" data-act="open-journal" data-j="accueil">← Accueil</button>' +
+      '<span class="kicker">Journal</span><h2>' + (ep ? 'Journal des épisodes' : 'Journal des visionnages') + '</h2>' +
+      '<p>' + (ep ? 'Tous les épisodes enregistrés, et les saisons et séries terminées.' : 'Tous les films vus, et les saisons et séries terminées. Les épisodes sont dans le journal des épisodes.') + '</p>' +
+      '<p class="j-switch"><button type="button" class="back" data-act="open-journal" data-j="' + (ep ? 'journal' : 'journal-episodes') + '">' +
+      (ep ? 'Voir le journal des visionnages →' : 'Voir le journal des épisodes →') + '</button></p></header>' +
+      journalHTML(ep ? "Toutes les entrées" : "Toutes les entrées", ep ? "Épisodes, saisons et séries terminées" : "Films, saisons et séries terminées", ep ? J.eps : J.main, ep ? "e:" : "m:", null) +
+      '</section></div>';
+    $("main").innerHTML = html;
+  }
+
   function renderMain() {
     var main = $("main");
     if (state.dbStatus === "none") {
@@ -1505,6 +1525,7 @@ button { cursor: pointer; }
     }
     var view = activeTabId();
     if (view === "accueil") { renderHome(); return; }
+    if (view === "journal" || view === "journal-episodes") { renderJournalPage(view); return; }
     var tab = tabById(view);
     var acc = safeColor(tab.accent);
     var groups = groupsOf(tab);
@@ -2276,12 +2297,9 @@ button { cursor: pointer; }
     var g = e.target.closest("[data-tab]");
     if (g) { goTo(g.getAttribute("data-tab")); return; }
     var b = e.target.closest("[data-act]");
-    if (b && b.getAttribute("data-act") === "journal-toggle") {
-      var jk = b.getAttribute("data-j");
-      state.journalFull[jk] = !state.journalFull[jk];
-      render();
-      var again = document.querySelector('[data-act="journal-toggle"][data-j="' + jk + '"]');
-      if (again) again.focus();
+    if (b && b.getAttribute("data-act") === "open-journal") {
+      location.hash = b.getAttribute("data-j");
+      window.scrollTo(0, 0);
       return;
     }
     if (b && b.getAttribute("data-act") === "goto-order") {
