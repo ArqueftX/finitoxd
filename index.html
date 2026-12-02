@@ -198,6 +198,8 @@ button { cursor: pointer; }
 .gh-state:hover { text-decoration: underline; }
 .who { margin: 2px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
 .who b { color: var(--ink); font-weight: 500; }
+.who-me { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.who-me:hover b { color: var(--finito); }
 .sheet-intro { margin: 0; color: var(--muted); font-size: 14px; }
 
 .toast {
@@ -399,6 +401,7 @@ button { cursor: pointer; }
     confirmDel: null,
     editDate: null,
     choose: null,
+    editSolo: null,
     busy: {}
   };
   var db = null;
@@ -529,10 +532,22 @@ button { cursor: pointer; }
     return '<div class="date-edit">' +
       '<label class="lbl" for="' + esc(fid) + '">Vu le</label>' +
       '<input type="date" id="' + esc(fid) + '" value="' + esc(dayOf(it.seenAt)) + '" max="' + todayStr() + '">' +
-      '<label class="chk" for="t-' + esc(it.id) + '"><input type="checkbox" id="t-' + esc(it.id) + '"' + (it.together ? ' checked' : '') + '>Vu ensemble</label>' +
       '<button type="button" class="save" data-act="date-save" data-id="' + esc(it.id) + '">Enregistrer</button>' +
       '<button type="button" data-act="date-cancel">Annuler</button>' +
       '<button type="button" class="unseen" data-act="unseen" data-id="' + esc(it.id) + '">Remettre à voir</button>' +
+      '</div>';
+  }
+
+  // Éditeur de son propre visionnage solo
+  function soloEditorHTML(it) {
+    var mine = mySolo(it) || {};
+    var fid = "s-" + it.id;
+    return '<div class="date-edit">' +
+      '<label class="lbl" for="' + esc(fid) + '">Vu en solo le</label>' +
+      '<input type="date" id="' + esc(fid) + '" value="' + esc(dayOf(mine.date)) + '" max="' + todayStr() + '">' +
+      '<button type="button" class="save" data-act="solo-save" data-id="' + esc(it.id) + '">Enregistrer</button>' +
+      '<button type="button" data-act="solo-cancel">Annuler</button>' +
+      '<button type="button" class="unseen" data-act="solo-remove" data-id="' + esc(it.id) + '">Retirer mon visionnage</button>' +
       '</div>';
   }
 
@@ -547,7 +562,7 @@ button { cursor: pointer; }
     if (state.choose === it.id) {
       return '<div class="choose">' +
         '<button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
-        '<button type="button" class="btn-seen" data-act="seen-solo" data-id="' + esc(it.id) + '">Vu en solo</button>' +
+        (mySolo(it) ? '' : '<button type="button" class="btn-seen" data-act="seen-solo" data-id="' + esc(it.id) + '">Vu en solo</button>') +
         '<button type="button" class="btn-x" data-act="choose-no" aria-label="Annuler">' +
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
         '</div>';
@@ -563,8 +578,17 @@ button { cursor: pointer; }
 
   function whoHTML(it) {
     var parts = [];
-    // Vu ensemble : pas de nom. Vu en solo : on dit qui l'a vu.
-    if (it.seen && it.together === false) parts.push(it.seenBy ? 'Vu par <b>' + esc(it.seenBy) + '</b>' : 'Vu en solo');
+    // Vu ensemble : pas de nom. Vu en solo : chacun le sien, avec sa date.
+    var solo = soloOf(it);
+    if (solo.length) {
+      var me = getName();
+      parts.push('Vu en solo par ' + solo.map(function (x) {
+        var label = '<b>' + esc(x.by) + '</b>' + (x.date ? ' (' + esc(fmtDate(x.date)) + ')' : '');
+        return (!state.readOnly && me && x.by === me)
+          ? '<button type="button" class="who-me" data-act="solo-open" data-id="' + esc(it.id) + '" title="Modifier la date ou retirer ton visionnage">' + label + '</button>'
+          : label;
+      }).join(', '));
+    }
     if (it.addedBy) parts.push('Ajouté par <b>' + esc(it.addedBy) + '</b>');
     return parts.length ? '<p class="who">' + parts.join(' · ') + '</p>' : '';
   }
@@ -572,6 +596,7 @@ button { cursor: pointer; }
   function ticketHTML(it, n, isNext, acc) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
+    var editingSolo = !state.readOnly && state.editSolo === it.id && !!mySolo(it);
     var stampInner = (it.together ? 'Vu ensemble' : 'Vu') + (it.seenAt ? '<small>' + esc(fmtDate(it.seenAt)) + '</small>' : '<small>date ?</small>');
     var stampCls = 'stamp' + (it.together ? ' together' : '');
     var act;
@@ -589,7 +614,7 @@ button { cursor: pointer; }
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
       act = main + (state.choose === it.id ? '' : del);
     }
-    return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
+    return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
       '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? "Série" : "Film") + '</span></div>' +
       '<div class="body">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
       '<h4>' + esc(it.title) + '</h4>' +
@@ -599,7 +624,7 @@ button { cursor: pointer; }
       whoHTML(it) +
       '</div>' +
       '<div class="act">' + act + '</div>' +
-      (editing ? dateEditorHTML(it) : '') +
+      (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : '') +
       '</article>';
   }
 
@@ -637,6 +662,7 @@ button { cursor: pointer; }
           '<p class="meta">' + meta + '</p>' +
           voHTML(it) +
           (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
+          (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return '<b>' + esc(x.by) + '</b>'; }).join(', ') + '</p>' : '') +
           (state.readOnly ? '' : seenButtonHTML(it)) +
           '</article>';
       });
@@ -658,33 +684,39 @@ button { cursor: pointer; }
     });
     html += '</div></section>';
 
-    // Journal des visionnages
-    var seen = state.items.filter(function (i) { return i.seen; });
-    var dated = seen.filter(function (i) { return dayOf(i.seenAt); })
-      .sort(function (a, b) {
-        return dayOf(b.seenAt).localeCompare(dayOf(a.seenAt)) || lastTouch(b).localeCompare(lastTouch(a));
-      });
-    var undated = seen.filter(function (i) { return !dayOf(i.seenAt); })
-      .sort(function (a, b) { return lastTouch(b).localeCompare(lastTouch(a)); });
-    html += '<section class="home-block"><header><h2>Journal des visionnages</h2><span>' + seen.length + ' vu' + (seen.length > 1 ? 's' : '') + '</span></header>';
-    if (!seen.length) {
+    // Journal des visionnages : une ligne par séance ensemble, une ligne par visionnage solo
+    var rows = [];
+    state.items.forEach(function (it) {
+      if (it.seen) rows.push({ it: it, kind: "ensemble", date: dayOf(it.seenAt), touch: lastTouch(it) });
+      soloOf(it).forEach(function (x) { rows.push({ it: it, kind: "solo", by: x.by, date: dayOf(x.date), touch: String(x.at || lastTouch(it)) }); });
+    });
+    rows.sort(function (a, b) {
+      if (!!a.date !== !!b.date) return a.date ? -1 : 1;
+      return b.date.localeCompare(a.date) || b.touch.localeCompare(a.touch);
+    });
+    var nGroup = rows.filter(function (r) { return r.kind === "ensemble"; }).length;
+    html += '<section class="home-block"><header><h2>Journal des visionnages</h2><span>' + nGroup + ' vu' + (nGroup > 1 ? 's' : '') + ' ensemble · ' + (rows.length - nGroup) + ' en solo</span></header>';
+    if (!rows.length) {
       html += '<div class="empty">Rien de vu pour l\'instant.</div>';
     } else {
       html += '<div class="timeline">';
-      dated.concat(undated).forEach(function (it) {
-        var t = tabById(it.tab);
-        var acc = safeColor(t && t.accent);
-        var editing = !state.readOnly && state.editDate === it.id;
+      var me = getName();
+      rows.forEach(function (r) {
+        var it = r.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
+        var mine = r.kind === "solo" && me && r.by === me;
+        var editing = !state.readOnly && (r.kind === "ensemble" ? state.editDate === it.id : (mine && state.editSolo === it.id));
+        var btn = '';
+        if (!state.readOnly && !editing && (r.kind === "ensemble" || mine)) {
+          btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
+        }
         html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
-          '<span class="tl-date">' + (dayOf(it.seenAt) ? esc(fmtDate(it.seenAt)) : 'sans date') + '</span>' +
+          '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
           '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
           (it.year ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
-          (it.together === true ? '<span class="tag-together">ensemble</span>'
-            : it.together === false ? '<span class="who">' + (it.seenBy ? 'vu par <b>' + esc(it.seenBy) + '</b>' : 'en solo') + '</span>' : '') + '</span>' +
-          '<span class="tl-act">' + (state.readOnly || editing ? '' :
-            '<button type="button" class="btn-edit" data-act="date-open" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>') + '</span>' +
-          (editing ? dateEditorHTML(it) : '') +
+          (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') + '</span>' +
+          '<span class="tl-act">' + btn + '</span>' +
+          (editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
           '</div>';
       });
       html += '</div>';
@@ -752,11 +784,15 @@ button { cursor: pointer; }
     // Garde la date en cours de saisie si un autre appareil met la liste à jour
     var open = state.editDate ? document.getElementById("d-" + state.editDate) : null;
     var typed = open ? open.value : null, hadFocus = open && document.activeElement === open;
-    var openChk = state.editDate ? document.getElementById("t-" + state.editDate) : null;
-    var ticked = openChk ? openChk.checked : null;
+    var openS = state.editSolo ? document.getElementById("s-" + state.editSolo) : null;
+    var typedS = openS ? openS.value : null;
     if (state.editDate) {
       var ed = itemById(state.editDate);
       if (!ed || !ed.seen) state.editDate = null;
+    }
+    if (state.editSolo) {
+      var es = itemById(state.editSolo);
+      if (!es || !mySolo(es)) state.editSolo = null;
     }
     renderTally();
     renderTabs();
@@ -765,9 +801,9 @@ button { cursor: pointer; }
       var again = document.getElementById("d-" + state.editDate);
       if (again) { again.value = typed; if (hadFocus) again.focus(); }
     }
-    if (ticked !== null && state.editDate) {
-      var chkAgain = document.getElementById("t-" + state.editDate);
-      if (chkAgain) chkAgain.checked = ticked;
+    if (typedS !== null && state.editSolo) {
+      var againS = document.getElementById("s-" + state.editSolo);
+      if (againS) againS.value = typedS;
     }
     $("open-add").hidden = state.readOnly || state.dbStatus === "none";
     var ghPossible = (state.mode === "static" || state.mode === "github") && state.dbStatus === "ok";
@@ -782,6 +818,12 @@ button { cursor: pointer; }
   function dbStore(d) {
     return {
       update: function (id, f) { return d.doc("items/" + id).update(f); },
+      setSolo: function (id, name, entry) {
+        var it = itemById(id);
+        var arr = soloOf(it || {}).filter(function (x) { return x.by !== name; });
+        if (entry) arr.push(entry);
+        return d.doc("items/" + id).update({ solo: arr, updatedAt: nowIso() });
+      },
       remove: function (id) { return d.doc("items/" + id).delete(); },
       add: function (id, doc) { return d.collection("items").doc(id).set(doc); }
     };
@@ -847,9 +889,26 @@ button { cursor: pointer; }
   }
 
   var gh = { sha: null, data: null, queue: Promise.resolve() };
+  // « Vu ensemble » est l'état du film pour le groupe (seen, seenAt, together).
+  // « Vu en solo » est personnel : une entrée par personne dans solo = [{ by, date, at }].
+  // Ancien format (seen + together === false) : converti à la lecture en entrée solo.
+  function normalizeItem(it) {
+    if (!it || typeof it !== "object") return it;
+    var solo = Array.isArray(it.solo) ? it.solo.filter(function (x) { return x && x.by; }) : [];
+    if (it.seen && it.together === false) {
+      var who = it.seenBy || "Quelqu'un";
+      if (!solo.some(function (x) { return x.by === who; })) solo.push({ by: who, date: it.seenAt || null, at: it.updatedAt || null });
+      it = Object.assign({}, it, { seen: false, seenAt: null, seenBy: null, together: null });
+    }
+    return solo.length || it.solo ? Object.assign({}, it, { solo: solo }) : it;
+  }
+  function normalizeItems(arr) { return (Array.isArray(arr) ? arr : []).map(normalizeItem); }
+  function soloOf(it) { return Array.isArray(it.solo) ? it.solo : []; }
+  function mySolo(it) { var n = getName(); return n ? soloOf(it).filter(function (x) { return x.by === n; })[0] : null; }
+
   function applyData(j) {
     state.tabs = Array.isArray(j.tabs) ? j.tabs : [];
-    state.items = Array.isArray(j.items) ? j.items : [];
+    state.items = normalizeItems(j.items);
     state.staticDate = j.exportedAt || null;
     state.loadedTabs = state.loadedItems = true;
     state.dbStatus = "ok";
@@ -893,6 +952,19 @@ button { cursor: pointer; }
       remove: function (id, msg) {
         return ghCommit(function (d) { d.items = d.items.filter(function (i) { return i.id !== id; }); }, msg);
       },
+      // Relit data.json au moment d'écrire : le visionnage solo d'un pote n'est jamais écrasé
+      setSolo: function (id, name, entry, msg) {
+        return ghCommit(function (d) {
+          d.items.forEach(function (i, k) {
+            if (i.id !== id) return;
+            var n = normalizeItem(i);
+            var arr = soloOf(n).filter(function (x) { return x.by !== name; });
+            if (entry) arr.push(entry);
+            n.solo = arr; n.updatedAt = nowIso();
+            d.items[k] = n;
+          });
+        }, msg);
+      },
       add: function (id, doc, msg) {
         return ghCommit(function (d) { d.items.push(Object.assign({ id: id }, doc)); }, msg);
       }
@@ -928,17 +1000,62 @@ button { cursor: pointer; }
     if (!store || state.busy[id]) return;
     var it = itemById(id);
     if (!it) return;
+    if (together === false) { markSolo(id); return; }
     state.busy[id] = true;
     var nowSeen = !it.seen;
     if (needName()) { delete state.busy[id]; return; }
     state.choose = null;
     var fields = { seen: nowSeen, seenAt: nowSeen ? todayStr() : null, seenBy: nowSeen ? (getName() || null) : null,
-      together: nowSeen ? !!together : null, updatedAt: nowIso() };
+      together: nowSeen ? true : null, updatedAt: nowIso() };
     render();
-    store.update(id, fields, by((nowSeen ? (together ? "Vu ensemble : " : "Vu en solo : ") : "À voir : ") + it.title))
-      .then(function () { if (nowSeen) toast("« " + it.title + " » " + (together ? "vu ensemble" : "vu en solo") + " aujourd'hui. Clique sur le tampon pour changer la date."); })
+    store.update(id, fields, by((nowSeen ? "Vu ensemble : " : "À voir : ") + it.title))
+      .then(function () { if (nowSeen) toast("« " + it.title + " » vu ensemble aujourd'hui. Clique sur le tampon pour changer la date."); })
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
+  }
+
+  // Vu en solo : n'enregistre que le visionnage de la personne connectée
+  function soloWrite(id, entry, msg, done) {
+    var name = getName();
+    if (!name) { toast("Indique d'abord ton prénom pour enregistrer ton visionnage."); return; }
+    state.busy[id] = true;
+    state.items = state.items.map(function (i) {
+      if (i.id !== id) return i;
+      var arr = soloOf(i).filter(function (x) { return x.by !== name; });
+      if (entry) arr.push(entry);
+      return Object.assign({}, i, { solo: arr });
+    });
+    render();
+    store.setSolo(id, name, entry, by(msg))
+      .then(function () { if (done) toast(done); })
+      .catch(handleWriteError)
+      .then(function () { delete state.busy[id]; });
+  }
+  function markSolo(id) {
+    if (!store || state.busy[id] || needName()) return;
+    var it = itemById(id);
+    if (!it) return;
+    state.choose = null;
+    soloWrite(id, { by: getName(), date: todayStr(), at: nowIso() }, "Vu en solo : " + it.title,
+      "« " + it.title + " » vu en solo aujourd'hui. Clique sur ton prénom pour changer la date.");
+  }
+  function saveSolo(id) {
+    if (!store || state.busy[id] || needName()) return;
+    var it = itemById(id), input = document.getElementById("s-" + id);
+    if (!it || !input) return;
+    var v = input.value;
+    if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast("Date invalide. Choisis-la dans le calendrier."); return; }
+    state.editSolo = null;
+    soloWrite(id, { by: getName(), date: v || null, at: nowIso() },
+      "Date solo : " + it.title + (v ? " vu le " + fmtDate(v) : ", sans date"),
+      v ? "Date enregistrée : " + fmtDate(v) + "." : "Date retirée.");
+  }
+  function removeSolo(id) {
+    if (!store || state.busy[id] || needName()) return;
+    var it = itemById(id);
+    if (!it) return;
+    state.editSolo = null;
+    soloWrite(id, null, "Retrait vu en solo : " + it.title, "Ton visionnage de « " + it.title + " » est retiré.");
   }
 
   function saveDate(id) {
@@ -948,16 +1065,13 @@ button { cursor: pointer; }
     if (!it || !input) return;
     var v = input.value;
     if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast("Date invalide. Choisis-la dans le calendrier."); return; }
-    // Lire la case « Vu ensemble » avant de refermer l'éditeur (le rendu la supprime)
-    var chk = document.getElementById("t-" + id);
-    var together = chk ? chk.checked : !!it.together;
     if (needName()) return;
     state.busy[id] = true;
     state.editDate = null;
     render();
-    var fields = { seen: true, seenAt: v || null, together: together, updatedAt: nowIso() };
+    var fields = { seen: true, seenAt: v || null, together: true, updatedAt: nowIso() };
     if (!it.seenBy && getName()) fields.seenBy = getName();
-    store.update(id, fields, by("Date : " + it.title + (together ? " vu ensemble" : " vu en solo") + (v ? " le " + fmtDate(v) : ", sans date")))
+    store.update(id, fields, by("Date : " + it.title + " vu ensemble" + (v ? " le " + fmtDate(v) : ", sans date")))
       .then(function () { toast(v ? "Date enregistrée : " + fmtDate(v) + "." : "Date retirée."); })
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
@@ -1049,7 +1163,7 @@ button { cursor: pointer; }
 
   /* ---------- Événements ---------- */
   function goTo(id) {
-    state.confirmDel = null; state.editDate = null; state.choose = null;
+    state.confirmDel = null; state.editDate = null; state.editSolo = null; state.choose = null;
     if ((location.hash || "").slice(1) === id) render(); else location.hash = id;
   }
   $("tabs").addEventListener("click", function (e) {
@@ -1058,7 +1172,8 @@ button { cursor: pointer; }
   });
   $("main").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.matches('.date-edit input[type="date"]')) {
-      e.preventDefault(); saveDate(e.target.id.slice(2));
+      e.preventDefault();
+      if (e.target.id.indexOf("s-") === 0) saveSolo(e.target.id.slice(2)); else saveDate(e.target.id.slice(2));
     }
   });
   $("main").addEventListener("click", function (e) {
@@ -1067,8 +1182,16 @@ button { cursor: pointer; }
     var b = e.target.closest("[data-act]");
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
-    if (act === "date-open") {
-      state.editDate = id; state.confirmDel = null; state.choose = null; render();
+    if (act === "solo-open") {
+      state.editSolo = id; state.editDate = null; state.confirmDel = null; state.choose = null; render();
+      var inpS = document.getElementById("s-" + id);
+      if (inpS) inpS.focus();
+    }
+    else if (act === "solo-cancel") { state.editSolo = null; render(); }
+    else if (act === "solo-save") saveSolo(id);
+    else if (act === "solo-remove") removeSolo(id);
+    else if (act === "date-open") {
+      state.editDate = id; state.editSolo = null; state.confirmDel = null; state.choose = null; render();
       var inp = document.getElementById("d-" + id);
       if (inp) inp.focus();
     }
@@ -1202,7 +1325,7 @@ button { cursor: pointer; }
       render();
     }, onListenErr);
     db.collection("items").onSnapshot(function (s) {
-      state.items = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      state.items = normalizeItems(s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }));
       state.loadedItems = true;
       if (!s.metadata.fromCache && state.loadedTabs) clearSlow();
       if (state.confirmDel && !state.items.some(function (i) { return i.id === state.confirmDel; })) state.confirmDel = null;

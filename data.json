@@ -136,12 +136,19 @@
       "section": null,
       "note": "Film d'octobre 2026",
       "order": 30,
-      "seen": true,
-      "seenAt": "2026-11-29",
+      "seen": false,
+      "seenAt": null,
       "addedBy": "ArqueftX",
-      "seenBy": "ArqueftX",
-      "together": false,
-      "updatedAt": "2026-11-30T20:22:00.512Z"
+      "seenBy": null,
+      "together": null,
+      "updatedAt": "2026-11-30T20:22:00.512Z",
+      "solo": [
+        {
+          "by": "ArqueftX",
+          "date": "2026-11-29",
+          "at": "2026-11-30T20:22:00.512Z"
+        }
+      ]
     },
     {
       "id": "peacemaker-s1",
@@ -463,7 +470,7 @@
       "by": "Brian De Palma",
       "tab": "films-du-mois",
       "section": null,
-      "note": "Film de novembre 2026",
+      "note": "Film de novembre & décembre 2026",
       "order": 40,
       "seen": false,
       "seenAt": null,
