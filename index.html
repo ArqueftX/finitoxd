@@ -605,30 +605,42 @@ button { cursor: pointer; }
   }
 
   /* ---------- Rendu ---------- */
+  // Comptage par « titre » : les épisodes d'une même saison (Doctor Who) comptent pour une seule saison,
+  // vue quand tous ses épisodes sont vus ensemble — comme une saison suivie épisode par épisode
+  function countUnits(list) {
+    var done = {}, total = 0, seen = 0;
+    list.forEach(function (i) {
+      if (!i.season) { total++; if (i.seen) seen++; return; }
+      if (!(i.season in done)) { done[i.season] = true; total++; }
+      if (!i.seen) done[i.season] = false;
+    });
+    Object.keys(done).forEach(function (k) { if (done[k]) seen++; });
+    return { seen: seen, total: total };
+  }
+
   function renderTally() {
     var el = $("tally");
     if (state.dbStatus === "none") { el.textContent = "Liste indisponible dans cette vue."; return; }
     if (!(state.loadedTabs && state.loadedItems)) { el.textContent = "Chargement de la liste…"; return; }
-    var total = state.items.length;
-    var seen = state.items.filter(function (i) { return i.seen; }).length;
+    var cu = countUnits(state.items), total = cu.total, seen = cu.seen;
     el.innerHTML = "<b>" + seen + "</b> vu" + (seen > 1 ? "s" : "") + " · <b>" + (total - seen) + "</b> à voir · " + total + " au total" +
       (state.staticDate && state.mode !== "claude" ? " · mise à jour le " + esc(fmtDate(state.staticDate)) : "");
   }
 
   function renderTabs() {
     var active = activeTabId();
-    var total = state.items.length, seenAll = state.items.filter(function (i) { return i.seen; }).length;
+    var cuA = countUnits(state.items), total = cuA.total, seenAll = cuA.seen;
     var home = '<button type="button" role="tab" class="tab tab-home" data-tab="accueil" aria-selected="' + (active === "accueil") + '" style="--acc:var(--ink)">' +
       '<span class="tab-name">Accueil</span>' +
       '<span class="tab-count">' + seenAll + ' / ' + total + ' vus</span>' +
       '<span class="bar"><i style="width:' + (total ? Math.round(seenAll / total * 100) : 0) + '%"></i></span></button>';
     $("tabs").innerHTML = home + tabsSorted().map(function (t) {
       var its = itemsOfTab(t.id);
-      var seen = its.filter(function (i) { return i.seen; }).length;
-      var pct = its.length ? Math.round(seen / its.length * 100) : 0;
+      var cuT = countUnits(its), seen = cuT.seen, nT = cuT.total;
+      var pct = nT ? Math.round(seen / nT * 100) : 0;
       return '<button type="button" role="tab" class="tab" data-tab="' + esc(t.id) + '" aria-selected="' + (t.id === active) + '" style="--acc:' + safeColor(t.accent) + '">' +
         '<span class="tab-name">' + esc(t.name) + '</span>' +
-        '<span class="tab-count">' + (its.length ? seen + " / " + its.length + " vus" : "vide") + '</span>' +
+        '<span class="tab-count">' + (nT ? seen + " / " + nT + " vus" : "vide") + '</span>' +
         '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
         '</button>';
     }).join("");
@@ -923,7 +935,7 @@ button { cursor: pointer; }
         if (!n.item) {
           html += '<article class="next-card done" style="--acc:' + acc + '">' +
             '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + '</button>' +
-            '<h3>Tout est vu</h3><p>' + (n.all.length > 1 ? 'Les ' + n.all.length + ' titres sont terminés.' : 'Le seul titre est terminé.') + '</p></article>';
+            '<h3>Tout est vu</h3><p>' + (countUnits(n.all).total > 1 ? 'Les ' + countUnits(n.all).total + ' titres sont terminés.' : 'Le seul titre est terminé.') + '</p></article>';
           return;
         }
         var it = n.item;
@@ -968,12 +980,12 @@ button { cursor: pointer; }
     html += '<section class="home-block"><header><h2>Catégories</h2><span>' + tabs.length + ' onglets</span></header><div class="cat-grid">';
     tabs.forEach(function (t) {
       var its = itemsOfTab(t.id);
-      var s = its.filter(function (i) { return i.seen; }).length;
-      var pct = its.length ? Math.round(s / its.length * 100) : 0;
+      var cuC = countUnits(its), s = cuC.seen, nC = cuC.total;
+      var pct = nC ? Math.round(s / nC * 100) : 0;
       html += '<button type="button" class="cat" data-tab="' + esc(t.id) + '" style="--acc:' + safeColor(t.accent) + '">' +
         (t.kicker ? '<span class="k">' + esc(t.kicker) + '</span>' : '') +
         '<span class="n">' + esc(t.name) + '</span>' +
-        '<span class="c">' + (its.length ? '<b>' + s + '</b> / ' + its.length + ' vus' : 'vide') + '</span>' +
+        '<span class="c">' + (nC ? '<b>' + s + '</b> / ' + nC + ' vus' : 'vide') + '</span>' +
         '<span class="bar"><i style="width:' + pct + '%"></i></span></button>';
     });
     html += '</div></section>';
@@ -1102,16 +1114,16 @@ button { cursor: pointer; }
     var groups = groupsOf(tab);
     var all = [];
     groups.forEach(function (g) { all = all.concat(g.items); });
-    var seen = all.filter(function (i) { return i.seen; }).length;
+    var cuM = countUnits(all), seen = cuM.seen, nAll = cuM.total;
     var nextId = (all.filter(function (i) { return !doneForMe(i); })[0] || {}).id;
-    var pct = all.length ? Math.round(seen / all.length * 100) : 0;
+    var pct = nAll ? Math.round(seen / nAll * 100) : 0;
 
     var html = '<section class="panel" role="tabpanel" style="--acc:' + acc + '">' +
       '<header class="panel-head">' +
       (tab.kicker ? '<span class="kicker">' + esc(tab.kicker) + '</span>' : '') +
       '<h2>' + esc(tab.name) + '</h2>' +
       (tab.description ? '<p>' + esc(tab.description) + '</p>' : '') +
-      (all.length ? '<span class="bar" aria-label="' + seen + ' sur ' + all.length + ' vus"><i style="width:' + pct + '%"></i></span>' : '') +
+      (all.length ? '<span class="bar" aria-label="' + seen + ' sur ' + nAll + ' vus"><i style="width:' + pct + '%"></i></span>' : '') +
       '</header>';
 
     if (!all.length) {
@@ -1120,10 +1132,10 @@ button { cursor: pointer; }
       var n = 0;
       groups.forEach(function (g, gi) {
         if (!g.items.length && !g.name) return;
-        var gs = g.items.filter(function (i) { return i.seen; }).length;
+        var cuG = countUnits(g.items), gs = cuG.seen;
         html += '<div class="section">';
         if (g.name) {
-          html += '<div class="section-title"><h3>' + esc(g.name) + '</h3><span>' + gs + ' / ' + g.items.length + ' vus</span></div>';
+          html += '<div class="section-title"><h3>' + esc(g.name) + '</h3><span>' + gs + ' / ' + cuG.total + ' vus</span></div>';
           if (g.note) html += '<p class="section-note">' + esc(g.note) + '</p>';
         }
         // À voir d'abord ; ce qui est vu (ensemble, ou en solo par la personne connectée) va dans « Déjà vu »
