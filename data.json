@@ -9688,7 +9688,11 @@
       "auto": "https://static.tvmaze.com/uploads/images/original_untouched/593/1484061.jpg"
     },
     "lanterns-s1": {
-      "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, figure légendaire des Green Lantern, sont deux policiers intergalactiques plongés dans une sombre enquête terrestre aux ramifications cosmiques, alors qu’ils investiguent sur un meurtre au cœur des États-Unis."
+      "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, figure légendaire des Green Lantern, sont deux policiers intergalactiques plongés dans une sombre enquête terrestre aux ramifications cosmiques, alors qu’ils investiguent sur un meurtre au cœur des États-Unis.",
+      "poster": "posters/lanterns-saison-1.jpg",
+      "posters": [
+        "posters/lanterns-saison-1.jpg"
+      ]
     },
     "the-penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham.",
