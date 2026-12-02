@@ -304,6 +304,61 @@ button { cursor: pointer; }
 .show-head h4 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 19px; text-transform: uppercase; letter-spacing: .03em; color: var(--acc); }
 .show-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .show-head .order-tools { margin: 0 0 0 auto; }
+/* Synopsis */
+.syn { margin: 2px 0; }
+.syn > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.syn > summary::-webkit-details-marker { display: none; }
+.syn > summary::before { content: "▸"; color: var(--acc, var(--finito)); transition: transform .15s; }
+.syn[open] > summary::before { transform: rotate(90deg); }
+.syn > summary:hover { color: var(--ink); }
+.syn > summary:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
+.syn p { margin: 4px 0 2px; font-size: 13.5px; line-height: 1.45; color: var(--ink); max-width: 68ch; }
+/* Vue par série */
+.ov-alert { margin: 0 0 12px; padding: 10px 14px; border: 1px solid color-mix(in oklab, var(--danger) 60%, transparent); border-radius: 10px;
+  background: color-mix(in oklab, var(--danger) 12%, transparent); color: var(--danger); font-size: 14px; font-weight: 600; }
+.ov-jump { background: none; border: 0; padding: 0; margin-left: 4px; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.overview { display: grid; gap: 10px; margin-bottom: 22px; }
+.ov > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ov > summary::-webkit-details-marker { display: none; }
+.ov > summary::before { content: "▸"; color: var(--acc); transition: transform .15s; }
+.ov[open] > summary::before { transform: rotate(90deg); }
+.ov > summary:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
+.ov-show { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.ov-name { font-family: var(--display); font-weight: 900; font-size: 22px; text-transform: uppercase; letter-spacing: .02em; color: var(--acc); }
+.ov-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ov-avg { font-family: var(--mono); font-size: 12px; color: var(--finito); white-space: nowrap; }
+.ov-show > .syn { margin: 6px 0 4px 18px; }
+.ov-season { margin: 8px 0 0 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ov-sname { font-weight: 600; font-size: 15px; }
+.ov-season > .syn { margin: 6px 0 2px 18px; }
+.ov-eps { list-style: none; margin: 6px 0 4px 18px; padding: 0; display: grid; gap: 2px; }
+.ov-ep { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 6px 4px; border-bottom: 1px dashed var(--line); }
+.ov-ep:last-child { border-bottom: 0; }
+.ov-n { font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-align: right; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.ov-t { min-width: 0; font-size: 14px; }
+.ov-t b { font-weight: 500; }
+.ov-t i { color: var(--muted); font-size: 12.5px; }
+.ov-ep.seen .ov-t b { color: var(--muted); }
+.ov-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.ov-st { font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.ov-st.t { color: #16140f; background: var(--finito); }
+.ov-st.m { color: var(--seen); border: 1px solid var(--seen); }
+.order-title { margin: 6px 0 12px; font-family: var(--display); font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; scroll-margin-top: 12px; }
+@media (max-width: 560px) {
+  .ov-ep { grid-template-columns: 24px 1fr; }
+  .ov-r { grid-column: 2; justify-content: flex-start; }
+  .ov-season, .ov-eps { margin-left: 8px; }
+}
+/* Récap de la saison dans la fenêtre de note */
+.rate-recap { width: 100%; text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+.rate-recap h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.rate-recap ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 38vh; overflow-y: auto; }
+.rate-recap li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; }
+.rr-n { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+.rr-t b { font-weight: 500; font-size: 14px; }
+.rr-t small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+.rr-r { font-family: var(--mono); font-size: 12px; color: var(--finito); text-align: right; white-space: nowrap; }
+.rr-r em { color: var(--muted); font-style: normal; }
 /* Note demandée juste après un visionnage */
 .rate-sheet { width: min(440px, 100%); text-align: center; justify-items: center; }
 .rate-sheet h2 { font-size: 24px; text-transform: none; font-weight: 800; letter-spacing: 0; line-height: 1.15; }
@@ -512,6 +567,7 @@ button { cursor: pointer; }
     <div id="rate-vo"></div>
     <p class="sheet-intro" id="rate-sub"></p>
     <div class="rate-prompt" id="rate-prompt"></div>
+    <div class="rate-recap" id="rate-recap" hidden></div>
     <p class="rate-steps" id="rate-steps" hidden></p>
     <div class="sheet-actions">
       <button type="button" class="btn-ghost" id="rate-remove" hidden>Retirer ma note</button>
@@ -538,6 +594,8 @@ button { cursor: pointer; }
     editRate: null,
     openFolds: {},
     prompts: [],
+    shows: {},
+    seasonsMeta: {},
     closedMonths: (function () { try { return JSON.parse(localStorage.getItem("wpf-closed-months") || "{}") || {}; } catch (e) { return {}; } })(),
     epsOpen: null,
     epsMode: "ensemble",
@@ -841,6 +899,14 @@ button { cursor: pointer; }
     $("rate-vo").innerHTML = p.kind === "season" ? '' : voHTML(it);
     var isSeason = p.kind === "season" || p.kicker === "Fin de saison";
     $("rate-sub").textContent = p.kind === "ep" ? "Ta note pour l'épisode " + p.n + (epTitle(it, p.n) ? " — " + epTitle(it, p.n, true) : "") + " ?" : isSeason ? "Et ta note pour la saison entière ?" : "Ta note ?";
+    var rk = isSeason && it.season ? seasonEpisodes(it.season) : [];
+    $("rate-recap").hidden = !rk.length;
+    $("rate-recap").innerHTML = rk.length ? '<h3>Rappel de la saison</h3><ol>' + rk.map(function (e, k) {
+      var mine2 = myRating(e), a2 = avgRate(e);
+      return '<li><span class="rr-n">' + (k + 1) + '</span><span class="rr-t"><b>' + esc(epShortTitle(e)) + '</b>' +
+        (e.synopsis ? '<small>' + esc(e.synopsis) + '</small>' : '') + '</span>' +
+        '<span class="rr-r">' + (mine2 ? 'toi ★ ' + fmtRate(mine2.value) : '<em>pas noté</em>') + (a2 !== null && ratingsOf(e).length > 1 ? '<br>moy. ★ ' + fmtRate(a2) : '') + '</span></li>';
+    }).join('') + '</ol>' : '';
     $("rate-prompt").innerHTML = '<span class="stars" role="group" aria-label="Ta note sur 5">' + stars + '</span><span class="rate-val">' + (v ? fmtRate(v) + ' / 5' : '— / 5') + '</span>';
     $("rate-steps").hidden = state.prompts.length < 2;
     $("rate-steps").textContent = state.prompts.length > 1 ? "Ensuite : " + (state.prompts[1].kind === "season" || state.prompts[1].kicker === "Fin de saison" ? "la note de la saison" : state.prompts[1].kind === "ep" ? "l'épisode " + state.prompts[1].n : "un autre titre") : "";
@@ -996,6 +1062,23 @@ button { cursor: pointer; }
       (manual ? '<span class="order-tools">' + orderButtonsHTML(tab, units, it) + '</span>' : '') + '</div>';
   }
 
+  // Synopsis caché par défaut : un clic sur « Synopsis » le déplie
+  function synHTML(key, text, label) {
+    if (!text) return '';
+    var k = "syn:" + key;
+    return '<details class="syn" data-fold="' + esc(k) + '"' + (state.openFolds[k] ? ' open' : '') + '>' +
+      '<summary>' + esc(label || "Synopsis") + '</summary><p>' + esc(text) + '</p></details>';
+  }
+  function showSyn(name) { var m = state.shows[name]; return m && m.synopsis || ""; }
+  function seasonSyn(key) { var m = state.seasonsMeta[key]; return m && m.synopsis || ""; }
+  // « Doctor Who 1x05 — Titre » → « Titre » ; « Doctor Who — Titre » → « Titre »
+  function epShortTitle(it) { var p = String(it.title).split(" — "); return p.length > 1 ? p.slice(1).join(" — ") : it.title; }
+  function seasonLabel(key, it) {
+    var t = it && it.seasonTitle ? it.seasonTitle : "";
+    var p = t.split(" — ");
+    return p.length > 1 ? p.slice(1).join(" — ") : (t ? "Saison 1" : "Épisodes spéciaux");
+  }
+
   function ticketHTML(it, n, isNext, acc, extra) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
@@ -1029,6 +1112,7 @@ button { cursor: pointer; }
       '<p class="meta">' + meta + '</p>' +
       voHTML(it) +
       (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
+      synHTML("i:" + it.id, it.synopsis) +
       whoHTML(it) +
       ratesHTML(it, "ticket") +
       seasonRatesHTML(it) +
@@ -1260,6 +1344,59 @@ button { cursor: pointer; }
     return state.items.filter(function (i) { return i.season === key; }).sort(byOrder);
   }
 
+  // Séries de l'onglet, chacune avec ses saisons et ses épisodes, sans mélange
+  function seriesOverview(tab, all) {
+    var shows = [], byShow = {};
+    all.forEach(function (it) {
+      if (it.kind !== "serie" || !(it.season || it.airDate)) return;
+      var sh = showOf(it);
+      if (!byShow[sh]) { byShow[sh] = { name: sh, seasons: [], byKey: {} }; shows.push(byShow[sh]); }
+      var key = it.season || "special:" + sh;
+      var S = byShow[sh];
+      if (!S.byKey[key]) { S.byKey[key] = { key: key, items: [] }; S.seasons.push(S.byKey[key]); }
+      S.byKey[key].items.push(it);
+    });
+    if (!shows.length) return '';
+    var html = '<p class="ov-alert" role="note">L\'ordre de visionnage est plus bas, sous les séries. C\'est lui qui règle les prochaines séances. ' +
+      '<button type="button" class="ov-jump" data-act="goto-order">Aller à l\'ordre de visionnage ↓</button></p>' +
+      '<section class="overview" aria-label="Séries de l\'onglet">';
+    shows.forEach(function (S) {
+      var eps = []; S.seasons.forEach(function (x) { eps = eps.concat(x.items); });
+      var tog = eps.filter(function (i) { return i.seen; }).length;
+      var kS = "ov:show:" + S.name;
+      html += '<details class="ov ov-show" data-fold="' + esc(kS) + '"' + (state.openFolds[kS] === false ? '' : ' open') + '>' +
+        '<summary><span class="ov-name">' + esc(S.name) + '</span><span class="ov-count">' + S.seasons.length + ' saison' + (S.seasons.length > 1 ? 's' : '') +
+        ' · ' + tog + ' / ' + eps.length + ' épisodes vus ensemble</span></summary>' +
+        synHTML("show:" + S.name, showSyn(S.name), "Synopsis de la série");
+      S.seasons.forEach(function (x) {
+        var key = x.key, list = x.items, fin = list.filter(function (i) { return i.seasonEnd; })[0];
+        var st = list.filter(function (i) { return i.seen; }).length, mine = list.filter(doneForMe).length;
+        var sAvg = fin ? meanOf(ratingsFor(fin, "season")) : null;
+        var kK = "ov:season:" + key;
+        html += '<details class="ov ov-season" data-fold="' + esc(kK) + '"' + (state.openFolds[kK] ? ' open' : '') + '>' +
+          '<summary><span class="ov-sname">' + esc(key.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(key, list[0])) + '</span>' +
+          '<span class="ov-count">' + list.length + ' ép. · ' + st + ' vus ensemble' + (mine !== st ? ' · ' + mine + ' pour toi' : '') + '</span>' +
+          (sAvg !== null ? '<span class="ov-avg">★ ' + fmtRate(sAvg) + '</span>' : '') + '</summary>' +
+          synHTML("season:" + key, seasonSyn(key), "Synopsis de la saison") +
+          '<ol class="ov-eps">';
+        list.forEach(function (it, k) {
+          var ms = mySolo(it), a = avgRate(it);
+          var status = it.seen ? '<span class="ov-st t">Vu ensemble' + (it.seenAt ? ' · ' + esc(fmtDate(it.seenAt)) : '') + '</span>'
+            : ms ? '<span class="ov-st m">Vu en solo' + (ms.date ? ' · ' + esc(fmtDate(ms.date)) : '') + '</span>' : '';
+          html += '<li class="ov-ep' + (it.seen ? ' seen' : ms ? ' solo' : '') + '">' +
+            '<span class="ov-n">' + (k + 1) + '</span>' +
+            '<span class="ov-t"><b>' + esc(epShortTitle(it)) + '</b>' + (it.vo && it.vo !== epShortTitle(it) ? ' <i>' + esc(it.vo) + '</i>' : '') +
+            synHTML("i:" + it.id, it.synopsis) + '</span>' +
+            '<span class="ov-r">' + status + (a !== null ? '<span class="ov-avg">★ ' + fmtRate(a) + '</span>' : '') + '</span>' +
+            '</li>';
+        });
+        html += '</ol></details>';
+      });
+      html += '</details>';
+    });
+    return html + '</section><h3 class="order-title" id="ordre-visionnage" tabindex="-1">Ordre de visionnage</h3>';
+  }
+
   function renderMain() {
     var main = $("main");
     if (state.dbStatus === "none") {
@@ -1296,6 +1433,7 @@ button { cursor: pointer; }
     if (!all.length) {
       html += '<div class="empty">Rien ici pour l\'instant. Ajoute un film ou une série avec le bouton en haut.</div>';
     } else {
+      html += seriesOverview(tab, orderedItems(tab));
       var n = 0;
       groups.forEach(function (g, gi) {
         if (!g.items.length && !g.name) return;
@@ -1579,6 +1717,8 @@ button { cursor: pointer; }
 
   function applyData(j) {
     state.tabs = Array.isArray(j.tabs) ? j.tabs : [];
+    state.shows = j.shows && typeof j.shows === "object" ? j.shows : {};
+    state.seasonsMeta = j.seasons && typeof j.seasons === "object" ? j.seasons : {};
     state.items = normalizeItems(j.items);
     state.pending.forEach(function (p) {
       state.items = state.items.map(function (i) { if (i.id !== p.id) return i; var c = clone(i); p.fn(c); return c; });
@@ -2012,7 +2152,7 @@ button { cursor: pointer; }
   // Garde les dépliants ouverts quand la liste se redessine
   $("main").addEventListener("toggle", function (e) {
     var f = e.target;
-    if (f.classList && f.classList.contains("fold")) state.openFolds[f.getAttribute("data-fold")] = f.open;
+    if (f.classList && (f.classList.contains("fold") || f.classList.contains("syn") || f.classList.contains("ov"))) state.openFolds[f.getAttribute("data-fold")] = f.open;
     if (f.classList && f.classList.contains("tl-mon")) {
       if (f.open) delete state.closedMonths[f.getAttribute("data-fold")]; else state.closedMonths[f.getAttribute("data-fold")] = true;
       try { localStorage.setItem("wpf-closed-months", JSON.stringify(state.closedMonths)); } catch (e) {}
@@ -2044,6 +2184,11 @@ button { cursor: pointer; }
     var g = e.target.closest("[data-tab]");
     if (g) { goTo(g.getAttribute("data-tab")); return; }
     var b = e.target.closest("[data-act]");
+    if (b && b.getAttribute("data-act") === "goto-order") {
+      var o = document.getElementById("ordre-visionnage");
+      if (o) { o.scrollIntoView({ behavior: "smooth", block: "start" }); o.focus({ preventScroll: true }); }
+      return;
+    }
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
     if (act === "move") { moveUnit(id, Number(b.getAttribute("data-dir"))); return; }
