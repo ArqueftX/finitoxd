@@ -134,6 +134,8 @@ button { cursor: pointer; }
   background: color-mix(in oklab, var(--acc, var(--finito)) 14%, var(--surface-2)); box-shadow: 0 3px 12px rgba(0, 0, 0, .4); cursor: zoom-in;
 }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Image pas au format affiche (carrée, paysage) : montrée en entier, pas rognée */
+.poster img.fit, .alt img.fit { object-fit: contain; background: var(--surface-2); }
 .poster:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
 .poster.empty { box-shadow: none; border: 1px dashed color-mix(in oklab, var(--acc, var(--finito)) 45%, var(--line)); background: transparent; cursor: pointer; }
 span.poster.empty { cursor: default; }
@@ -2723,6 +2725,13 @@ span.poster.empty { cursor: default; }
     if (e.target.name === "p-lvl" && state.posterFor) openPoster(state.posterFor.id, e.target.value);
   });
   $("poster-file").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; if (f) uploadPoster(f); });
+  document.addEventListener("load", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.closest && t.closest(".poster, .alt") && t.naturalWidth) {
+      var r = t.naturalHeight / t.naturalWidth;
+      t.classList.toggle("fit", r < 1.3 || r > 1.75);
+    }
+  }, true);
   // Affiche introuvable (lien cassé) : on affiche le cadre vide à la place
   document.addEventListener("error", function (e) {
     var t = e.target;
