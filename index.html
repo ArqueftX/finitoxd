@@ -60,12 +60,13 @@ button { cursor: pointer; }
 .btn-add svg { width: 14px; height: 14px; }
 
 /* Onglets */
-.tabs-scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: thin; }
-.tabs { display: flex; gap: 8px; min-width: max-content; padding-bottom: 4px; }
+/* Toutes les catégories visibles d'un coup : grille qui passe à la ligne, sans défilement horizontal */
+.tabs-scroll { margin: 0; padding: 0; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .tab {
   --acc: var(--muted);
   border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
-  padding: 10px 14px 12px; display: grid; gap: 6px; text-align: left; min-width: 140px;
+  padding: 10px 12px 11px; display: grid; gap: 6px; text-align: left; min-width: 0;
 }
 .tab:hover { border-color: color-mix(in oklab, var(--acc) 60%, var(--line)); }
 .tab[aria-selected="true"] { border-color: var(--acc); background: color-mix(in oklab, var(--acc) 14%, var(--surface)); }
@@ -272,9 +273,13 @@ button { cursor: pointer; }
 }
 .btn-edit:hover { background: var(--surface-2); color: var(--ink); }
 .btn-edit svg { width: 14px; height: 14px; }
-.tab.tab-home { min-width: 110px; }
+.tab.tab-home { min-width: 0; }
 
 @media (max-width: 560px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .tab { padding: 9px 11px 10px; gap: 5px; }
+  .tab-name { font-size: 17px; }
+  .tab-count { font-size: 11px; }
   .ticket { grid-template-columns: 62px 1fr; grid-template-areas: "stub body" "stub act"; }
   .ticket.has-editor { grid-template-areas: "stub body" "stub act" "stub edit"; }
   .tl-row { grid-template-columns: 74px 1fr auto; }
@@ -1211,6 +1216,12 @@ button { cursor: pointer; }
   $("open-add").addEventListener("click", openAdd);
   $("cancel-add").addEventListener("click", closeAdd);
   $("f-tab").addEventListener("change", fillSectionSelect);
+  // Une série ajoutée dans « Autre » va plutôt dans l'onglet Séries
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="kind"]'), function (r) {
+    r.addEventListener("change", function () {
+      if (r.checked && r.value === "serie" && $("f-tab").value === "autre" && tabById("series")) { $("f-tab").value = "series"; fillSectionSelect(); }
+    });
+  });
   $("add-form").addEventListener("submit", submitAdd);
   $("overlay").addEventListener("click", function (e) { if (e.target === $("overlay")) closeAdd(); });
   document.addEventListener("keydown", function (e) {
