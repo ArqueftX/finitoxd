@@ -272,6 +272,12 @@ button { cursor: pointer; }
 .date-edit .ep.ep-t { background: var(--finito); border-color: var(--finito); color: #16140f; font-weight: 600; }
 .date-edit .ep.ep-m { border-color: var(--finito); color: var(--finito); background: color-mix(in oklab, var(--finito) 14%, var(--bg)); }
 .date-edit .ep:hover { border-color: var(--ink); color: var(--ink); }
+.ep-grid.ep-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; }
+.ep-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.date-edit .ep-row .ep { flex-shrink: 0; }
+.ep-name { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-name i { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.ep-row.done .ep-name { color: var(--muted); }
 .ep-help { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--muted); }
 .ep-help i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 8px; }
 .ep-help i.t { background: var(--finito); }
@@ -779,7 +785,7 @@ button { cursor: pointer; }
     $("rate-title").textContent = p.kind === "season" ? (it.seasonTitle || it.title) : it.title;
     $("rate-vo").innerHTML = p.kind === "season" ? '' : voHTML(it);
     var isSeason = p.kind === "season" || p.kicker === "Fin de saison";
-    $("rate-sub").textContent = p.kind === "ep" ? "Ta note pour l'épisode " + p.n + " ?" : isSeason ? "Et ta note pour la saison entière ?" : "Ta note ?";
+    $("rate-sub").textContent = p.kind === "ep" ? "Ta note pour l'épisode " + p.n + (epTitle(it, p.n) ? " — " + epTitle(it, p.n, true) : "") + " ?" : isSeason ? "Et ta note pour la saison entière ?" : "Ta note ?";
     $("rate-prompt").innerHTML = '<span class="stars" role="group" aria-label="Ta note sur 5">' + stars + '</span><span class="rate-val">' + (v ? fmtRate(v) + ' / 5' : '— / 5') + '</span>';
     $("rate-steps").hidden = state.prompts.length < 2;
     $("rate-steps").textContent = state.prompts.length > 1 ? "Ensuite : " + (state.prompts[1].kind === "season" || state.prompts[1].kicker === "Fin de saison" ? "la note de la saison" : state.prompts[1].kind === "ep" ? "l'épisode " + state.prompts[1].n : "un autre titre") : "";
@@ -831,7 +837,7 @@ button { cursor: pointer; }
     else {
       var d = epsDoneFor(it, me), nx = nextEp(it, me);
       label = (state.epsOpen === it.id ? '▾' : '▸') + ' Épisodes <span class="bar-mini"><i style="width:' + Math.round(d / N * 100) + '%"></i></span>' + d + ' / ' + N +
-        (nx ? ' <span class="nx">· prochain : ép. ' + nx + '</span>' : '');
+        (nx ? ' <span class="nx">· prochain : ép. ' + nx + (epTitle(it, nx) ? ' — ' + esc(epTitle(it, nx)) : '') + '</span>' : '');
     }
     return '<p class="eps-line"><button type="button" class="eps-btn" data-act="eps-open" data-id="' + esc(it.id) + '" aria-expanded="' + (state.epsOpen === it.id) + '">' + label + '</button></p>';
   }
@@ -841,7 +847,7 @@ button { cursor: pointer; }
     for (var k = 1; k <= N; k++) {
       if (!(epT(it, k) || epBy(it, k, me))) continue;
       var r = myRatingFor(it, "ep", k);
-      b += '<button type="button" class="' + (r ? 'has' : '') + '" data-act="rate-prompt" data-kind="ep" data-n="' + k + '" data-id="' + esc(it.id) + '" aria-label="Noter l\'épisode ' + k + '">' +
+      b += '<button type="button" class="' + (r ? 'has' : '') + '" data-act="rate-prompt" data-kind="ep" data-n="' + k + '" data-id="' + esc(it.id) + '" aria-label="Noter l\'épisode ' + k + (epTitle(it, k) ? ', ' + esc(epTitle(it, k)) : '') + '" title="' + esc(epTitle(it, k, true)) + '">' +
         k + ' ' + (r ? '★ ' + fmtRate(r.value) : '☆') + '</button>';
     }
     return b ? '<div class="ep-rates"><span>Tes notes :</span>' + b + '</div>' : '';
@@ -860,10 +866,16 @@ button { cursor: pointer; }
     for (var k = 1; k <= N; k++) {
       var t = epT(it, k), m = epBy(it, k, me);
       var cls = t ? ' ep-t' : m ? ' ep-m' : '';
-      var tip = t ? 'vu ensemble' + (t.date ? ' le ' + fmtDate(t.date) : '') + ', cliquer pour retirer'
-        : m ? 'vu en solo' + (m.date ? ' le ' + fmtDate(m.date) : '') + ', cliquer pour retirer' : 'pas vu, cliquer pour cocher';
+      var tip = (epTitle(it, k, true) ? epTitle(it, k, true) + ', ' : '') + (t ? 'vu ensemble' + (t.date ? ' le ' + fmtDate(t.date) : '') + ', cliquer pour retirer'
+        : m ? 'vu en solo' + (m.date ? ' le ' + fmtDate(m.date) : '') + ', cliquer pour retirer' : 'pas vu, cliquer pour cocher');
       chips += '<button type="button" class="ep' + cls + '" data-act="ep-toggle" data-id="' + id + '" data-n="' + k + '" data-what="' + (t ? 't' : m ? 'm' : 'add') + '"' +
         ' aria-pressed="' + !!(t || m) + '" aria-label="Épisode ' + k + ' : ' + esc(tip) + '" title="Épisode ' + k + ' : ' + esc(tip) + '">' + k + '</button>';
+      // Avec les titres : une ligne par épisode
+      if (epTitle(it, k)) {
+        var e = it.epTitles[k - 1];
+        chips = chips.replace(/(<button[^>]*>\d+<\/button>)$/, '<span class="ep-row' + (t || m ? ' done' : '') + '">$1<span class="ep-name">' + esc(e.t) +
+          (e.vo && e.vo !== e.t ? ' <i>' + esc(e.vo) + '</i>' : '') + '</span></span>');
+      }
     }
     return '<div class="date-edit eps-edit">' +
       '<span class="lbl">Vu</span>' +
@@ -873,7 +885,7 @@ button { cursor: pointer; }
       '<label class="lbl" for="e-' + id + '">le</label>' +
       '<input type="date" id="e-' + id + '" value="' + todayStr() + '" max="' + todayStr() + '">' +
       '<button type="button" data-act="eps-close">Fermer</button>' +
-      '<div class="ep-grid" role="group" aria-label="Épisodes">' + chips + '</div>' +
+      '<div class="ep-grid' + (Array.isArray(it.epTitles) && it.epTitles.length ? ' ep-list' : '') + '" role="group" aria-label="Épisodes">' + chips + '</div>' +
       '<p class="ep-help"><i class="t"></i>vu ensemble<i class="m"></i>vu en solo par toi. Le dernier épisode coché enregistre la saison.</p>' +
       epRatesRowHTML(it) +
       '</div>';
@@ -957,6 +969,7 @@ button { cursor: pointer; }
             '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec2 ? ' · ' + esc(sec2.name) : '') + '</button>' +
             '<h3>' + esc(it.title) + ' · ép. ' + nx + '</h3>' +
             '<p class="meta">' + meta + '</p>' +
+            (epTitle(it, nx) ? '<p class="next-ep"><b>' + esc(epTitle(it, nx)) + '</b>' + (it.epTitles[nx - 1].vo ? ' <span class="ep-next-title">(' + esc(it.epTitles[nx - 1].vo) + ')</span>' : '') + '</p>' : '') +
             '<p class="next-ep">Épisode <b>' + nx + '</b> sur ' + N + (epsDoneFor(it, me) ? ' · ' + epsDoneFor(it, me) + ' déjà vu' + (epsDoneFor(it, me) > 1 ? 's' : '') : '') + '</p>' +
             (state.readOnly ? '' : '<div class="choose">' +
               '<button type="button" class="btn-seen together" data-act="next-ep" data-mode="ensemble" data-n="' + nx + '" data-id="' + esc(it.id) + '">Ép. ' + nx + ' vu ensemble</button>' +
@@ -1030,7 +1043,7 @@ button { cursor: pointer; }
           html += '<div class="tl-row" style="--acc:' + acc + '">' +
             '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
             '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
-            '<span class="tl-ep">' + esc(epRange(r.ns)) + '</span>' +
+            '<span class="tl-ep">' + esc(epRange(r.ns)) + (r.ns.length === 1 && epTitle(it, r.ns[0]) ? ' · ' + esc(epTitle(it, r.ns[0])) : '') + '</span>' +
             (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
             (r.kind === "ep-ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
             epGroupRatesHTML(it, r) +
@@ -1428,6 +1441,12 @@ button { cursor: pointer; }
     var N = epCount(it);
     for (var n = 1; n <= N; n++) if (!epT(it, n) && !(name && epBy(it, n, name))) return n;
     return 0;
+  }
+  // Titre d'un épisode d'une saison suivie (epTitles : [{ t, vo }]), ou "" s'il n'est pas connu
+  function epTitle(it, n, withVo) {
+    var e = Array.isArray(it.epTitles) ? it.epTitles[n - 1] : null;
+    if (!e || !e.t) return "";
+    return e.t + (withVo && e.vo && e.vo !== e.t ? " (" + e.vo + ")" : "");
   }
   function maxDay(list) { return list.map(function (e) { return dayOf(e.date); }).filter(Boolean).sort().pop() || null; }
   // Coche (what = "add") ou décoche (what = "t" ensemble, "m" mon solo) un épisode, puis

@@ -322,7 +322,41 @@
       "episodes": 8,
       "eps": [],
       "updatedAt": "2026-12-02T15:57:20.751Z",
-      "epRatings": []
+      "epRatings": [],
+      "epTitles": [
+        {
+          "t": "Pilote",
+          "vo": "Pilot"
+        },
+        {
+          "t": "Chute de confiance",
+          "vo": "Trust Fall"
+        },
+        {
+          "t": "Mis au ban",
+          "vo": "OutKast"
+        },
+        {
+          "t": "La Saucisse",
+          "vo": "The Weenie"
+        },
+        {
+          "t": "Extinction des feux",
+          "vo": "Lights Out"
+        },
+        {
+          "t": "Mauvaise image",
+          "vo": "Bad Optics"
+        },
+        {
+          "t": "L'Héritage des garçons Jordan",
+          "vo": "The Jordan Boys' Legacy"
+        },
+        {
+          "t": "Poussière et étoiles",
+          "vo": "Dirt and Stars"
+        }
+      ]
     },
     {
       "id": "the-batman",
@@ -1541,7 +1575,33 @@
       "addedBy": "ArqueftX",
       "episodes": 8,
       "seenBy": null,
-      "together": null
+      "together": null,
+      "epTitles": [
+        {
+          "t": "First Period"
+        },
+        {
+          "t": "Foreign Language"
+        },
+        {
+          "t": "Social Studies"
+        },
+        {
+          "t": "Dramatic Arts"
+        },
+        {
+          "t": "Physical Education"
+        },
+        {
+          "t": "Home Economics"
+        },
+        {
+          "t": "Romantic Literature"
+        },
+        {
+          "t": "AP Physics"
+        }
+      ]
     },
     {
       "id": "crystal-lake",
