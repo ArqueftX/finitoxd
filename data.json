@@ -14,7 +14,7 @@
       "id": "dcu",
       "name": "DCU",
       "kicker": "DC Studios",
-      "description": "Dans l'ordre de sortie, de Peacemaker à Lanterns.",
+      "description": "Dans l'ordre de sortie, de The Suicide Squad à Lanterns.",
       "accent": "#5b8def",
       "order": 2,
       "sections": []
@@ -9238,6 +9238,46 @@
       "seasonTitle": "The War Between the Land and the Sea — Saison 1",
       "seasonEnd": true,
       "show": "The War Between the Land and the Sea"
+    },
+    {
+      "id": "the-suicide-squad-2021",
+      "title": "The Suicide Squad",
+      "kind": "film",
+      "year": 2021,
+      "by": "James Gunn",
+      "tab": "dcu",
+      "section": null,
+      "note": "Peacemaker en est la suite directe",
+      "order": 5,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-12-02T16:32:05.000Z",
+      "updatedAt": "2026-12-02T16:32:05.000Z",
+      "addedBy": "ArqueftX",
+      "solo": [
+        {
+          "by": "ArqueftX",
+          "date": "2024",
+          "at": "2026-12-02T16:32:05.000Z"
+        },
+        {
+          "by": "ReoZ",
+          "date": "2025-07-13",
+          "at": "2026-12-02T16:32:05.000Z"
+        }
+      ],
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-02T16:32:05.000Z"
+        },
+        {
+          "by": "ReoZ",
+          "value": 4.5,
+          "at": "2026-12-02T16:32:05.000Z"
+        }
+      ]
     }
   ]
 }

@@ -539,6 +539,7 @@ button { cursor: pointer; }
     if (!v) return "";
     var s = String(v);
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    if (/^\d{4}$/.test(s)) return s;   // seulement l'année (date exacte oubliée)
     var d = new Date(s);
     if (isNaN(d)) return "";
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -547,6 +548,7 @@ button { cursor: pointer; }
   function fmtDate(v) {
     var s = dayOf(v);
     if (!s) return "";
+    if (s.length === 4) return "en " + s;
     var p = s.split("-");
     return p[2] + "/" + p[1] + "/" + p[0].slice(2);
   }
