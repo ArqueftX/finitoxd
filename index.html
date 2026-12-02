@@ -1217,8 +1217,20 @@ button { cursor: pointer; }
     });
     epRows = merged.map(function (g) { return g.group && g.items.length === 1 ? { it: g.it, kind: g.kind, by: g.by, date: g.date, touch: g.touch } : g; });
     var doneRows = completionRows();
+    // Journal des épisodes : une saison (ou série) finie le jour de ses derniers épisodes
+    // s'affiche sur la même ligne que ces épisodes, au lieu d'une seconde ligne
+    var epDone = doneRows.filter(function (d) {
+      var last = d.list.slice().sort(byOrder).pop();
+      var match = epRows.filter(function (r) {
+        var its = r.group ? r.items : [r.it];
+        return r.kind === d.kind && (r.by || "") === (d.by || "") && r.date === d.date && its.indexOf(last) >= 0;
+      })[0];
+      if (!match) return true;
+      (match.finishes = match.finishes || []).push(d);
+      return false;
+    });
     html += journalHTML("Journal des visionnages", "Films, saisons et séries terminées", filmRows.concat(doneRows), "m:");
-    html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", epRows.concat(doneRows), "e:");
+    html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", epRows.concat(epDone), "e:");
     html += '</div>';
     $("main").innerHTML = html;
   }
@@ -1280,7 +1292,15 @@ button { cursor: pointer; }
       if (nS === 1 && l.every(function (i) { return i.season; })) return;   // déjà marquée sur la ligne de sa saison
       add("show", sh, l);
     });
-    return rows;
+    // Série finie le même jour que sa dernière saison : une seule ligne « Saison et série terminées »
+    return rows.filter(function (r) {
+      if (r.done !== "show") return true;
+      var last = r.list[r.list.length - 1];
+      var season = rows.filter(function (x) { return x.done === "season" && x.kind === r.kind && (x.by || "") === (r.by || "") && x.date === r.date && x.list.indexOf(last) >= 0; })[0];
+      if (!season) return true;
+      season.alsoShow = true;
+      return false;
+    });
   }
   function doneRatings(r) {
     // Saison : notes de saison ; série : moyenne des notes de saison de chacun
@@ -1290,6 +1310,21 @@ button { cursor: pointer; }
       ratingsFor(i, "season").forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per[q.by] = per[q.by] || []).push(q.value); });
     });
     return per;
+  }
+
+  function finishTagsHTML(r) {
+    if (!r.finishes || !r.finishes.length) return '';
+    var hasShow = r.finishes.some(function (d) { return d.done === "show" || d.alsoShow; });
+    var hasSeason = r.finishes.some(function (d) { return d.done === "season"; });
+    var label = hasSeason && hasShow ? 'Saison et série terminées' : hasShow ? 'Série terminée' : 'Saison terminée';
+    var per = {};
+    r.finishes.filter(function (d) { return d.done === "season"; }).forEach(function (d) {
+      var pr = doneRatings(d); Object.keys(pr).forEach(function (n) { per[n] = (per[n] || []).concat(pr[n]); });
+    });
+    var names = Object.keys(per);
+    return '<span class="tl-finish">' + label + '</span>' + (names.length ? '<span class="tl-rates">saison ' + names.map(function (n) {
+      return '<b>' + esc(n) + '</b> <span class="s">★ ' + fmtRate(per[n].reduce(function (a, v) { return a + v; }, 0) / per[n].length) + '</span>';
+    }).join(' · ') + '</span>' : '');
   }
 
   function journalHTML(title, sub, rows, prefix) {
@@ -1348,7 +1383,7 @@ button { cursor: pointer; }
           tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) +
           '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
-          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 +
+          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
           '</span><span class="tl-act"></span></div>';
         return;
       }
@@ -1371,7 +1406,7 @@ button { cursor: pointer; }
         tlDateHTML(r.date, avgRate(it)) +
         '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
-        (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + '</span>' +
+        (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + finishTagsHTML(r) + '</span>' +
         '<span class="tl-act">' + btn + '</span>' +
         (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
         '</div>';
