@@ -292,6 +292,18 @@ button { cursor: pointer; }
 .tl-rates b { color: var(--ink); font-weight: 500; }
 .tl-rates .s { color: var(--finito); }
 #f-episodes-wrap[hidden] { display: none; }
+/* Ordre manuel, prochaine séance choisie, intertitres de séries */
+.order-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 0; }
+.order-tools button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--ink); }
+.order-tools button.ord { width: 30px; padding: 3px 0; font-family: var(--mono); }
+.order-tools button:disabled { opacity: .35; cursor: default; }
+.order-tools button.prio { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.order-tools button.prio.on { color: #16140f; background: var(--finito); border-color: var(--finito); font-weight: 600; }
+.show-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 14px 0 0; padding: 8px 2px 6px; border-bottom: 2px solid color-mix(in oklab, var(--acc) 55%, var(--line)); }
+.list > .show-head:first-child { margin-top: 0; }
+.show-head h4 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 19px; text-transform: uppercase; letter-spacing: .03em; color: var(--acc); }
+.show-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.show-head .order-tools { margin: 0 0 0 auto; }
 /* Note demandée juste après un visionnage */
 .rate-sheet { width: min(440px, 100%); text-align: center; justify-items: center; }
 .rate-sheet h2 { font-size: 24px; text-transform: none; font-weight: 800; letter-spacing: 0; line-height: 1.15; }
@@ -351,7 +363,14 @@ button { cursor: pointer; }
 .tl-row .date-edit { padding: 2px 0 4px 98px; }
 .tl-date { grid-area: date; font-family: var(--mono); font-size: 13.5px; color: var(--seen); font-variant-numeric: tabular-nums; }
 .tl-month { margin: 18px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.timeline > .tl-month:first-child { margin-top: 4px; }
+.tl-mon > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.tl-mon > summary::-webkit-details-marker { display: none; }
+.tl-mon > summary::before { content: "▸"; color: var(--finito); font-size: 13px; transition: transform .15s; }
+.tl-mon[open] > summary::before { transform: rotate(90deg); }
+.tl-mon > summary:hover { color: var(--ink); }
+.tl-mon > summary:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
+.tl-count { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.timeline > .tl-mon:first-child .tl-month { margin-top: 4px; }
 .tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .tl-main strong { font-weight: 600; overflow-wrap: anywhere; }
@@ -519,6 +538,7 @@ button { cursor: pointer; }
     editRate: null,
     openFolds: {},
     prompts: [],
+    closedMonths: (function () { try { return JSON.parse(localStorage.getItem("wpf-closed-months") || "{}") || {}; } catch (e) { return {}; } })(),
     epsOpen: null,
     epsMode: "ensemble",
     pending: [],
@@ -590,6 +610,25 @@ button { cursor: pointer; }
     var d = num(a.order, 9999) - num(b.order, 9999);
     return d !== 0 ? d : String(a.title).localeCompare(String(b.title), "fr");
   }
+  // Onglets où l'ordre se change à la main et où l'on choisit la prochaine séance
+  var MANUAL_TABS = { autre: true, series: true };
+  function manualTab(tabId) { return !!MANUAL_TABS[tabId]; }
+  // Prochaine séance d'un onglet : le titre choisi en priorité s'il reste à voir, sinon le premier à voir
+  function nextItemOf(tab, all) {
+    var p = tab.priority && itemById(tab.priority);
+    if (p && p.tab === tab.id) {
+      var cand = p.kind === "serie" && p.season
+        ? all.filter(function (i) { return showOf(i) === showOf(p) && !doneForMe(i); })[0]
+        : (!doneForMe(p) ? p : null);
+      if (cand) return cand;
+    }
+    return all.filter(function (i) { return !doneForMe(i); })[0];
+  }
+  function isPriority(tab, it) {
+    var p = tab && tab.priority && itemById(tab.priority);
+    return !!p && (p.id === it.id || (p.kind === "serie" && p.season && it.kind === "serie" && showOf(p) === showOf(it)));
+  }
+
   function groupsOf(tab) {
     var items = itemsOfTab(tab.id).sort(byOrder);
     var sections = Array.isArray(tab.sections) ? tab.sections : [];
@@ -930,7 +969,34 @@ button { cursor: pointer; }
     return lines.length ? '<span class="stub-avg">' + lines.join('') + '</span>' : '';
   }
 
-  function ticketHTML(it, n, isNext, acc) {
+  // Unités déplaçables d'une partie : une série entière (onglet Séries) ou un titre
+  function unitKey(tab, it) { return tab.id === "series" && it.kind === "serie" && it.season ? "show:" + showOf(it) : "id:" + it.id; }
+  function orderUnits(tab, items) {
+    var keys = [], by = {};
+    items.slice().sort(byOrder).forEach(function (it) {
+      var k = unitKey(tab, it);
+      if (!by[k]) { by[k] = []; keys.push(k); }
+      by[k].push(it);
+    });
+    return { keys: keys, by: by };
+  }
+  function orderButtonsHTML(tab, units, it) {
+    var k = unitKey(tab, it), i = units.keys.indexOf(k), pr = isPriority(tab, it);
+    var id = esc(it.id);
+    return '<button type="button" class="ord" data-act="move" data-dir="-1" data-id="' + id + '"' + (i <= 0 ? ' disabled' : '') + ' aria-label="Monter">↑</button>' +
+      '<button type="button" class="ord" data-act="move" data-dir="1" data-id="' + id + '"' + (i >= units.keys.length - 1 ? ' disabled' : '') + ' aria-label="Descendre">↓</button>' +
+      '<button type="button" class="prio' + (pr ? ' on' : '') + '" data-act="priority" data-id="' + id + '" aria-pressed="' + pr + '">' +
+      (pr ? '★ Prochaine séance' : '☆ En prochaine séance') + '</button>';
+  }
+  function orderToolsHTML(tab, units, it) { return '<p class="order-tools">' + orderButtonsHTML(tab, units, it) + '</p>'; }
+  function showHeadHTML(tab, units, it, manual) {
+    var sh = showOf(it), list = units.by[unitKey(tab, it)] || [];
+    var seenN = list.filter(function (i) { return i.seen; }).length;
+    return '<div class="show-head"><h4>' + esc(sh) + '</h4><span class="show-count">' + seenN + ' / ' + list.length + ' épisodes vus</span>' +
+      (manual ? '<span class="order-tools">' + orderButtonsHTML(tab, units, it) + '</span>' : '') + '</div>';
+  }
+
+  function ticketHTML(it, n, isNext, acc, extra) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
     var editingSolo = !state.readOnly && state.editSolo === it.id && !!mySolo(it);
@@ -967,6 +1033,7 @@ button { cursor: pointer; }
       ratesHTML(it, "ticket") +
       seasonRatesHTML(it) +
       epsLineHTML(it) +
+      (extra || '') +
       '</div>' +
       '<div class="act">' + act + '</div>' +
       (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : editingRate ? rateEditorHTML(it) : editingEps ? epsEditorHTML(it) : '') +
@@ -984,7 +1051,7 @@ button { cursor: pointer; }
       var all = orderedItems(t);
       if (!all.length) return;
       anyItem = true;
-      var nx = all.filter(function (i) { return !doneForMe(i); })[0];
+      var nx = nextItemOf(t, all);
       if (nx) nexts.push({ tab: t, item: nx, all: all });
     });
     html += '<section class="home-block"><header><h2>Prochaines séances</h2><span>une par catégorie</span></header>';
@@ -1039,20 +1106,6 @@ button { cursor: pointer; }
     }
     html += '</section>';
 
-    // Catégories
-    html += '<section class="home-block"><header><h2>Catégories</h2><span>' + tabs.length + ' onglets</span></header><div class="cat-grid">';
-    tabs.forEach(function (t) {
-      var its = itemsOfTab(t.id);
-      var cuC = countUnits(its), s = cuC.seen, nC = cuC.total;
-      var pct = nC ? Math.round(s / nC * 100) : 0;
-      html += '<button type="button" class="cat" data-tab="' + esc(t.id) + '" style="--acc:' + safeColor(t.accent) + '">' +
-        (t.kicker ? '<span class="k">' + esc(t.kicker) + '</span>' : '') +
-        '<span class="n">' + esc(t.name) + '</span>' +
-        '<span class="c">' + (nC ? '<b>' + s + '</b> / ' + nC + ' vus' : 'vide') + '</span>' +
-        '<span class="bar"><i style="width:' + pct + '%"></i></span></button>';
-    });
-    html += '</div></section>';
-
     // Journal des visionnages : une ligne par séance ensemble, une ligne par visionnage solo
     var rows = [];
     state.items.forEach(function (it) {
@@ -1094,9 +1147,13 @@ button { cursor: pointer; }
         // Un intertitre à chaque nouveau mois (ou année seule, ou sans date)
         var mk = r.date ? r.date.slice(0, 7) : "";
         if (mk !== curMonth) {
+          if (curMonth !== null) html += '</div></details>';
           curMonth = mk;
           var label = !mk ? "Sans date" : mk.length === 4 ? mk + " · date exacte inconnue" : MOIS[Number(mk.slice(5, 7)) - 1] + " " + mk.slice(0, 4);
-          html += '<h3 class="tl-month">' + esc(label) + '</h3>';
+          var nMonth = rows.filter(function (x) { return (x.date ? x.date.slice(0, 7) : "") === mk; }).length;
+          var fk = "m:" + (mk || "none");
+          html += '<details class="tl-mon" data-fold="' + esc(fk) + '"' + (state.closedMonths[fk] ? '' : ' open') + '>' +
+            '<summary class="tl-month"><span>' + esc(label) + '</span><span class="tl-count">' + nMonth + '</span></summary><div class="tl-list">';
         }
         if (r.group) {
           var all = seasonEpisodes(it.season), ns = r.items.map(function (x) { return all.indexOf(x) + 1; });
@@ -1155,6 +1212,7 @@ button { cursor: pointer; }
           (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
           '</div>';
       });
+      if (curMonth !== null) html += '</div></details>';
       html += '</div>';
     }
     html += '</section></div>';
@@ -1224,7 +1282,7 @@ button { cursor: pointer; }
     var all = [];
     groups.forEach(function (g) { all = all.concat(g.items); });
     var cuM = countUnits(all), seen = cuM.seen, nAll = cuM.total;
-    var nextId = (all.filter(function (i) { return !doneForMe(i); })[0] || {}).id;
+    var nextId = (nextItemOf(tab, all) || {}).id;
     var pct = nAll ? Math.round(seen / nAll * 100) : 0;
 
     var html = '<section class="panel" role="tabpanel" style="--acc:' + acc + '">' +
@@ -1248,11 +1306,20 @@ button { cursor: pointer; }
           if (g.note) html += '<p class="section-note">' + esc(g.note) + '</p>';
         }
         // À voir d'abord ; ce qui est vu (ensemble, ou en solo par la personne connectée) va dans « Déjà vu »
-        var todo = '', done = '', nDone = 0;
+        var todo = '', done = '', nDone = 0, lastT = null, lastD = null;
+        var manual = !state.readOnly && manualTab(tab.id), units = orderUnits(tab, g.items);
         g.items.forEach(function (it) {
           n++;
-          if (doneForMe(it)) { nDone++; done += ticketHTML(it, n, false, acc); }
-          else todo += ticketHTML(it, n, it.id === nextId, acc);
+          var d = doneForMe(it);
+          // Onglet Séries : un intertitre par série, avec les réglages d'ordre et de priorité
+          var head = '';
+          if (tab.id === "series" && it.kind === "serie") {
+            var sh = showOf(it);
+            if ((d ? lastD : lastT) !== sh) head = showHeadHTML(tab, units, it, manual);
+            if (d) lastD = sh; else lastT = sh;
+          }
+          var h = head + ticketHTML(it, n, !d && it.id === nextId, acc, manual && !(tab.id === "series" && it.kind === "serie") ? orderToolsHTML(tab, units, it) : '');
+          if (d) { nDone++; done += h; } else todo += h;
         });
         if (!g.items.length) html += '<div class="list"><div class="empty">Rien dans cette partie pour l\'instant.</div></div>';
         else if (todo) html += '<div class="list">' + todo + '</div>';
@@ -1342,6 +1409,10 @@ button { cursor: pointer; }
       },
       remove: function (id) { return d.doc("items/" + id).delete(); },
       add: function (id, doc) { return d.collection("items").doc(id).set(doc); },
+      setOrders: function (orders) {
+        return Promise.all(Object.keys(orders).map(function (id) { return d.doc("items/" + id).update({ order: orders[id] }); }));
+      },
+      setTab: function (tabId, f) { return d.doc("tabs/" + tabId).update(f); },
       addMany: function (list) { return Promise.all(list.map(function (x) { return d.collection("items").doc(x.id).set(x.doc); })); }
     };
   }
@@ -1598,6 +1669,12 @@ button { cursor: pointer; }
       },
       add: function (id, doc, msg) {
         return ghCommit(function (d) { d.items.push(Object.assign({ id: id }, doc)); }, msg);
+      },
+      setOrders: function (orders, msg) {
+        return ghCommit(function (d) { d.items.forEach(function (i) { if (i.id in orders) i.order = orders[i.id]; }); }, msg);
+      },
+      setTab: function (tabId, f, msg) {
+        return ghCommit(function (d) { d.tabs.forEach(function (t) { if (t.id === tabId) Object.assign(t, f); }); }, msg);
       },
       addMany: function (list, msg) {
         return ghCommit(function (d) { list.forEach(function (x) { d.items.push(Object.assign({ id: x.id }, x.doc)); }); }, msg);
@@ -1884,6 +1961,37 @@ button { cursor: pointer; }
       .then(function () { $("submit-add").disabled = false; });
   }
 
+  // Déplace un titre (ou une série entière dans l'onglet Séries) d'un cran dans sa partie
+  function moveUnit(id, dir) {
+    var it = itemById(id), tab = it && tabById(it.tab);
+    if (!it || !tab || !manualTab(tab.id) || !store || needName()) return;
+    var g = groupsOf(tab).filter(function (x) { return x.items.indexOf(it) >= 0; })[0];
+    if (!g) return;
+    var u = orderUnits(tab, g.items), k = unitKey(tab, it), i = u.keys.indexOf(k), j = i + dir;
+    if (i < 0 || j < 0 || j >= u.keys.length) return;
+    var keys = u.keys.slice(); keys[i] = keys[j]; keys[j] = k;
+    var orders = {};
+    keys.forEach(function (kk, ui) {
+      var list = u.by[kk];
+      list.forEach(function (x, xi) { orders[x.id] = list.length > 1 ? (ui + 1) * 10 + (xi + 1) / 100 : (ui + 1) * 10; });
+    });
+    state.items = state.items.map(function (x) { return x.id in orders ? Object.assign({}, x, { order: orders[x.id] }) : x; });
+    render();
+    var label = tab.id === "series" && it.kind === "serie" ? showOf(it) : it.title;
+    store.setOrders(orders, by("Ordre : " + label + (dir < 0 ? " monte" : " descend") + " (" + tab.name + ")")).catch(handleWriteError);
+  }
+  function togglePriority(id) {
+    var it = itemById(id), tab = it && tabById(it.tab);
+    if (!it || !tab || !manualTab(tab.id) || !store || needName()) return;
+    var on = !isPriority(tab, it), val = on ? it.id : null;
+    state.tabs = state.tabs.map(function (t) { return t.id === tab.id ? Object.assign({}, t, { priority: val }) : t; });
+    render();
+    var label = tab.id === "series" && it.kind === "serie" ? showOf(it) : it.title;
+    store.setTab(tab.id, { priority: val }, by((on ? "Prochaine séance : " : "Plus de priorité : ") + label + " (" + tab.name + ")"))
+      .then(function () { toast(on ? "« " + label + " » passe en prochaine séance de " + tab.name + "." : "Prochaine séance de " + tab.name + " : de nouveau dans l'ordre de la liste."); })
+      .catch(handleWriteError);
+  }
+
   /* ---------- Événements ---------- */
   function goTo(id) {
     state.confirmDel = null; state.editDate = null; state.editSolo = null; state.editRate = null; state.epsOpen = null; state.choose = null;
@@ -1905,6 +2013,10 @@ button { cursor: pointer; }
   $("main").addEventListener("toggle", function (e) {
     var f = e.target;
     if (f.classList && f.classList.contains("fold")) state.openFolds[f.getAttribute("data-fold")] = f.open;
+    if (f.classList && f.classList.contains("tl-mon")) {
+      if (f.open) delete state.closedMonths[f.getAttribute("data-fold")]; else state.closedMonths[f.getAttribute("data-fold")] = true;
+      try { localStorage.setItem("wpf-closed-months", JSON.stringify(state.closedMonths)); } catch (e) {}
+    }
   }, true);
   $("main").addEventListener("mouseover", function (e) {
     var h = e.target.closest(".rate-edit .h"); if (h) previewStars(h.closest(".stars"), Number(h.getAttribute("data-v")));
@@ -1934,6 +2046,8 @@ button { cursor: pointer; }
     var b = e.target.closest("[data-act]");
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+    if (act === "move") { moveUnit(id, Number(b.getAttribute("data-dir"))); return; }
+    if (act === "priority") { togglePriority(id); return; }
     if (act === "rate-prompt") { askRatings([promptFor(itemById(id), b.getAttribute("data-kind"), Number(b.getAttribute("data-n")) || null, b.getAttribute("data-kind") === "season" ? "Fin de saison" : null)]); return; }
     if (act === "next-ep") { logEp(id, Number(b.getAttribute("data-n")), "add", b.getAttribute("data-mode"), todayStr()); return; }
     if (act === "eps-open") {
