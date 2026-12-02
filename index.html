@@ -118,6 +118,9 @@ button { cursor: pointer; }
 }
 .num { font-family: var(--display); font-weight: 900; font-size: 28px; line-height: 1; color: var(--acc); font-variant-numeric: tabular-nums; }
 .kind { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.stub-avg { display: grid; justify-items: center; gap: 1px; margin-top: 3px; font-family: var(--mono); font-size: 12.5px; line-height: 1.2; color: var(--finito); font-variant-numeric: tabular-nums; text-align: center; }
+.stub-avg span { white-space: nowrap; }
+.stub-avg small { display: block; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .body { grid-area: body; padding: 14px 16px; display: grid; gap: 3px; align-content: center; min-width: 0; }
 .body h4 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .meta { margin: 0; color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
@@ -346,6 +349,7 @@ button { cursor: pointer; }
 .tl-row.has-editor { grid-template-areas: "date main act" "edit edit edit"; }
 .tl-row .date-edit { padding: 2px 0 4px 98px; }
 .tl-date { grid-area: date; font-family: var(--mono); font-size: 13.5px; color: var(--seen); font-variant-numeric: tabular-nums; }
+.tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .tl-main strong { font-weight: 600; overflow-wrap: anywhere; }
 .chip { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--acc); border: 1px solid color-mix(in oklab, var(--acc) 50%, transparent); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
@@ -709,7 +713,7 @@ button { cursor: pointer; }
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
         '</div>';
     }
-    return '<button type="button" class="btn-seen" data-act="choose" data-id="' + esc(it.id) + '">Marquer vu</button>';
+    return '<button type="button" class="btn-seen" data-act="choose" data-id="' + esc(it.id) + '">' + (mySolo(it) ? 'Marquer vu ensemble' : 'Marquer vu') + '</button>';
   }
 
   // Titre original, affiché en petit quand le titre français est différent
@@ -739,7 +743,6 @@ button { cursor: pointer; }
     var list = ratingsOf(it), me = getName(), parts = [];
     var editable = !state.readOnly && canRate(it);
     if (!list.length && !editable) return '';
-    if (list.length > 1) parts.push('<span class="avg">★ ' + fmtRate(avgRate(it)) + '</span>');
     list.forEach(function (r) {
       var label = '<b>' + esc(r.by) + '</b> ' + fmtRate(r.value) + '★';
       parts.push(editable && me && r.by === me
@@ -903,6 +906,26 @@ button { cursor: pointer; }
       '</div>';
   }
 
+  // Moyennes affichées dans le talon : le titre (film ou épisode), puis la saison et la série sur le dernier épisode
+  function meanOf(list) { return list.length ? list.reduce(function (a, r) { return a + r.value; }, 0) / list.length : null; }
+  function stubAvgHTML(it) {
+    var lines = [], a = avgRate(it);
+    if (a !== null) lines.push('<span title="Moyenne' + (it.kind === "serie" ? ' de l\'épisode' : ' du film') + '">★ ' + fmtRate(a) + '</span>');
+    if (it.seasonEnd) {
+      var sa = meanOf(ratingsFor(it, "season"));
+      if (sa !== null) lines.push('<span title="Moyenne de la saison"><small>Saison</small>★ ' + fmtRate(sa) + '</span>');
+      // Série : moyenne des notes de toutes ses saisons, sur le dernier épisode de la série dans la liste
+      var sh = showOf(it), mine = state.items.filter(function (i) { return i.kind === "serie" && showOf(i) === sh; }).sort(byOrder);
+      if (mine[mine.length - 1] === it) {
+        var all = [];
+        mine.forEach(function (i) { if (i.seasonEnd) all = all.concat(ratingsFor(i, "season")); });
+        var seasonsRated = mine.filter(function (i) { return i.seasonEnd && ratingsFor(i, "season").length; }).length;
+        if (all.length && seasonsRated > 1) lines.push('<span title="Moyenne de la série"><small>Série</small>★ ' + fmtRate(meanOf(all)) + '</span>');
+      }
+    }
+    return lines.length ? '<span class="stub-avg">' + lines.join('') + '</span>' : '';
+  }
+
   function ticketHTML(it, n, isNext, acc) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
@@ -927,7 +950,7 @@ button { cursor: pointer; }
       act = main + (state.choose === it.id ? '' : del);
     }
     return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo || editingRate || editingEps ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
-      '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? "Série" : "Film") + '</span></div>' +
+      '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? (it.season ? "Épisode" : "Série") : "Film") + '</span>' + stubAvgHTML(it) + '</div>' +
       '<div class="body">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
       '<h4>' + esc(it.title) + '</h4>' +
       '<p class="meta">' + meta + '</p>' +
@@ -1070,7 +1093,7 @@ button { cursor: pointer; }
           }).join(' · ') + '</span>' : '';
           var fin = r.items.filter(function (x) { return x.seasonEnd; })[0];
           html += '<div class="tl-row" style="--acc:' + acc + '">' +
-            '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
+            tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) +
             '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
             '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
             (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
@@ -1081,7 +1104,7 @@ button { cursor: pointer; }
         }
         if (r.kind === "ep-ensemble" || r.kind === "ep-solo") {
           html += '<div class="tl-row" style="--acc:' + acc + '">' +
-            '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
+            tlDateHTML(r.date, null) +
             '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
             '<span class="tl-ep">' + esc(epRange(r.ns)) + (r.ns.length === 1 && epTitle(it, r.ns[0]) ? ' · ' + esc(epTitle(it, r.ns[0])) : '') + '</span>' +
             (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
@@ -1107,7 +1130,7 @@ button { cursor: pointer; }
               return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>';
             }).join(' · ') + '</span>';
         html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
-          '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
+          tlDateHTML(r.date, avgRate(it)) +
           '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
           (it.year ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
@@ -1141,6 +1164,12 @@ button { cursor: pointer; }
     if (!it.seasonEnd) return '';
     var l = ratingsFor(it, "season").filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
     return l.length ? '<span class="tl-rates">saison ' + l.map(function (x) { return '<b>' + esc(x.by) + '</b> <span class="s">★ ' + fmtRate(x.value) + '</span>'; }).join(' · ') + '</span>' : '';
+  }
+
+  // Colonne de gauche du journal : la date, et la note moyenne juste dessous
+  function tlDateHTML(date, avg) {
+    return '<span class="tl-date">' + (date ? esc(fmtDate(date)) : 'sans date') +
+      (avg !== null && avg !== undefined ? '<span class="tl-avg" title="Note moyenne">★ ' + fmtRate(avg) + '</span>' : '') + '</span>';
   }
 
   // [1,2,3,5] → « Ép. 1–3, 5 »
