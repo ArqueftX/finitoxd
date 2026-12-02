@@ -700,6 +700,7 @@ button { cursor: pointer; }
   function epsLineHTML(it) {
     if (it.kind !== "serie") return '';
     var N = epCount(it), me = getName();
+    if (N === 1) return '';   // épisode spécial unique : « Marquer vu » suffit
     if (state.readOnly) {
       var t = 0; for (var k = 1; k <= N; k++) if (epT(it, k)) t++;
       return N && t && !it.seen ? '<p class="eps-line who">Épisodes vus ensemble : <b>' + t + ' / ' + N + '</b></p>' : '';
