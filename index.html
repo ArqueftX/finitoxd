@@ -149,6 +149,7 @@ button { cursor: pointer; }
 .stamp small { font-family: var(--mono); font-weight: 400; font-size: 10px; letter-spacing: .04em; text-transform: none; }
 .stamp:hover { background: color-mix(in oklab, var(--seen) 12%, transparent); }
 .stamp.together { border-color: var(--finito); color: var(--finito); font-size: 15px; }
+.stamp.solo { font-size: 15px; }
 .stamp.together:hover { background: color-mix(in oklab, var(--finito) 12%, transparent); }
 .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .btn-seen.together { background: var(--finito); border-color: var(--finito); color: #14120a; font-weight: 600; }
@@ -349,6 +350,8 @@ button { cursor: pointer; }
 .tl-row.has-editor { grid-template-areas: "date main act" "edit edit edit"; }
 .tl-row .date-edit { padding: 2px 0 4px 98px; }
 .tl-date { grid-area: date; font-family: var(--mono); font-size: 13.5px; color: var(--seen); font-variant-numeric: tabular-nums; }
+.tl-month { margin: 18px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.timeline > .tl-month:first-child { margin-top: 4px; }
 .tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .tl-main strong { font-weight: 600; overflow-wrap: anywhere; }
@@ -694,6 +697,7 @@ button { cursor: pointer; }
       '<button type="button" class="save" data-act="solo-save" data-id="' + esc(it.id) + '">Enregistrer</button>' +
       '<button type="button" data-act="solo-cancel">Annuler</button>' +
       '<button type="button" class="unseen" data-act="solo-remove" data-id="' + esc(it.id) + '">Retirer mon visionnage</button>' +
+      (it.seen ? '' : '<button type="button" data-act="seen-together" data-id="' + esc(it.id) + '">Marquer vu ensemble</button>') +
       '</div>';
   }
 
@@ -713,7 +717,7 @@ button { cursor: pointer; }
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
         '</div>';
     }
-    return '<button type="button" class="btn-seen" data-act="choose" data-id="' + esc(it.id) + '">' + (mySolo(it) ? 'Marquer vu ensemble' : 'Marquer vu') + '</button>';
+    return '<button type="button" class="btn-seen" data-act="choose" data-id="' + esc(it.id) + '">' + 'Marquer vu' + '</button>';
   }
 
   // Titre original, affiché en petit quand le titre français est différent
@@ -942,9 +946,12 @@ button { cursor: pointer; }
     } else if (state.readOnly) {
       act = it.seen ? '<span class="' + stampCls + '">' + stampInner + '</span>' : "";
     } else {
+      var ms = mySolo(it);
       var main = it.seen
         ? '<button type="button" class="' + stampCls + '" data-act="date-open" data-id="' + esc(it.id) + '" title="Modifier la date ou remettre à voir">' + stampInner + '</button>'
-        : seenButtonHTML(it);
+        : ms && state.choose !== it.id
+          ? '<button type="button" class="stamp solo" data-act="solo-open" data-id="' + esc(it.id) + '" title="Modifier la date, retirer ton visionnage ou le marquer vu ensemble">Vu en solo<small>' + (ms.date ? esc(fmtDate(ms.date)) : 'date ?') + '</small></button>'
+          : seenButtonHTML(it);
       var del = '<button type="button" class="btn-x" data-act="del" data-id="' + esc(it.id) + '" aria-label="Retirer ' + esc(it.title) + ' de la liste">' +
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
       act = main + (state.choose === it.id ? '' : del);
@@ -1080,9 +1087,17 @@ button { cursor: pointer; }
       html += '<div class="empty">Rien de vu pour l\'instant.</div>';
     } else {
       html += '<div class="timeline">';
-      var me = getName();
+      var me = getName(), curMonth = null;
+      var MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
       rows.forEach(function (r) {
         var it = r.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
+        // Un intertitre à chaque nouveau mois (ou année seule, ou sans date)
+        var mk = r.date ? r.date.slice(0, 7) : "";
+        if (mk !== curMonth) {
+          curMonth = mk;
+          var label = !mk ? "Sans date" : mk.length === 4 ? mk + " · date exacte inconnue" : MOIS[Number(mk.slice(5, 7)) - 1] + " " + mk.slice(0, 4);
+          html += '<h3 class="tl-month">' + esc(label) + '</h3>';
+        }
         if (r.group) {
           var all = seasonEpisodes(it.season), ns = r.items.map(function (x) { return all.indexOf(x) + 1; });
           var per = {};
@@ -1962,7 +1977,7 @@ button { cursor: pointer; }
     else if (act === "toggle") toggleSeen(id);
     else if (act === "choose") { state.choose = id; state.confirmDel = null; state.editDate = null; render(); }
     else if (act === "choose-no") { state.choose = null; render(); }
-    else if (act === "seen-together") toggleSeen(id, true);
+    else if (act === "seen-together") { state.editSolo = null; toggleSeen(id, true); }
     else if (act === "seen-solo") toggleSeen(id, false);
     else if (act === "del") { state.confirmDel = id; render(); }
     else if (act === "del-no") { state.confirmDel = null; render(); }
