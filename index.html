@@ -201,6 +201,26 @@ button { cursor: pointer; }
 .who b { color: var(--ink); font-weight: 500; }
 .who-me { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .who-me:hover b { color: var(--finito); }
+/* Notes sur 5 */
+.rates { margin: 2px 0 0; font-family: var(--mono); font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.rates .avg { color: var(--finito); font-weight: 500; }
+.rates b { color: var(--ink); font-weight: 500; }
+.rate-me, .rate-add { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.rate-me { text-decoration: underline dotted; text-underline-offset: 3px; }
+.rate-add { color: var(--finito); border: 1px dashed color-mix(in oklab, var(--finito) 55%, transparent); border-radius: 999px; padding: 1px 8px; }
+.rate-me:hover b, .rate-add:hover { color: #fff; }
+.stars { display: inline-flex; gap: 2px; }
+.star { position: relative; width: 26px; height: 26px; display: inline-block; }
+.star::before, .star::after { content: "★"; position: absolute; top: 0; left: 0; font-size: 26px; line-height: 26px; width: 26px; text-align: left; overflow: hidden; pointer-events: none; }
+.star::before { color: var(--line); }
+.star::after { color: var(--finito); width: 0; }
+.star.f-half::after { width: 13px; }
+.star.f-full::after { width: 26px; }
+.star .h { position: absolute; top: 0; bottom: 0; width: 50%; background: none; border: 0; padding: 0; cursor: pointer; z-index: 1; border-radius: 4px; }
+.star .h.l { left: 0; } .star .h.r { right: 0; }
+.star .h:focus-visible { outline: 2px solid var(--finito); outline-offset: 1px; }
+.rate-val { font-family: var(--mono); font-size: 13px; color: var(--ink); min-width: 52px; font-variant-numeric: tabular-nums; }
+.tl-rate { font-family: var(--mono); font-size: 11.5px; color: var(--finito); white-space: nowrap; }
 .sheet-intro { margin: 0; color: var(--muted); font-size: 14px; }
 
 .toast {
@@ -407,6 +427,7 @@ button { cursor: pointer; }
     editDate: null,
     choose: null,
     editSolo: null,
+    editRate: null,
     busy: {}
   };
   var db = null;
@@ -598,10 +619,44 @@ button { cursor: pointer; }
     return parts.length ? '<p class="who">' + parts.join(' · ') + '</p>' : '';
   }
 
+  function ratesHTML(it, where) {
+    var list = ratingsOf(it), me = getName(), parts = [];
+    var editable = !state.readOnly && canRate(it);
+    if (!list.length && !editable) return '';
+    if (list.length > 1) parts.push('<span class="avg">★ ' + fmtRate(avgRate(it)) + '</span>');
+    list.forEach(function (r) {
+      var label = '<b>' + esc(r.by) + '</b> ' + fmtRate(r.value) + '★';
+      parts.push(editable && me && r.by === me
+        ? '<button type="button" class="rate-me" data-act="rate-open" data-where="' + where + '" data-id="' + esc(it.id) + '" title="Modifier ta note">' + label + '</button>'
+        : '<span>' + label + '</span>');
+    });
+    if (editable && !myRating(it)) parts.push('<button type="button" class="rate-add" data-act="rate-open" data-where="' + where + '" data-id="' + esc(it.id) + '">☆ Noter</button>');
+    return '<p class="rates">' + parts.join('') + '</p>';
+  }
+
+  function rateEditorHTML(it) {
+    var mine = myRating(it), v = mine ? mine.value : 0, stars = '';
+    for (var k = 1; k <= 5; k++) {
+      var fill = v >= k ? 'f-full' : v >= k - 0.5 ? 'f-half' : '';
+      stars += '<span class="star ' + fill + '" data-star="' + k + '">' +
+        '<button type="button" class="h l" data-act="rate-set" data-id="' + esc(it.id) + '" data-v="' + (k - 0.5) + '" aria-label="' + fmtRate(k - 0.5) + ' sur 5"></button>' +
+        '<button type="button" class="h r" data-act="rate-set" data-id="' + esc(it.id) + '" data-v="' + k + '" aria-label="' + k + ' sur 5"></button></span>';
+    }
+    return '<div class="date-edit rate-edit">' +
+      '<span class="lbl">Ta note</span>' +
+      '<span class="stars" role="group" aria-label="Ta note sur 5">' + stars + '</span>' +
+      '<span class="rate-val">' + (v ? fmtRate(v) + ' / 5' : '— / 5') + '</span>' +
+      (mine ? '<button type="button" class="unseen" data-act="rate-remove" data-id="' + esc(it.id) + '">Retirer ma note</button>' : '') +
+      '<button type="button" data-act="rate-cancel">Annuler</button>' +
+      '</div>';
+  }
+  function rateEditing(it, where) { return !state.readOnly && state.editRate && state.editRate.id === it.id && state.editRate.where === where && canRate(it); }
+
   function ticketHTML(it, n, isNext, acc) {
     var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
     var editing = !state.readOnly && it.seen && state.editDate === it.id;
     var editingSolo = !state.readOnly && state.editSolo === it.id && !!mySolo(it);
+    var editingRate = rateEditing(it, "ticket");
     var stampInner = (it.together ? 'Vu ensemble' : 'Vu') + (it.seenAt ? '<small>' + esc(fmtDate(it.seenAt)) + '</small>' : '<small>date ?</small>');
     var stampCls = 'stamp' + (it.together ? ' together' : '');
     var act;
@@ -619,7 +674,7 @@ button { cursor: pointer; }
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
       act = main + (state.choose === it.id ? '' : del);
     }
-    return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
+    return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo || editingRate ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
       '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? "Série" : "Film") + '</span></div>' +
       '<div class="body">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
       '<h4>' + esc(it.title) + '</h4>' +
@@ -627,9 +682,10 @@ button { cursor: pointer; }
       voHTML(it) +
       (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
       whoHTML(it) +
+      ratesHTML(it, "ticket") +
       '</div>' +
       '<div class="act">' + act + '</div>' +
-      (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : '') +
+      (editing ? dateEditorHTML(it) : editingSolo ? soloEditorHTML(it) : editingRate ? rateEditorHTML(it) : '') +
       '</article>';
   }
 
@@ -711,19 +767,27 @@ button { cursor: pointer; }
       rows.forEach(function (r) {
         var it = r.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
         var mine = r.kind === "solo" && me && r.by === me;
-        var editing = !state.readOnly && (r.kind === "ensemble" ? state.editDate === it.id : (mine && state.editSolo === it.id));
+        var where = r.kind === "ensemble" ? "journal-e" : "journal-s-" + r.by;
+        var editingRate = (r.kind === "ensemble" || mine) && rateEditing(it, where);
+        var editing = editingRate || (!state.readOnly && (r.kind === "ensemble" ? state.editDate === it.id : (mine && state.editSolo === it.id)));
         var btn = '';
         if (!state.readOnly && !editing && (r.kind === "ensemble" || mine)) {
           btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
+          if (canRate(it)) btn += '<button type="button" class="btn-edit" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : '☆ Noter') + '</span></button>';
         }
+        // Note : moyenne du groupe sur une séance ensemble, note de la personne sur un visionnage solo
+        var shown = null;
+        if (r.kind === "ensemble") shown = avgRate(it);
+        else { var rr = ratingsOf(it).filter(function (x) { return x.by === r.by; })[0]; shown = rr ? rr.value : null; }
         html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
           '<span class="tl-date">' + (r.date ? esc(fmtDate(r.date)) : 'sans date') + '</span>' +
           '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
           (it.year ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
-          (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') + '</span>' +
+          (r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par <b>' + esc(r.by) + '</b></span>') +
+          (shown ? '<span class="tl-rate">★ ' + fmtRate(shown) + '</span>' : '') + '</span>' +
           '<span class="tl-act">' + btn + '</span>' +
-          (editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
+          (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
           '</div>';
       });
       html += '</div>';
@@ -797,6 +861,10 @@ button { cursor: pointer; }
       var ed = itemById(state.editDate);
       if (!ed || !ed.seen) state.editDate = null;
     }
+    if (state.editRate) {
+      var er = itemById(state.editRate.id);
+      if (!er || !canRate(er)) state.editRate = null;
+    }
     if (state.editSolo) {
       var es = itemById(state.editSolo);
       if (!es || !mySolo(es)) state.editSolo = null;
@@ -825,6 +893,12 @@ button { cursor: pointer; }
   function dbStore(d) {
     return {
       update: function (id, f) { return d.doc("items/" + id).update(f); },
+      setRating: function (id, name, entry) {
+        var it = itemById(id);
+        var arr = ratingsOf(it || {}).filter(function (x) { return x.by !== name; });
+        if (entry) arr.push(entry);
+        return d.doc("items/" + id).update({ ratings: arr, updatedAt: nowIso() });
+      },
       setSolo: function (id, name, entry) {
         var it = itemById(id);
         var arr = soloOf(it || {}).filter(function (x) { return x.by !== name; });
@@ -909,6 +983,18 @@ button { cursor: pointer; }
     }
     return solo.length || it.solo ? Object.assign({}, it, { solo: solo }) : it;
   }
+  // Notes : ratings = [{ by, value, at }], une par personne, de 0,5 à 5 par demi-points
+  function ratingsOf(it) {
+    return Array.isArray(it.ratings) ? it.ratings.filter(function (r) { return r && r.by && validRate(r.value); }) : [];
+  }
+  function validRate(v) { return typeof v === "number" && v >= 0.5 && v <= 5 && Math.round(v * 2) === v * 2; }
+  function myRating(it) { var n = getName(); return n ? ratingsOf(it).filter(function (r) { return r.by === n; })[0] : null; }
+  function canRate(it) { return !!getName() && (!!it.seen || !!mySolo(it)); }
+  function fmtRate(v) { return String(Math.round(v * 10) / 10).replace(".", ","); }
+  function avgRate(it) {
+    var r = ratingsOf(it); if (!r.length) return null;
+    return r.reduce(function (a, x) { return a + x.value; }, 0) / r.length;
+  }
   function normalizeItems(arr) { return (Array.isArray(arr) ? arr : []).map(normalizeItem); }
   // « Prochaine séance » propre à chacun : on saute ce qui est vu ensemble
   // et ce que la personne connectée a déjà vu en solo. Les compteurs restent ceux du groupe.
@@ -963,6 +1049,17 @@ button { cursor: pointer; }
         return ghCommit(function (d) { d.items = d.items.filter(function (i) { return i.id !== id; }); }, msg);
       },
       // Relit data.json au moment d'écrire : le visionnage solo d'un pote n'est jamais écrasé
+      // Relit data.json au moment d'écrire : la note d'un pote n'est jamais écrasée
+      setRating: function (id, name, entry, msg) {
+        return ghCommit(function (d) {
+          d.items.forEach(function (i) {
+            if (i.id !== id) return;
+            var arr = ratingsOf(i).filter(function (x) { return x.by !== name; });
+            if (entry) arr.push(entry);
+            i.ratings = arr; i.updatedAt = nowIso();
+          });
+        }, msg);
+      },
       setSolo: function (id, name, entry, msg) {
         return ghCommit(function (d) {
           d.items.forEach(function (i, k) {
@@ -1041,6 +1138,27 @@ button { cursor: pointer; }
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
   }
+  function rateWrite(id, value) {
+    if (!store || state.busy[id] || needName()) return;
+    var it = itemById(id), name = getName();
+    if (!it || !name) return;
+    if (value !== null && !validRate(value)) return;
+    if (value !== null && !canRate(it)) { toast("Tu peux noter un titre une fois que tu l'as vu."); return; }
+    var entry = value === null ? null : { by: name, value: value, at: nowIso() };
+    state.busy[id] = true; state.editRate = null;
+    state.items = state.items.map(function (i) {
+      if (i.id !== id) return i;
+      var arr = ratingsOf(i).filter(function (x) { return x.by !== name; });
+      if (entry) arr.push(entry);
+      return Object.assign({}, i, { ratings: arr });
+    });
+    render();
+    store.setRating(id, name, entry, by(value === null ? "Retrait note : " + it.title : "Note : " + it.title + " " + fmtRate(value) + "/5"))
+      .then(function () { toast(value === null ? "Ta note est retirée." : "Note enregistrée : " + fmtRate(value) + " / 5."); })
+      .catch(handleWriteError)
+      .then(function () { delete state.busy[id]; });
+  }
+
   function markSolo(id) {
     if (!store || state.busy[id] || needName()) return;
     var it = itemById(id);
@@ -1173,12 +1291,35 @@ button { cursor: pointer; }
 
   /* ---------- Événements ---------- */
   function goTo(id) {
-    state.confirmDel = null; state.editDate = null; state.editSolo = null; state.choose = null;
+    state.confirmDel = null; state.editDate = null; state.editSolo = null; state.editRate = null; state.choose = null;
     if ((location.hash || "").slice(1) === id) render(); else location.hash = id;
   }
   $("tabs").addEventListener("click", function (e) {
     var b = e.target.closest("[data-tab]");
     if (b) goTo(b.getAttribute("data-tab"));
+  });
+  function previewStars(group, v) {
+    Array.prototype.forEach.call(group.querySelectorAll(".star"), function (st) {
+      var k = Number(st.getAttribute("data-star"));
+      st.classList.toggle("f-full", v >= k); st.classList.toggle("f-half", v < k && v >= k - 0.5);
+    });
+    var val = group.parentNode.querySelector(".rate-val");
+    if (val) val.textContent = v ? fmtRate(v) + " / 5" : "— / 5";
+  }
+  $("main").addEventListener("mouseover", function (e) {
+    var h = e.target.closest(".rate-edit .h"); if (h) previewStars(h.closest(".stars"), Number(h.getAttribute("data-v")));
+  });
+  $("main").addEventListener("focusin", function (e) {
+    var h = e.target.closest(".rate-edit .h");
+    if (h && h.matches(":focus-visible")) previewStars(h.closest(".stars"), Number(h.getAttribute("data-v")));
+  });
+  $("main").addEventListener("focusout", function (e) {
+    var g = e.target.closest(".rate-edit .stars");
+    if (g && !g.contains(e.relatedTarget)) { var it = itemById(state.editRate && state.editRate.id); var m = it && myRating(it); previewStars(g, m ? m.value : 0); }
+  });
+  $("main").addEventListener("mouseout", function (e) {
+    var g = e.target.closest(".rate-edit .stars");
+    if (g && !g.contains(e.relatedTarget)) { var it = itemById(state.editRate && state.editRate.id); var m = it && myRating(it); previewStars(g, m ? m.value : 0); }
   });
   $("main").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target.matches('.date-edit input[type="date"]')) {
@@ -1192,8 +1333,19 @@ button { cursor: pointer; }
     var b = e.target.closest("[data-act]");
     if (!b || state.readOnly) return;
     var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+    if (act === "rate-open") {
+      state.editRate = { id: id, where: b.getAttribute("data-where") || "ticket" };
+      state.editDate = null; state.editSolo = null; state.confirmDel = null; state.choose = null; render();
+      var cur = itemById(id), mv = cur && myRating(cur);
+      var first = document.querySelector('.rate-edit .h' + (mv ? '[data-v="' + mv.value + '"]' : ''));
+      if (first) first.focus();
+      return;
+    }
+    if (act === "rate-set") { rateWrite(id, Number(b.getAttribute("data-v"))); return; }
+    if (act === "rate-remove") { rateWrite(id, null); return; }
+    if (act === "rate-cancel") { state.editRate = null; render(); return; }
     if (act === "solo-open") {
-      state.editSolo = id; state.editDate = null; state.confirmDel = null; state.choose = null; render();
+      state.editSolo = id; state.editDate = null; state.editRate = null; state.confirmDel = null; state.choose = null; render();
       var inpS = document.getElementById("s-" + id);
       if (inpS) inpS.focus();
     }
@@ -1201,7 +1353,7 @@ button { cursor: pointer; }
     else if (act === "solo-save") saveSolo(id);
     else if (act === "solo-remove") removeSolo(id);
     else if (act === "date-open") {
-      state.editDate = id; state.editSolo = null; state.confirmDel = null; state.choose = null; render();
+      state.editDate = id; state.editSolo = null; state.editRate = null; state.confirmDel = null; state.choose = null; render();
       var inp = document.getElementById("d-" + id);
       if (inp) inp.focus();
     }
