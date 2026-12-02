@@ -637,17 +637,19 @@ button { cursor: pointer; }
     var tabs = tabsSorted();
     var html = '<div class="home">';
 
-    // Prochaines séances : le premier titre non vu de chaque onglet
-    var nexts = [];
+    // Prochaines séances : le premier titre non vu de chaque onglet.
+    // Un onglet où tout est vu n'apparaît pas ici.
+    var nexts = [], anyItem = false;
     tabs.forEach(function (t) {
       var all = orderedItems(t);
       if (!all.length) return;
+      anyItem = true;
       var nx = all.filter(function (i) { return !i.seen; })[0];
-      nexts.push({ tab: t, item: nx, all: all });
+      if (nx) nexts.push({ tab: t, item: nx, all: all });
     });
     html += '<section class="home-block"><header><h2>Prochaines séances</h2><span>une par catégorie</span></header>';
     if (!nexts.length) {
-      html += '<div class="empty">Ajoute un film ou une série pour commencer.</div>';
+      html += '<div class="empty">' + (anyItem ? 'Tout est vu. Ajoute un film ou une série pour la prochaine séance.' : 'Ajoute un film ou une série pour commencer.') + '</div>';
     } else {
       html += '<div class="next-grid">';
       nexts.forEach(function (n) {
