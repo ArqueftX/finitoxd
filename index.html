@@ -463,6 +463,9 @@ span.poster.empty { cursor: default; }
 .tl-row.has-editor { grid-template-areas: "date poster main act" "edit edit edit edit"; }
 .tl-row .date-edit { padding: 2px 0 4px 140px; }
 .tl-row > .poster { grid-area: poster; }
+.tl-row:not(:has(> .poster)) { grid-template-columns: 86px 1fr auto; grid-template-areas: "date main act"; }
+.tl-row.has-editor:not(:has(> .poster)) { grid-template-areas: "date main act" "edit edit edit"; }
+.tl-row:not(:has(> .poster)) .date-edit { padding-left: 98px; }
 .tl-date { grid-area: date; font-family: var(--mono); font-size: 13.5px; color: var(--seen); font-variant-numeric: tabular-nums; }
 .tl-month { margin: 18px 0 2px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .tl-mon > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
@@ -503,6 +506,8 @@ span.poster.empty { cursor: default; }
   .ticket { grid-template-columns: 62px 1fr; grid-template-areas: "stub body" "stub act"; }
   .ticket.has-editor { grid-template-areas: "stub body" "stub act" "stub edit"; }
   .tl-row { grid-template-columns: 74px 26px 1fr auto; gap: 10px; }
+  .tl-row:not(:has(> .poster)) { grid-template-columns: 74px 1fr auto; }
+  .tl-row:not(:has(> .poster)) .date-edit { padding-left: 0; }
   .p-tl { width: 26px; }
   .p-ticket { width: 46px; }
   .body.with-poster { gap: 11px; }
@@ -1231,12 +1236,14 @@ span.poster.empty { cursor: default; }
   function seasonKeyOf(it) { return it.season || "special:" + showOf(it); }
   function isSeriesItem(it) { return it.kind === "serie"; }
   // Affiche d'un titre. level : "show" force l'affiche de la série (ligne « Série terminée » du journal)
+  // Affiches automatiques (Wikipédia, TVmaze) coupées : seules les affiches fournies par ArqueftX s'affichent
+  var AUTO_POSTERS = false;
   function posterOf(it, level) {
     if (!it) return "";
-    if (!isSeriesItem(it)) return posterSrc(it.poster) || wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it));
+    if (!isSeriesItem(it)) return posterSrc(it.poster) || (AUTO_POSTERS ? wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it)) : "");
     var sh = showOf(it), S = state.shows[sh] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
     var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster);
-    if (custom) return custom;
+    if (custom || !AUTO_POSTERS) return custom;
     // Séries : affiche de TVmaze (champ auto), plus fiable que Wikipédia qui montre souvent un logo
     return M.auto || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || S.auto || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]) || seasonPosterOfShow(sh);
   }
@@ -1269,6 +1276,8 @@ span.poster.empty { cursor: default; }
     var ph = '<span class="poster-ph" aria-hidden="true">' + esc(String(name).replace(/^(the|le|la|les|l')\s*/i, "").charAt(0) || "?") + '</span>';
     var attrs = ' data-act="poster" data-id="' + esc(it.id) + '"' + (level ? ' data-level="' + esc(level) + '"' : '');
     if (src) return '<button type="button" class="poster ' + cls + '"' + attrs + ' aria-label="Agrandir l\'affiche de ' + esc(name) + '"><img src="' + esc(smallPoster(src)) + '" alt="" loading="lazy" decoding="async"></button>';
+    // Pas d'affiche : pas de cadre vide
+    if (!AUTO_POSTERS) return '';
     if (state.readOnly) return '<span class="poster empty ' + cls + '">' + ph + '</span>';
     return '<button type="button" class="poster empty ' + cls + '"' + attrs + ' aria-label="Ajouter une affiche pour ' + esc(name) + '" title="Ajouter une affiche">' + ph + '</button>';
   }
