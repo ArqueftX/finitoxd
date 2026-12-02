@@ -796,7 +796,7 @@
       "seen": true,
       "seenAt": "2026-12-02",
       "addedAt": null,
-      "updatedAt": "2026-12-02T16:37:19.863Z",
+      "updatedAt": "2026-12-02T16:37:22.758Z",
       "addedBy": "ArqueftX",
       "airDate": "2026-08-16",
       "season": "lanterns-s1",
@@ -804,7 +804,14 @@
       "vo": "Pilot",
       "show": "Lanterns",
       "seenBy": "ArqueftX",
-      "together": true
+      "together": true,
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-02T16:37:22.758Z"
+        }
+      ]
     },
     {
       "id": "lanterns-s1-e02",
