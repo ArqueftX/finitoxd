@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-02",
+  "exportedAt": "2026-12-03",
   "tabs": [
     {
       "id": "films-du-mois",
@@ -9353,7 +9353,7 @@
       "seen": false,
       "seenAt": null,
       "addedAt": "2026-12-02T16:32:05.000Z",
-      "updatedAt": "2026-12-02T16:32:05.000Z",
+      "updatedAt": "2026-12-02T23:37:15.462Z",
       "addedBy": "ArqueftX",
       "solo": [
         {
@@ -9369,14 +9369,14 @@
       ],
       "ratings": [
         {
-          "by": "ArqueftX",
+          "by": "ReoZ",
           "value": 4.5,
           "at": "2026-12-02T16:32:05.000Z"
         },
         {
-          "by": "ReoZ",
-          "value": 4.5,
-          "at": "2026-12-02T16:32:05.000Z"
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-02T23:37:13.858Z"
         }
       ],
       "synopsis": "Une équipe dysfonctionnelle de superméchants emprisonnés est contrainte de participer à une mission secrète extrêmement dangereuse sur une île isolée infestée d'ennemis.",
