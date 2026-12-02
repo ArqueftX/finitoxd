@@ -624,6 +624,9 @@ button { cursor: pointer; }
     return { seen: seen, total: total };
   }
 
+  // Nom de la série d'un épisode : champ show, sinon le début du titre de saison ou du titre
+  function showOf(i) { return i.show || String(i.seasonTitle || i.title).split(" — ")[0].replace(/\s+\d+x\d+$/, "").trim(); }
+
   function renderTally() {
     var el = $("tally");
     if (state.dbStatus === "none") { el.textContent = "Liste indisponible dans cette vue."; return; }
@@ -633,10 +636,15 @@ button { cursor: pointer; }
     var seasons = {};
     eps.forEach(function (i) { if (!i.season) return; if (!(i.season in seasons)) seasons[i.season] = true; if (!i.seen) seasons[i.season] = false; });
     var sk = Object.keys(seasons), sSeen = sk.filter(function (k) { return seasons[k]; }).length;
+    // Séries : vues quand tous leurs épisodes sont vus ensemble
+    var shows = {};
+    eps.forEach(function (i) { var sh = showOf(i); if (!(sh in shows)) shows[sh] = true; if (!i.seen) shows[sh] = false; });
+    var shk = Object.keys(shows), shSeen = shk.filter(function (k) { return shows[k]; }).length;
     function part(n, tot, one, many, fem) { return "<b>" + n + "</b> / " + tot + " " + (tot > 1 ? many : one) + " vu" + (fem ? "e" : "") + (n > 1 ? "s" : ""); }
     el.innerHTML = part(films.filter(function (i) { return i.seen; }).length, films.length, "film", "films") + " · " +
       part(eps.filter(function (i) { return i.seen; }).length, eps.length, "épisode", "épisodes") + " · " +
-      part(sSeen, sk.length, "saison", "saisons", true) +
+      part(sSeen, sk.length, "saison", "saisons", true) + " · " +
+      part(shSeen, shk.length, "série", "séries", true) +
       (state.staticDate && state.mode !== "claude" ? " · mise à jour le " + esc(fmtDate(state.staticDate)) : "");
   }
 
@@ -1816,7 +1824,8 @@ button { cursor: pointer; }
       var code = m ? m[1] + " " + m[2] + "x" + pad(k) : doc.title + " ·";
       docs.push(Object.assign({}, doc, {
         title: code + " — Épisode " + k, vo: null, note: k === 1 ? doc.note : null, order: doc.order + k / 100,
-        airDate: doc.year ? String(doc.year) : "", season: id, seasonTitle: doc.title, seasonEnd: k === N ? true : undefined
+        airDate: doc.year ? String(doc.year) : "", season: id, seasonTitle: doc.title, seasonEnd: k === N ? true : undefined,
+        show: m ? m[1] : doc.title
       }));
     }
     store.addMany(docs.map(function (x, k) { return { id: id + "-e" + pad(k + 1), doc: JSON.parse(JSON.stringify(x)) }; }), by("Ajout : " + doc.title + " (" + N + " épisodes)"))
