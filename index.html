@@ -89,6 +89,17 @@ button { cursor: pointer; }
 .section-title span { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .section-note { margin: -4px 0 2px; color: var(--muted); font-size: 13.5px; }
 .list { display: grid; gap: 10px; }
+/* Dépliant « Déjà vu » */
+.fold { border: 1px dashed var(--line); border-radius: 12px; }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); border-radius: 12px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "▸"; color: var(--acc, var(--finito)); transition: transform .15s; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold > summary:hover { color: var(--ink); }
+.fold > summary:focus-visible { outline: 2px solid var(--finito); outline-offset: 2px; }
+.fold > summary b { color: var(--ink); font-weight: 500; }
+.fold > .list { padding: 0 10px 10px; }
+.all-done { margin: 0; padding: 4px 2px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
 
 /* Ticket */
 .ticket {
@@ -428,6 +439,7 @@ button { cursor: pointer; }
     choose: null,
     editSolo: null,
     editRate: null,
+    openFolds: {},
     busy: {}
   };
   var db = null;
@@ -833,7 +845,7 @@ button { cursor: pointer; }
       html += '<div class="empty">Rien ici pour l\'instant. Ajoute un film ou une série avec le bouton en haut.</div>';
     } else {
       var n = 0;
-      groups.forEach(function (g) {
+      groups.forEach(function (g, gi) {
         if (!g.items.length && !g.name) return;
         var gs = g.items.filter(function (i) { return i.seen; }).length;
         html += '<div class="section">';
@@ -841,10 +853,23 @@ button { cursor: pointer; }
           html += '<div class="section-title"><h3>' + esc(g.name) + '</h3><span>' + gs + ' / ' + g.items.length + ' vus</span></div>';
           if (g.note) html += '<p class="section-note">' + esc(g.note) + '</p>';
         }
-        html += '<div class="list">';
-        if (!g.items.length) html += '<div class="empty">Rien dans cette partie pour l\'instant.</div>';
-        g.items.forEach(function (it) { n++; html += ticketHTML(it, n, it.id === nextId, acc); });
-        html += '</div></div>';
+        // À voir d'abord ; ce qui est vu (ensemble, ou en solo par la personne connectée) va dans « Déjà vu »
+        var todo = '', done = '', nDone = 0;
+        g.items.forEach(function (it) {
+          n++;
+          if (doneForMe(it)) { nDone++; done += ticketHTML(it, n, false, acc); }
+          else todo += ticketHTML(it, n, it.id === nextId, acc);
+        });
+        if (!g.items.length) html += '<div class="list"><div class="empty">Rien dans cette partie pour l\'instant.</div></div>';
+        else if (todo) html += '<div class="list">' + todo + '</div>';
+        else html += '<p class="all-done">Tout est vu ici.</p>';
+        if (nDone) {
+          var key = tab.id + ":" + gi;
+          html += '<details class="fold" data-fold="' + esc(key) + '"' + (state.openFolds[key] ? ' open' : '') + '>' +
+            '<summary>Déjà vu <b>' + nDone + '</b></summary>' +
+            '<div class="list">' + done + '</div></details>';
+        }
+        html += '</div>';
       });
     }
     html += '</section>';
@@ -1306,6 +1331,11 @@ button { cursor: pointer; }
     var val = group.parentNode.querySelector(".rate-val");
     if (val) val.textContent = v ? fmtRate(v) + " / 5" : "— / 5";
   }
+  // Garde les dépliants ouverts quand la liste se redessine
+  $("main").addEventListener("toggle", function (e) {
+    var f = e.target;
+    if (f.classList && f.classList.contains("fold")) state.openFolds[f.getAttribute("data-fold")] = f.open;
+  }, true);
   $("main").addEventListener("mouseover", function (e) {
     var h = e.target.closest(".rate-edit .h"); if (h) previewStars(h.closest(".stars"), Number(h.getAttribute("data-v")));
   });
