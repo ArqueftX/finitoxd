@@ -1229,7 +1229,20 @@ span.poster.empty { cursor: default; }
     var sh = showOf(it), S = state.shows[sh] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
     var custom = posterSrc(M.poster) || posterSrc(S.poster) || posterSrc(it.poster);
     if (custom) return custom;
-    return (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]);
+    return (M.wiki ? wikiLookup(wikiList(M.wiki)) : "") || wikiLookup(S.wiki ? wikiList(S.wiki) : [sh + " (TV series)", sh]) || seasonPosterOfShow(sh);
+  }
+  // Sur Wikipédia, la page d'une série montre souvent un logo (écarté) et l'affiche est sur la page de chaque saison :
+  // la série reprend alors l'affiche de sa première saison qui en a une.
+  function seasonPosterOfShow(sh) {
+    var seen = {}, out = "";
+    state.items.some(function (i) {
+      if (i.kind !== "serie" || !i.season || seen[i.season] || showOf(i) !== sh) return false;
+      seen[i.season] = 1;
+      var M = state.seasonsMeta[i.season] || {};
+      out = posterSrc(M.poster) || (M.wiki ? wikiLookup(wikiList(M.wiki)) : "");
+      return !!out;
+    });
+    return out;
   }
   // Où est rangée l'affiche perso, selon le niveau choisi
   function customPoster(it, level) {
@@ -1269,7 +1282,8 @@ span.poster.empty { cursor: default; }
     var inherited = ser && level === "season" && !mine && src && !(M.wiki && wikiLookup(wikiList(M.wiki)));   // la saison reprend l'affiche de la série
     $("poster-title").textContent = posterName(it, level);
     $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
-    $("poster-from").textContent = !src ? '' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : 'Affiche trouvée sur Wikipédia.';
+    var fromSeason = ser && level !== "season" && !mine && src && src === seasonPosterOfShow(showOf(it)) && !posterSrc((state.shows[showOf(it)] || {}).poster);
+    $("poster-from").textContent = !src ? '' : mine ? 'Affiche ajoutée par la bande.' : inherited ? 'Affiche de la série.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
     var tools = '';
     if (!state.readOnly && state.mode === "github") {
       if (ser && it.season) {
