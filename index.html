@@ -644,7 +644,7 @@ button { cursor: pointer; }
       var all = orderedItems(t);
       if (!all.length) return;
       anyItem = true;
-      var nx = all.filter(function (i) { return !i.seen; })[0];
+      var nx = all.filter(function (i) { return !doneForMe(i); })[0];
       if (nx) nexts.push({ tab: t, item: nx, all: all });
     });
     html += '<section class="home-block"><header><h2>Prochaines séances</h2><span>une par catégorie</span></header>';
@@ -754,7 +754,7 @@ button { cursor: pointer; }
     var all = [];
     groups.forEach(function (g) { all = all.concat(g.items); });
     var seen = all.filter(function (i) { return i.seen; }).length;
-    var nextId = (all.filter(function (i) { return !i.seen; })[0] || {}).id;
+    var nextId = (all.filter(function (i) { return !doneForMe(i); })[0] || {}).id;
     var pct = all.length ? Math.round(seen / all.length * 100) : 0;
 
     var html = '<section class="panel" role="tabpanel" style="--acc:' + acc + '">' +
@@ -910,6 +910,9 @@ button { cursor: pointer; }
     return solo.length || it.solo ? Object.assign({}, it, { solo: solo }) : it;
   }
   function normalizeItems(arr) { return (Array.isArray(arr) ? arr : []).map(normalizeItem); }
+  // « Prochaine séance » propre à chacun : on saute ce qui est vu ensemble
+  // et ce que la personne connectée a déjà vu en solo. Les compteurs restent ceux du groupe.
+  function doneForMe(it) { return !!it.seen || !!mySolo(it); }
   function soloOf(it) { return Array.isArray(it.solo) ? it.solo : []; }
   function mySolo(it) { var n = getName(); return n ? soloOf(it).filter(function (x) { return x.by === n; })[0] : null; }
 
