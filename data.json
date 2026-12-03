@@ -9842,22 +9842,7 @@
       ]
     },
     "Lanterns": {
-      "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, légende des Lanterns, sont deux policiers intergalactiques entraînés dans une sombre histoire sur Terre.",
-      "poster": "posters/lanterns-are-you-afraid.jpg",
-      "posters": [
-        "posters/lanterns-are-you-afraid.jpg",
-        "posters/lanterns-teaser-anneau.jpg",
-        "posters/lanterns-brightest-day.jpg",
-        "posters/lanterns-john-stewart.jpg",
-        "posters/lanterns-hal-jordan.jpg",
-        "posters/lanterns-no-evil.jpg",
-        "posters/lanterns-guy-gardner.jpg",
-        "posters/lanterns-fanart-triptolemus-vert.jpg",
-        "posters/lanterns-fanart-triptolemus-blanc.jpg"
-      ],
-      "posterBy": {
-        "ReoZ": "posters/lanterns-brightest-day.jpg"
-      }
+      "synopsis": "John Stewart, nouvelle recrue, et Hal Jordan, légende des Lanterns, sont deux policiers intergalactiques entraînés dans une sombre histoire sur Terre."
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
