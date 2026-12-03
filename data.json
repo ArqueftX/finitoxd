@@ -9446,7 +9446,7 @@
       "seen": false,
       "seenAt": null,
       "addedAt": "2026-12-02T16:32:05.000Z",
-      "updatedAt": "2026-12-02T23:37:44.652Z",
+      "updatedAt": "2026-12-03T09:29:07.546Z",
       "addedBy": "ArqueftX",
       "solo": [
         {
@@ -9495,7 +9495,10 @@
         "posters/the-suicide-squad-fanart-rico-jr.jpg",
         "posters/the-suicide-squad-fanart-drapeau.jpg"
       ],
-      "poster": "posters/the-suicide-squad-fr.jpg"
+      "poster": "posters/the-suicide-squad-fr.jpg",
+      "posterBy": {
+        "ReoZ": "posters/the-suicide-squad-bus.jpg"
+      }
     }
   ],
   "shows": {
