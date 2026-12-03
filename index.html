@@ -1374,7 +1374,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var ser = isSeriesItem(it);
     // Depuis un épisode : la saison si elle a sa propre affiche, sinon la série
     if (ser && !level) level = (state.seasonsMeta[seasonKeyOf(it)] || {}).poster ? "season" : "show";
-    if (level === "season" && !it.season) level = "show";
+    if (level === "season" && !seasonDone(it)) level = "show";   // saison pas encore faite : choix pour la série seulement
     state.posterFor = { id: id, level: level || null };
     var cur = posterOf(it, level === "show" ? "show" : null), mine = customPoster(it, level);
     var prev = state.posterPreview && state.posterPreview.id === id ? state.posterPreview.path : "";
@@ -1385,7 +1385,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
     var fromSeason = ser && level !== "season" && !mine && src && src === seasonPosterOfShow(showOf(it)) && !posterSrc((state.shows[showOf(it)] || {}).poster);
     $("poster-from").textContent = !src ? '' : prev && posterSrc(prev) !== cur ? (state.posterPreview && state.posterPreview.by ? 'Affiche choisie par ' + state.posterPreview.by + '.' : 'Aperçu : ce n\'est pas l\'affiche affichée pour toi.') : mine ? 'Ton affiche : toi seul la vois, les autres voient l\'affiche de base.' : inherited ? 'Affiche de la série.' : !AUTO_POSTERS ? 'Affiche de base, la même pour tout le monde.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
-    var tools = '', alts = posterAlts(it), canEdit = !state.readOnly && state.mode === "github";
+    var tools = '', alts = posterAlts(it, ser ? level : null), canEdit = !state.readOnly && state.mode === "github";
     if (alts.length > 1 || (alts.length === 1 && posterSrc(alts[0]) !== cur)) {
       tools += '<div class="alts-wrap"><p class="alts-title">' + alts.length + ' affiche' + (alts.length > 1 ? 's' : '') + ' disponible' + (alts.length > 1 ? 's' : '') +
         (canEdit ? ' · clique pour voir, puis choisis pour toi' : ' · clique pour voir') + '</p><div class="alts">' + alts.map(function (a, k) {
@@ -1394,7 +1394,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         }).join('') + '</div></div>';
     }
     if (canEdit) {
-      if (ser && it.season) {
+      if (ser && seasonDone(it)) {
         tools += '<div class="lvl" role="radiogroup" aria-label="Pour quoi ?">' +
           '<label><input type="radio" name="p-lvl" value="show"' + (level !== "season" ? ' checked' : '') + '> Toute la série</label>' +
           '<label><input type="radio" name="p-lvl" value="season"' + (level === "season" ? ' checked' : '') + '> Cette saison seulement</label></div>';
@@ -1409,10 +1409,24 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (!was) { var f = $("poster-pick") || $("poster-close"); f.focus(); }
   }
   // Affiches disponibles (champ posters) : celles de la série et celles de la saison, sans doublon
-  function posterAlts(it) {
+  // Une saison est « faite » quand elle a ses propres affiches : avant, on ne peut rien choisir pour elle seule
+  function seasonDone(it) { return !!it.season && ((state.seasonsMeta[it.season] || {}).posters || []).length > 0; }
+  // Affiches proposées : pour la série, les siennes ; pour une saison faite, celles de la série et de toutes ses saisons faites
+  function posterAlts(it, level) {
     var l = [];
     if (!isSeriesItem(it)) l = [].concat(it.posters || [], it.poster || []);
-    else l = [].concat((state.shows[showOf(it)] || {}).posters || [], (state.seasonsMeta[seasonKeyOf(it)] || {}).posters || []);
+    else {
+      var sh = showOf(it);
+      l = [].concat((state.shows[sh] || {}).posters || []);
+      if (level === "season") {
+        l = l.concat((state.seasonsMeta[it.season] || {}).posters || []);
+        var seen = {};
+        state.items.forEach(function (i) {
+          if (i.kind !== "serie" || !i.season || seen[i.season] || showOf(i) !== sh) return;
+          seen[i.season] = 1; l = l.concat((state.seasonsMeta[i.season] || {}).posters || []);
+        });
+      }
+    }
     return l.filter(function (x, k) { return x && l.indexOf(x) === k; });
   }
   function closePoster() { state.posterFor = null; state.posterPreview = null; $("poster-overlay").hidden = true; }
@@ -1450,12 +1464,13 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   function setPoster(it, level, path) {
     var me = getName();
     if (!me) { toast("Indique d'abord ton prénom."); openGh(true); return Promise.resolve(); }
+    if (isSeriesItem(it) && level === "season" && !seasonDone(it)) { toast("Cette saison n'a pas encore ses affiches."); return Promise.resolve(); }
     var name = posterName(it, level), msg = (path ? "Affiche perso de " + me + " : " : "Affiche de base remise pour " + me + " : ") + name;
     // Choix rangé au nom de la personne ; une nouvelle image rejoint la liste des affiches disponibles
     function keep(o) {
       if (path) {
         o.posterBy = o.posterBy || {}; o.posterBy[me] = path;
-        if ((o.posters || []).indexOf(path) < 0 && posterAlts(it).indexOf(path) < 0) o.posters = (o.posters || []).concat(path);
+        if ((o.posters || []).indexOf(path) < 0 && posterAlts(it, level).indexOf(path) < 0) o.posters = (o.posters || []).concat(path);
       } else if (o.posterBy) {
         delete o.posterBy[me];
         if (!Object.keys(o.posterBy).length) delete o.posterBy;
