@@ -98,7 +98,8 @@
           "id": "divers",
           "name": "Divers"
         }
-      ]
+      ],
+      "priority": "carrie-1976"
     },
     {
       "id": "doctor-who",
