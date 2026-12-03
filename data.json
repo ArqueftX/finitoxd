@@ -521,7 +521,17 @@
       "vo": "The Collywobbles",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 3.5,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "creature-commandos-e02",
@@ -544,7 +554,17 @@
       "vo": "The Tourmaline Necklace",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 3.5,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "creature-commandos-e03",
@@ -567,7 +587,17 @@
       "vo": "Cheers to the Tin Man",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "creature-commandos-e04",
@@ -590,7 +620,17 @@
       "vo": "Chasing Squirrels",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "creature-commandos-e05",
@@ -613,7 +653,17 @@
       "vo": "The Iron Pot",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 3.5,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "creature-commandos-e06",
@@ -635,7 +685,17 @@
       "seasonTitle": "Creature Commandos",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "creature-commandos-e07",
@@ -659,7 +719,29 @@
       "seasonEnd": true,
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Creature Commandos"
+      "show": "Creature Commandos",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ],
+      "seasonRatings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T17:26:00.000Z"
+        },
+        {
+          "by": "ReoZ",
+          "value": 4,
+          "at": "2026-12-03T17:26:00.000Z"
+        }
+      ]
     },
     {
       "id": "superman-2025",
