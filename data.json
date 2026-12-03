@@ -9676,7 +9676,12 @@
       "synopsis": "Peacemaker découvre une réalité alternative dans laquelle la vie semble enfin correspondre à ses rêves les plus profonds.",
       "posterBy": {
         "ReoZ": "posters/peacemaker-voiture.jpg"
-      }
+      },
+      "poster": "posters/peacemaker-s2-fresque.jpg",
+      "posters": [
+        "posters/peacemaker-s2-fresque.jpg",
+        "posters/peacemaker-s2-eagly.jpg"
+      ]
     },
     "creature-commandos": {
       "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC."
