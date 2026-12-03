@@ -1290,7 +1290,15 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   // Affiches automatiques (Wikipédia, TVmaze) coupées : seules les affiches fournies par ArqueftX s'affichent
   var AUTO_POSTERS = false;
   // Affiche choisie par la personne connectée (posterBy) : elle seule la voit, les autres gardent l'affiche de base (poster)
-  function myPick(o) { var me = getName(); return (me && o && o.posterBy && o.posterBy[me]) || ""; }
+  // Affiche choisie par une personne : la personne connectée, ou celle dont on regarde la ligne ou le profil (state.posterAs)
+  function myPick(o) { var me = state.posterAs || getName(); return (me && o && o.posterBy && o.posterBy[me]) || ""; }
+  function withPosterAs(who, f) { var old = state.posterAs; state.posterAs = who || null; try { return f(); } finally { state.posterAs = old; } }
+  // Chemin de l'affiche affichée (sans les affiches automatiques)
+  function rawPoster(it, level) {
+    if (!isSeriesItem(it)) return myPick(it) || it.poster || (it.posters || [])[0] || "";
+    var S = state.shows[showOf(it)] || {}, M = level === "show" ? {} : (state.seasonsMeta[seasonKeyOf(it)] || {});
+    return myPick(M) || M.poster || myPick(S) || S.poster || it.poster || (M.posters || [])[0] || (S.posters || [])[0] || "";
+  }
   function posterOf(it, level) {
     if (!it) return "";
     if (!isSeriesItem(it)) return posterSrc(myPick(it)) || posterSrc(it.poster) || posterSrc((it.posters || [])[0]) || (AUTO_POSTERS ? wikiLookup(it.wiki ? wikiList(it.wiki) : autoWiki(it)) : "");
@@ -1328,7 +1336,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   function posterHTML(it, cls, level) {
     var src = posterOf(it, level), name = posterName(it, level);
     var ph = '<span class="poster-ph" aria-hidden="true">' + esc(String(name).replace(/^(the|le|la|les|l')\s*/i, "").charAt(0) || "?") + '</span>';
-    var attrs = ' data-act="poster" data-id="' + esc(it.id) + '"' + (level ? ' data-level="' + esc(level) + '"' : '');
+    var attrs = ' data-act="poster" data-id="' + esc(it.id) + '"' + (level ? ' data-level="' + esc(level) + '"' : '') +
+      (state.posterAs && state.posterAs !== getName() ? ' data-as="' + esc(state.posterAs) + '"' : '');
     if (src) return '<button type="button" class="poster ' + cls + '"' + attrs + ' aria-label="Agrandir l\'affiche de ' + esc(name) + '"><img src="' + esc(smallPoster(src)) + '" alt="" loading="lazy" decoding="async"></button>';
     // Pas d'affiche : pas de cadre vide
     if (!AUTO_POSTERS) return '';
@@ -1360,7 +1369,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     $("poster-title").textContent = posterName(it, level);
     $("poster-big").innerHTML = src ? '<img src="' + esc(src) + '" alt="Affiche de ' + esc(posterName(it, level)) + '">' : '<div class="poster-none">Pas encore d\'affiche</div>';
     var fromSeason = ser && level !== "season" && !mine && src && src === seasonPosterOfShow(showOf(it)) && !posterSrc((state.shows[showOf(it)] || {}).poster);
-    $("poster-from").textContent = !src ? '' : prev && posterSrc(prev) !== cur ? 'Aperçu : ce n\'est pas l\'affiche affichée pour toi.' : mine ? 'Ton affiche : toi seul la vois, les autres voient l\'affiche de base.' : inherited ? 'Affiche de la série.' : !AUTO_POSTERS ? 'Affiche de base, la même pour tout le monde.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
+    $("poster-from").textContent = !src ? '' : prev && posterSrc(prev) !== cur ? (state.posterPreview && state.posterPreview.by ? 'Affiche choisie par ' + state.posterPreview.by + '.' : 'Aperçu : ce n\'est pas l\'affiche affichée pour toi.') : mine ? 'Ton affiche : toi seul la vois, les autres voient l\'affiche de base.' : inherited ? 'Affiche de la série.' : !AUTO_POSTERS ? 'Affiche de base, la même pour tout le monde.' : /tvmaze\.com\//.test(src) ? (fromSeason ? 'Affiche de la première saison, ' : 'Affiche ') + 'trouvée sur TVmaze.' : fromSeason ? 'Affiche de la première saison, trouvée sur Wikipédia.' : 'Affiche trouvée sur Wikipédia.';
     var tools = '', alts = posterAlts(it), canEdit = !state.readOnly && state.mode === "github";
     if (alts.length > 1 || (alts.length === 1 && posterSrc(alts[0]) !== cur)) {
       tools += '<div class="alts-wrap"><p class="alts-title">' + alts.length + ' affiche' + (alts.length > 1 ? 's' : '') + ' disponible' + (alts.length > 1 ? 's' : '') +
@@ -1753,7 +1762,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           return personLink(n) + ' <span class="s">★ ' + fmtRate(meanOf(per[n].map(function (v) { return { value: v }; }))) + '</span>';
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row tl-done" style="--acc:' + acc + '">' +
-          tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) + posterHTML(it, "p-tl", r.done === "show" ? "show" : null) +
+          tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl", r.done === "show" ? "show" : null); }) +
           '<span class="tl-main"><strong>' + esc(r.label) + '</strong>' +
           '<span class="tl-finish">' + (r.done === "show" ? 'Série terminée' : r.alsoShow ? 'Saison et série terminées' : 'Saison terminée') + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates +
@@ -1769,7 +1778,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           return personLink(b) + ' <span class="s">★ ' + fmtRate(per2[b].reduce(function (s2, v) { return s2 + v; }, 0) / per2[b].length) + '</span>';
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row" style="--acc:' + acc + '">' +
-          tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) + posterHTML(it, "p-tl") +
+          tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
           '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
@@ -1795,7 +1804,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
             return personLink(x.by) + ' <span class="s">★ ' + fmtRate(x.value) + '</span>';
           }).join(' · ') + '</span>';
       html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
-        tlDateHTML(r.date, avgRate(it)) + posterHTML(it, "p-tl") +
+        tlDateHTML(r.date, avgRate(it)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
         '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
         (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + finishTagsHTML(r) + '</span>' +
@@ -1898,7 +1907,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   function seenByPerson(it, n) { return !!it.seen || soloOf(it).some(function (x) { return x.by === n; }); }
 
   // Page de profil : chiffres, meilleures notes et journal de la personne
-  function renderProfile(name) {
+  function renderProfile(name) { withPosterAs(name, function () { renderProfileAs(name); }); }
+  function renderProfileAs(name) {
     var me = getName(), isMe = !!me && me === name, people = knownPeople();
     var films = 0, eps = 0, seasons = {}, shows = {}, given = [], top = [];
     state.items.forEach(function (it) {
@@ -1948,7 +1958,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   }
 
   // Page des œuvres notées par une personne : films, saisons et épisodes, de la meilleure note à la moins bonne
-  function renderNotes(name) {
+  function renderNotes(name) { withPosterAs(name, function () { renderNotesAs(name); }); }
+  function renderNotesAs(name) {
     var isMe = getName() === name, groups = { film: [], season: [], ep: [] };
     state.items.forEach(function (it) {
       var t = tabById(it.tab);
@@ -2807,7 +2818,13 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (b && b.getAttribute("data-act") === "rename") { openGh(true); return; }
     if (b && b.getAttribute("data-act") === "poster") {
       e.preventDefault();   // dans un <summary> : ne pas replier la série
-      openPoster(b.getAttribute("data-id"), b.getAttribute("data-level"));
+      var pid = b.getAttribute("data-id"), plv = b.getAttribute("data-level"), pas = b.getAttribute("data-as"), pit = itemById(pid);
+      state.posterPreview = null;
+      if (pas && pit) {
+        var raw = withPosterAs(pas, function () { return rawPoster(pit, plv); });
+        if (raw) state.posterPreview = { id: pid, path: raw, by: pas };
+      }
+      openPoster(pid, plv);
       return;
     }
     if (b && b.getAttribute("data-act") === "goto-order") {
