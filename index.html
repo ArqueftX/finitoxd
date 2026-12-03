@@ -515,6 +515,13 @@ a.pstat span::after { content: " →"; color: var(--finito); }
 .back:hover { color: var(--finito); }
 .back:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
 .j-switch { margin: 4px 0 0; }
+/* Recherche dans un journal */
+.j-search { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; max-width: 560px; }
+.j-search:focus-within { border-color: var(--finito); }
+.j-search svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.j-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; min-height: 46px; outline: none; }
+.j-search button { border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 6px 2px; font-family: var(--mono); }
+.j-search button:hover { color: var(--ink); }
 .tl-finish { font-family: var(--mono); font-size: 11.5px; color: #16140f; background: var(--acc); border-radius: 999px; padding: 1px 8px; }
 .tl-avg { display: block; margin-top: 3px; font-size: 12.5px; color: var(--finito); }
 .tl-main { grid-area: main; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
@@ -692,7 +699,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   "use strict";
 
   var state = {
-    tabs: [], items: [],
+    tabs: [], items: [], jSearch: {},
     loadedTabs: false, loadedItems: false,
     dbStatus: "loading",      // loading | ok | none | slow | error
     readOnly: false,
@@ -1751,7 +1758,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         var label = !mk ? "Sans date" : mk.length === 4 ? mk + " · date exacte inconnue" : MOIS[Number(mk.slice(5, 7)) - 1] + " " + mk.slice(0, 4);
         var nMonth = rows.filter(function (x) { return (x.date ? x.date.slice(0, 7) : "") === mk; }).length;
         var fk = prefix + (mk || "none");
-        html += '<details class="tl-mon" data-fold="' + esc(fk) + '"' + (state.closedMonths[fk] ? '' : ' open') + '>' +
+        html += '<details class="tl-mon" data-fold="' + esc(fk) + '"' + (state.closedMonths[fk] && !state.forceOpenMonths ? '' : ' open') + '>' +
           '<summary class="tl-month"><span>' + esc(label) + '</span><span class="tl-count">' + nMonth + '</span></summary><div class="tl-list">';
       }
       var who = r.kind === "ensemble" ? '<span class="tag-together">ensemble</span>' : '<span class="who">vu par ' + personLink(r.by) + '</span>';
@@ -2004,9 +2011,33 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       '<p>' + (ep ? 'Tous les épisodes enregistrés, et les saisons et séries terminées.' : 'Tous les films vus, et les saisons et séries terminées. Les épisodes sont dans le journal des épisodes.') + '</p>' +
       '<p class="j-switch"><button type="button" class="back" data-act="open-journal" data-j="' + (ep ? 'journal' : 'journal-episodes') + '">' +
       (ep ? 'Voir le journal des visionnages →' : 'Voir le journal des épisodes →') + '</button></p></header>' +
-      journalHTML(ep ? "Toutes les entrées" : "Toutes les entrées", ep ? "Épisodes, saisons et séries terminées" : "Films, saisons et séries terminées", ep ? J.eps : J.main, ep ? "e:" : "m:", null) +
+      '<label class="j-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '<input type="search" id="j-search" autocomplete="off" placeholder="' + (ep ? 'Chercher une série, un épisode, une personne…' : 'Chercher un film, une série, une personne…') + '" value="' + esc(state.jSearch[view] || '') + '" aria-label="Chercher dans le journal">' +
+      '<button type="button" id="j-clear"' + (state.jSearch[view] ? '' : ' hidden') + '>Effacer</button></label>' +
+      '<div id="j-results">' + journalResultsHTML(view) + '</div>' +
       '</section></div>';
     $("main").innerHTML = html;
+  }
+  // Recherche : titre, titre original, série, saison, épisode, catégorie, prénom, « ensemble » (sans tenir compte des accents)
+  function fold(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function journalResultsHTML(view) {
+    var J = journalRows(), ep = view === "journal-episodes", rows = ep ? J.eps : J.main;
+    var q = fold(state.jSearch[view]).trim();
+    if (q) {
+      var words = q.split(/\s+/);
+      rows = rows.filter(function (r) {
+        var its = r.group ? r.items : [r.it], t = tabById(r.it.tab);
+        var hay = fold([r.label, r.by, r.kind === "ensemble" ? "ensemble" : "solo", t && t.name, r.it.year].concat(its.map(function (i) {
+          return [i.title, i.vo, i.seasonTitle, showOf(i)].join(" ");
+        })).join(" "));
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+      });
+      if (!rows.length) return '<div class="empty">Aucun résultat pour « ' + esc(state.jSearch[view].trim()) + ' ».</div>';
+    }
+    state.forceOpenMonths = !!q;
+    try {
+      return journalHTML(q ? "Résultats" : "Toutes les entrées", ep ? "Épisodes, saisons et séries terminées" : "Films, saisons et séries terminées", rows, ep ? "e:" : "m:", null);
+    } finally { state.forceOpenMonths = false; }
   }
 
   function renderMain() {
@@ -2900,6 +2931,23 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     else if (act === "del-yes") removeItem(id);
   });
   window.addEventListener("hashchange", render);
+  // Recherche dans les journaux : seule la liste est redessinée, le champ garde la saisie
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "j-search") return;
+    var view = activeTabId();
+    state.jSearch[view] = e.target.value;
+    $("j-clear").hidden = !e.target.value;
+    $("j-results").innerHTML = journalResultsHTML(view);
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest("#j-clear")) return;
+    e.preventDefault();
+    var view = activeTabId();
+    state.jSearch[view] = "";
+    $("j-search").value = ""; $("j-clear").hidden = true;
+    $("j-results").innerHTML = journalResultsHTML(view);
+    $("j-search").focus();
+  });
   $("open-add").addEventListener("click", openAdd);
   $("cancel-add").addEventListener("click", closeAdd);
   $("f-tab").addEventListener("change", fillSectionSelect);
