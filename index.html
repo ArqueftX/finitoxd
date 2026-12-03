@@ -1189,11 +1189,14 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   }
   function orderButtonsHTML(tab, units, it) {
     var k = unitKey(tab, it), i = units.keys.indexOf(k), pr = isPriority(tab, it);
+    // Prochaine séance aussi quand c'est simplement le premier titre pas encore vu de la liste
+    var nx = nextItemOf(tab, orderedItems(tab)), auto = !pr && !!nx && unitKey(tab, nx) === k, on = pr || auto;
     var id = esc(it.id);
     return '<button type="button" class="ord" data-act="move" data-dir="-1" data-id="' + id + '"' + (i <= 0 ? ' disabled' : '') + ' aria-label="Monter">↑</button>' +
       '<button type="button" class="ord" data-act="move" data-dir="1" data-id="' + id + '"' + (i >= units.keys.length - 1 ? ' disabled' : '') + ' aria-label="Descendre">↓</button>' +
-      '<button type="button" class="prio' + (pr ? ' on' : '') + '" data-act="priority" data-id="' + id + '" aria-pressed="' + pr + '">' +
-      (pr ? '★ Prochaine séance' : '☆ En prochaine séance') + '</button>';
+      '<button type="button" class="prio' + (on ? ' on' : '') + '" data-act="priority" data-id="' + id + '" aria-pressed="' + on + '" title="' +
+      (pr ? 'Choisie en prochaine séance. Cliquer pour revenir à l\'ordre de la liste.' : auto ? 'Prochaine séance : premier titre pas encore vu de la liste.' : 'Passer ce titre en prochaine séance') + '">' +
+      (on ? '★ Prochaine séance' : '☆ En prochaine séance') + '</button>';
   }
   function orderToolsHTML(tab, units, it) { return '<p class="order-tools">' + orderButtonsHTML(tab, units, it) + '</p>'; }
   function showHeadHTML(tab, units, it, manual) {
@@ -2783,6 +2786,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   function togglePriority(id) {
     var it = itemById(id), tab = it && tabById(it.tab);
     if (!it || !tab || !manualTab(tab.id) || !store || needName()) return;
+    var nx = nextItemOf(tab, orderedItems(tab));
+    if (!isPriority(tab, it) && nx && unitKey(tab, nx) === unitKey(tab, it)) { toast("C'est déjà la prochaine séance, dans l'ordre de la liste."); return; }
     var on = !isPriority(tab, it), val = on ? it.id : null;
     state.tabs = state.tabs.map(function (t) { return t.id === tab.id ? Object.assign({}, t, { priority: val }) : t; });
     render();
