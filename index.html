@@ -1613,7 +1613,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         var title = p.item ? it.title : (it.seasonTitle || showOf(it));
         return '<article class="next-card with-poster to-rate" style="--acc:' + acc + '">' + posterHTML(it, "p-next", p.item ? null : "season") + '<div class="next-txt">' +
           '<span class="from">À noter' + (t ? ' · ' + esc(t.name) : '') + '</span>' +
-          '<h3>' + esc(title) + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
+          '<h3>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(title) + '</a>' + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
           '<p class="meta">Vu ensemble' + (it.seenAt ? ' le ' + esc(fmtDate(it.seenAt)) : '') + (it.seenBy ? ' · marqué par ' + personLink(it.seenBy) : '') + '</p>' +
           '<p class="others">' + (p.others.length ? p.others.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ') : (it.seenBy ? personLink(it.seenBy) + ' n\'a pas mis de note' : 'Pas encore de note')) + '</p>' +
           '<div class="choose"><button type="button" class="btn-seen together" data-act="rate-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Mettre ma note</button>' +
@@ -1642,7 +1642,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           var sec2 = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
           html += '<article class="next-card with-poster" style="--acc:' + acc + '">' + posterHTML(it, "p-next") + '<div class="next-txt">' +
             '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec2 ? ' · ' + esc(sec2.name) : '') + '</button>' +
-            '<h3>' + esc(it.title) + ' · ép. ' + nx + '</h3>' +
+            '<h3>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + ' · ép. ' + nx + '</h3>' +
             '<p class="meta">' + meta + '</p>' +
             (epTitle(it, nx) ? '<p class="next-ep"><b>' + esc(epTitle(it, nx)) + '</b>' + (it.epTitles[nx - 1].vo ? ' <span class="ep-next-title">(' + esc(it.epTitles[nx - 1].vo) + ')</span>' : '') + '</p>' : '') +
             '<p class="next-ep">Épisode <b>' + nx + '</b> sur ' + N + (epsDoneFor(it, me) ? ' · ' + epsDoneFor(it, me) + ' déjà vu' + (epsDoneFor(it, me) > 1 ? 's' : '') : '') + '</p>' +
@@ -1655,7 +1655,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         var sec = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
         html += '<article class="next-card with-poster" style="--acc:' + acc + '">' + posterHTML(it, "p-next") + '<div class="next-txt">' +
           '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec ? ' · ' + esc(sec.name) : '') + '</button>' +
-          '<h3>' + esc(it.title) + '</h3>' +
+          '<h3>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + '</h3>' +
           '<p class="meta">' + meta + '</p>' +
           voHTML(it) +
           (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
@@ -1849,7 +1849,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         }).join(' · ') + '</span>' : '';
         html += '<div class="tl-row tl-done" style="--acc:' + acc + '">' +
           tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl", r.done === "show" ? "show" : null); }) +
-          '<span class="tl-main"><strong>' + esc(r.label) + '</strong>' +
+          '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(r.label) + '</a>' + '</strong>' +
           '<span class="tl-finish">' + (r.done === "show" ? 'Série terminée' : r.alsoShow ? 'Saison et série terminées' : 'Saison terminée') + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates +
           '</span><span class="tl-act"></span></div>';
@@ -1867,7 +1867,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         }).join('');
         html += '<div class="tl-row" style="--acc:' + acc + '">' +
           tlDateHTML(r.date, seasonAvgOfRow(r)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
-          '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
+          '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.seasonTitle || it.title) + '</a>' + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
           '</span><span class="tl-act"></span></div>';
@@ -1893,7 +1893,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           }).join(' · ') + '</span>';
       html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
         tlDateHTML(r.date, it.kind === "serie" ? seasonAvgOfRow(r) : avgRate(it)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
-        '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
+        '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
         (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + finishTagsHTML(r) + '</span>' +
         '<span class="tl-act">' + btn + '</span>' +
@@ -1946,7 +1946,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       var tog = eps.filter(function (i) { return i.seen; }).length;
       var kS = "ov:show:" + S.name;
       html += '<details class="ov ov-show" data-fold="' + esc(kS) + '"' + (state.openFolds[kS] === false ? '' : ' open') + '>' +
-        '<summary>' + posterHTML(S.seasons[0].items[0], "p-ov", "show") + '<span class="ov-name">' + esc(S.name) + '</span><span class="ov-count">' + S.seasons.length + ' saison' + (S.seasons.length > 1 ? 's' : '') +
+        '<summary>' + posterHTML(S.seasons[0].items[0], "p-ov", "show") + '<span class="ov-name">' + '<a class="flink" href="' + esc(ficheHref(S.seasons[0].items[0])) + '">' + esc(S.name) + '</a>' + '</span><span class="ov-count">' + S.seasons.length + ' saison' + (S.seasons.length > 1 ? 's' : '') +
         ' · ' + tog + ' / ' + eps.length + ' épisodes vus ensemble</span></summary>' +
         synHTML("show:" + S.name, showSyn(S.name) || (S.seasons.length === 1 ? seasonSyn(S.seasons[0].key) : ""), S.seasons.length === 1 && (!seasonSyn(S.seasons[0].key) || seasonSyn(S.seasons[0].key) === showSyn(S.name)) ? "Synopsis" : "Synopsis de la série");
       var showPoster = posterOf(S.seasons[0].items[0], "show");
@@ -2131,7 +2131,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (top.length) {
       html += '<section class="home-block"><header><h2>' + (isMe ? 'Mes' : 'Ses') + ' meilleures notes</h2><span>films</span></header><div class="ptop">' +
         top.map(function (x) {
-          return '<div class="ptop-card">' + posterHTML(x.it, "p-tl") + '<div><strong>' + esc(x.it.title) + '</strong><span class="s">★ ' + fmtRate(x.value) + '</span></div></div>';
+          return '<div class="ptop-card">' + posterHTML(x.it, "p-tl") + '<div><strong>' + '<a class="flink" href="' + esc(ficheHref(x.it)) + '">' + esc(x.it.title) + '</a>' + '</strong><span class="s">★ ' + fmtRate(x.value) + '</span></div></div>';
         }).join('') + '</div></section>';
     }
     var J = journalRows(), mine2 = function (r) { return r.kind === "ensemble" || r.by === name; };
@@ -2161,7 +2161,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var total = groups.film.length + groups.season.length + groups.ep.length;
     var row = function (x) {
       return '<div class="nrow" style="--acc:' + safeColor(x.tab && x.tab.accent) + '">' + posterHTML(x.it, "p-tl", x.level || null) +
-        '<div class="t"><strong>' + esc(x.title) + '</strong><span>' + (x.sub ? esc(String(x.sub)) : '') +
+        '<div class="t"><strong>' + '<a class="flink" href="' + esc(ficheHref(x.it)) + '">' + esc(x.title) + '</a>' + '</strong><span>' + (x.sub ? esc(String(x.sub)) : '') +
         (x.tab ? '<span class="chip">' + esc(x.tab.name) + '</span>' : '') + (x.at ? 'notée ' + esc(fmtDate(x.at.slice(0, 10))) : '') + '</span></div>' +
         '<span class="v">★ ' + fmtRate(x.value) + '</span></div>';
     };
@@ -3027,14 +3027,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       return;
     }
     if (b && b.getAttribute("data-act") === "rename") { openGh(true); return; }
-    if (b && b.getAttribute("data-act") === "poster" && itemById(b.getAttribute("data-id")) && activeTabId().indexOf("fiche-") !== 0) {
-      e.preventDefault();   // dans un <summary> : ne pas replier la série
-      location.hash = "fiche-" + encodeURIComponent(ficheKey(itemById(b.getAttribute("data-id"))));
-      window.scrollTo(0, 0);
-      return;
-    }
     if (b && (b.getAttribute("data-act") === "poster-edit" || b.getAttribute("data-act") === "poster")) {
-      e.preventDefault();
+      e.preventDefault();   // dans un <summary> : ne pas replier la série
       var pid = b.getAttribute("data-id"), plv = b.getAttribute("data-level"), pas = b.getAttribute("data-as"), pit = itemById(pid);
       state.posterPreview = null;
       if (pas && pit) {
