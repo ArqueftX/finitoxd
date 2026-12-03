@@ -9652,7 +9652,11 @@
       "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who."
     },
     "peacemaker-s1": {
-      "synopsis": "Peacemaker est contraint de participer à une mission ultra-secrète pour le compte de l'ARGUS. Avec une petite équipe, il doit vaincre des parasites extraterrestres."
+      "synopsis": "Peacemaker est contraint de participer à une mission ultra-secrète pour le compte de l'ARGUS. Avec une petite équipe, il doit vaincre des parasites extraterrestres.",
+      "poster": "posters/peacemaker-voiture.jpg",
+      "posters": [
+        "posters/peacemaker-voiture.jpg"
+      ]
     },
     "peacemaker-s2": {
       "synopsis": "Chris découvre une porte vers un monde parallèle où sa vie semble parfaite, pendant que Rick Flag Sr., désormais à la tête d'ARGUS, le traque pour se venger. La saison s'inscrit dans le nouvel univers DC."
