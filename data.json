@@ -9728,9 +9728,16 @@
           "Séries de l'univers DC (DCU)"
         ]
       ],
-      "poster": "posters/creature-commandos-ciel.jpg",
+      "poster": "posters/creature-commandos.jpg",
       "posters": [
-        "posters/creature-commandos-ciel.jpg"
+        "posters/creature-commandos.jpg",
+        "posters/creature-commandos-ciel.jpg",
+        "posters/creature-commandos-bd.jpg",
+        "posters/creature-commandos-assaut.jpg",
+        "posters/creature-commandos-logo.jpg",
+        "posters/creature-commandos-fiancee.jpg",
+        "posters/creature-commandos-frankenstein.jpg",
+        "posters/creature-commandos-you-wanted-monsters.jpg"
       ]
     },
     "Lanterns": {
