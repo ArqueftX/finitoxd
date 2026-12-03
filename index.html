@@ -489,6 +489,53 @@ span.poster.empty { cursor: default; }
 .j-toggle:hover { color: var(--finito); }
 .j-toggle:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; border-radius: 4px; }
 .j-arrow { color: var(--finito); font-size: .8em; }
+/* Fiche d'une œuvre */
+.fiche { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.fiche-side { display: grid; gap: 10px; position: sticky; top: 16px; }
+.fposter { padding: 0; border: 0; background: var(--surface-2); border-radius: 12px; overflow: hidden; aspect-ratio: 2 / 3; cursor: pointer; box-shadow: 0 10px 34px rgba(0, 0, 0, .45); display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.fposter img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fposter.empty { border: 1px dashed var(--line); box-shadow: none; }
+.fposter:focus-visible { outline: 2px solid var(--finito); outline-offset: 3px; }
+.fposter-hint { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.fiche-main { display: grid; gap: 22px; min-width: 0; }
+.fiche-main h2.ftitle { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(34px, 5vw, 52px); line-height: 1; text-transform: uppercase; }
+.fvo { margin: 4px 0 0; color: var(--muted); font-style: italic; }
+.fsyn { margin: 0; font-size: 16.5px; line-height: 1.6; max-width: 68ch; }
+.fnotes { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.fnote { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; min-width: 120px; }
+.fnote.big { border-color: color-mix(in oklab, var(--finito) 55%, var(--line)); }
+.fnote b { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; color: var(--finito); }
+.fnote span { font-size: 13px; color: var(--muted); }
+.fsub { margin: -10px 0 0; font-size: 13.5px; color: var(--muted); }
+.finfo { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14.5px; }
+.finfo dt { color: var(--muted); }
+.finfo dd { margin: 0; overflow-wrap: anywhere; }
+.finfo dd ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.fseason { display: grid; gap: 8px; }
+.fseason > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fseason > header h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; }
+.fseason > header .poster { width: 34px; }
+.fseason > header .r { font-size: 13.5px; color: var(--muted); }
+.fseason > header .r .s, .fep .s { color: var(--finito); font-family: var(--mono); }
+.fseason > .syn-txt { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 68ch; }
+.feps { display: grid; gap: 6px; }
+.fep { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.fep .n { font-family: var(--mono); color: var(--muted); font-size: 13px; }
+.fep .t { display: grid; gap: 2px; min-width: 0; }
+.fep .t strong { font-weight: 600; overflow-wrap: anywhere; }
+.fep .t span { font-size: 12.5px; color: var(--muted); }
+.fep .rs { display: grid; gap: 2px; justify-items: end; font-size: 13px; white-space: nowrap; }
+.fep.unseen { opacity: .6; }
+@media (max-width: 760px) {
+  .fiche { grid-template-columns: 1fr; }
+  .fiche-side { position: static; max-width: 260px; margin: 0 auto; width: 100%; }
+  .finfo { grid-template-columns: 1fr; gap: 2px 0; }
+  .finfo dt { margin-top: 8px; }
+  .fep { grid-template-columns: 36px minmax(0, 1fr); }
+  .fep .rs { grid-column: 2; justify-items: start; }
+}
+.flink { color: inherit; text-decoration: none; }
+.flink:hover, .flink:focus-visible { text-decoration: underline; text-decoration-color: var(--finito); text-underline-offset: 3px; }
 /* Profils */
 .plink { color: inherit; font-weight: 600; text-decoration: underline dotted color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 3px; }
 .plink:hover { color: var(--finito); text-decoration-style: solid; }
@@ -826,7 +873,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var h = decodeURIComponent((location.hash || "").slice(1));
     if (state.tabs.some(function (x) { return x.id === h; })) return h;
     if (h === "journal" || h === "journal-episodes") return h;
-    if (/^(profil|notes)-./.test(h)) return h;
+    if (/^(profil|notes|fiche)-./.test(h)) return h;
     return "accueil";
   }
   function tabById(id) { return state.tabs.filter(function (t) { return t.id === id; })[0]; }
@@ -1528,7 +1575,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     return '<article class="ticket' + (it.seen ? " is-seen" : "") + (isNext ? " is-next" : "") + (editing || editingSolo || editingRate || editingEps ? " has-editor" : "") + '" style="--acc:' + acc + '">' +
       '<div class="stub"><span class="num">' + pad(n) + '</span><span class="kind">' + (it.kind === "serie" ? (it.season ? "Épisode" : "Série") : "Film") + '</span>' + stubAvgHTML(it) + '</div>' +
       '<div class="body with-poster">' + posterHTML(it, "p-ticket") + '<div class="body-txt">' + (isNext ? '<span class="flag">Prochaine séance</span>' : '') +
-      '<h4>' + esc(it.title) + '</h4>' +
+      '<h4><a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a></h4>' +
       '<p class="meta">' + meta + '</p>' +
       voHTML(it) +
       (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
@@ -1934,6 +1981,102 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     return html + '</section><h3 class="order-title" id="ordre-visionnage" tabindex="-1">Ordre de visionnage</h3>';
   }
 
+  // ---------- Fiche d'une œuvre : affiche, synopsis, notes, infos, épisodes ----------
+  function ficheKey(it) { return isSeriesItem(it) ? "s:" + showOf(it) : "f:" + it.id; }
+  function ficheHref(it) { return "#fiche-" + encodeURIComponent(ficheKey(it)); }
+  function infoHTML(details) {
+    if (!Array.isArray(details) || !details.length) return '';
+    return '<dl class="finfo">' + details.map(function (d) {
+      var v = d[1];
+      return '<dt>' + esc(d[0]) + '</dt><dd>' + (Array.isArray(v) ? '<ul>' + v.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : esc(v)) + '</dd>';
+    }).join('') + '</dl>';
+  }
+  function notesOfPeople(list) {
+    var per = {};
+    list.forEach(function (r) { (per[r.by] = per[r.by] || []).push(r.value); });
+    return per;
+  }
+  function avgOf(arr) { return arr.reduce(function (a, v) { return a + v; }, 0) / arr.length; }
+  function ratesInline(list) {
+    return list.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ');
+  }
+  function seenLine(it) {
+    var parts = [];
+    if (it.seen) parts.push('Vu ensemble' + (it.seenAt ? ' ' + fmtDate(it.seenAt) : ''));
+    soloOf(it).forEach(function (x) { parts.push('Vu en solo par ' + x.by + (x.date ? ' ' + fmtDate(x.date) : '')); });
+    return parts.length ? parts.join(' · ') : 'Pas encore vu';
+  }
+  function renderFiche(key) {
+    var series = key.indexOf("s:") === 0, name = key.slice(2), items, rep;
+    if (series) {
+      items = state.items.filter(function (i) { return i.kind === "serie" && showOf(i) === name; });
+      items.sort(function (a, b) { return String(a.airDate || "9").localeCompare(String(b.airDate || "9")) || state.items.indexOf(a) - state.items.indexOf(b); });
+      rep = items[0];
+    } else { rep = itemById(name); items = rep ? [rep] : []; }
+    if (!rep) { $("main").innerHTML = '<div class="home"><section class="panel journal-page"><header class="panel-head"><a class="back" href="#accueil">← Accueil</a><h2>Œuvre introuvable</h2></header></section></div>'; return; }
+    var tab = tabById(rep.tab), acc = safeColor(tab && tab.accent), canEdit = !state.readOnly && state.mode === "github";
+    var S = series ? (state.shows[name] || {}) : {};
+    var title = series ? name : rep.title, vo = series ? "" : (rep.vo && rep.vo !== rep.title ? rep.vo : "");
+    var level = series ? "show" : null, src = posterOf(rep, level);
+    var poster = src
+      ? '<button type="button" class="fposter" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="show"' : '') + ' aria-label="Voir ou changer l\'affiche"><img src="' + esc(src) + '" alt="Affiche de ' + esc(title) + '"></button>'
+      : (canEdit ? '<button type="button" class="fposter empty" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="show"' : '') + '>Ajouter une affiche</button>' : '');
+    var hint = src ? '<p class="fposter-hint">' + (canEdit ? 'Clique sur l\'affiche pour la changer (pour toi seul).' : 'Clique sur l\'affiche pour voir les autres.') + '</p>' : '';
+
+    // Notes
+    var notesHTML = '', sub = '';
+    if (series) {
+      var seasons = [], byKey = {};
+      items.forEach(function (i) { var k = i.season || "special:" + name; if (!byKey[k]) { byKey[k] = []; seasons.push(k); } byKey[k].push(i); });
+      var seasonNotes = [];
+      seasons.forEach(function (k) { byKey[k].forEach(function (i) { if (i.seasonEnd) seasonNotes = seasonNotes.concat(ratingsFor(i, "season")); }); });
+      var epNotes = [].concat.apply([], items.map(ratingsOf));
+      if (seasonNotes.length) {
+        var perS = notesOfPeople(seasonNotes);
+        notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(seasonNotes.map(function (r) { return r.value; }))) + '</b><span>Note de la série</span></div>' +
+          Object.keys(perS).map(function (n) { return '<div class="fnote"><b>★ ' + fmtRate(avgOf(perS[n])) + '</b><span>' + personLink(n) + '</span></div>'; }).join('');
+      }
+      if (epNotes.length) {
+        var perE = notesOfPeople(epNotes);
+        sub = '<p class="fsub">Moyenne des épisodes notés : ' + Object.keys(perE).map(function (n) {
+          return personLink(n) + ' <span class="s">★ ' + fmtRate(avgOf(perE[n])) + '</span> (' + perE[n].length + ')';
+        }).join(' · ') + '</p>';
+      }
+      var seenEps = items.filter(function (i) { return i.seen || soloOf(i).length; }).length;
+      var epsHTML = seasons.map(function (k) {
+        var list = byKey[k], fin = list.filter(function (i) { return i.seasonEnd; })[0], sr = fin ? ratingsFor(fin, "season") : [];
+        var ssyn = seasonSyn(k), same = !ssyn || ssyn === showSyn(name);
+        return '<section class="fseason"><header>' + (seasons.length > 1 && seasonDone(list[0]) ? posterHTML(list[0], "p-ovs", "season") : '') +
+          '<h3>' + esc(k.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(k, list[0])) + '</h3>' +
+          (sr.length ? '<span class="r">Note de la saison : ' + ratesInline(sr) + '</span>' : '') + '</header>' +
+          (!same && seasons.length > 1 ? '<p class="syn-txt">' + esc(ssyn) + '</p>' : '') +
+          '<div class="feps">' + list.map(function (i, n) {
+            var rs = ratingsOf(i), seen = i.seen || soloOf(i).length;
+            return '<div class="fep' + (seen ? '' : ' unseen') + '"><span class="n">' + (n + 1) + '</span><span class="t"><strong>' + esc(epShortTitle(i)) + '</strong><span>' + esc(seenLine(i)) + '</span></span>' +
+              '<span class="rs">' + rs.map(function (r) { return '<span>' + personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span></span>'; }).join('') + '</span></div>';
+          }).join('') + '</div></section>';
+      }).join('');
+    } else {
+      var rs0 = ratingsOf(rep);
+      if (rs0.length) notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(rs0.map(function (r) { return r.value; }))) + '</b><span>Moyenne</span></div>' +
+        rs0.map(function (r) { return '<div class="fnote"><b>★ ' + fmtRate(r.value) + '</b><span>' + personLink(r.by) + '</span></div>'; }).join('');
+      sub = '<p class="fsub">' + esc(seenLine(rep)) + '</p>';
+    }
+    var syn = series ? (showSyn(name) || seasonSyn((items[0] || {}).season)) : rep.synopsis;
+    var details = series ? S.details : rep.details;
+    var meta = series ? (seasons.length + ' saison' + (seasons.length > 1 ? 's' : '') + ' · ' + seenEps + ' / ' + items.length + ' épisodes vus') : [rep.year, tab && tab.name].filter(Boolean).join(' · ');
+    $("main").innerHTML = '<div class="home"><section class="panel journal-page" style="--acc:' + acc + '">' +
+      '<header class="panel-head"><a class="back" href="' + (tab ? '#' + esc(tab.id) : '#accueil') + '">← ' + esc(tab ? tab.name : 'Accueil') + '</a>' +
+      '<span class="kicker">' + (series ? 'Série' : 'Film') + '</span></header>' +
+      '<div class="fiche"><div class="fiche-side">' + poster + hint + '</div><div class="fiche-main">' +
+      '<div><h2 class="ftitle">' + esc(title) + '</h2>' + (vo ? '<p class="fvo">' + esc(vo) + '</p>' : '') + '<p class="fvo" style="font-style:normal">' + esc(meta) + '</p></div>' +
+      (syn ? '<p class="fsyn">' + esc(syn) + '</p>' : '') +
+      (notesHTML ? '<div class="fnotes">' + notesHTML + '</div>' : '') + sub +
+      infoHTML(details) +
+      (series ? '<div class="fseasons" style="display:grid;gap:18px">' + epsHTML + '</div>' : '') +
+      '</div></div></section></div>';
+  }
+
   // Lien vers le profil d'une personne
   function personLink(n) { return '<a class="plink" href="#profil-' + esc(encodeURIComponent(n)) + '">' + esc(n) + '</a>'; }
   function knownPeople() {
@@ -2093,6 +2236,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (view === "journal" || view === "journal-episodes") { renderJournalPage(view); return; }
     if (view.indexOf("profil-") === 0) { renderProfile(view.slice(7)); return; }
     if (view.indexOf("notes-") === 0) { renderNotes(view.slice(6)); return; }
+    if (view.indexOf("fiche-") === 0) { renderFiche(view.slice(6)); return; }
     var tab = tabById(view);
     var acc = safeColor(tab.accent);
     var groups = groupsOf(tab);
@@ -2883,8 +3027,14 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       return;
     }
     if (b && b.getAttribute("data-act") === "rename") { openGh(true); return; }
-    if (b && b.getAttribute("data-act") === "poster") {
+    if (b && b.getAttribute("data-act") === "poster" && itemById(b.getAttribute("data-id")) && activeTabId().indexOf("fiche-") !== 0) {
       e.preventDefault();   // dans un <summary> : ne pas replier la série
+      location.hash = "fiche-" + encodeURIComponent(ficheKey(itemById(b.getAttribute("data-id"))));
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (b && (b.getAttribute("data-act") === "poster-edit" || b.getAttribute("data-act") === "poster")) {
+      e.preventDefault();
       var pid = b.getAttribute("data-id"), plv = b.getAttribute("data-level"), pas = b.getAttribute("data-as"), pit = itemById(pid);
       state.posterPreview = null;
       if (pas && pit) {
