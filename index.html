@@ -443,6 +443,12 @@ span.poster.empty { cursor: default; }
 .next-card .btn-seen { justify-self: start; margin-top: 6px; }
 .next-card .choose { margin-top: 6px; }
 .next-card .choose .btn-seen { margin-top: 0; }
+/* À noter : vu ensemble, noté par l'autre, pas encore par moi */
+.next-card.to-rate { border-color: color-mix(in oklab, var(--finito) 55%, var(--line)); }
+.next-card.to-rate .from { color: var(--finito); }
+.next-card .others { margin: 0; font-size: 13.5px; color: var(--muted); }
+.next-card .others .s { color: var(--finito); font-family: var(--mono); }
+.btn-edit.pending { border-color: var(--finito); color: var(--finito); }
 .next-card.done { border-top-color: var(--seen); }
 .next-card.done p { margin: 0; color: var(--muted); font-size: 13.5px; }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
@@ -978,6 +984,23 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   function rateEditing(it, where) { return !state.readOnly && state.editRate && state.editRate.id === it.id && state.editRate.where === where && canRate(it); }
 
   // File de notes à demander : { id, kind: "item" | "ep" | "season", n, kicker }
+  // Notes à donner : vu ensemble, quelqu'un d'autre a noté, pas encore moi (ni passé)
+  var SKIP_KEY = "wpf-skip-rate";
+  function skippedRates() { try { return JSON.parse(localStorage.getItem(SKIP_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function pendingRatings() {
+    var me = getName(), out = [], skip = skippedRates();
+    if (!me || state.readOnly) return out;
+    state.items.forEach(function (it) {
+      if (!it.seen) return;
+      var others = ratingsOf(it).filter(function (r) { return r.by !== me; });
+      var item = others.length && !myRating(it) && !skip[me + "|item|" + it.id];
+      var so = it.seasonEnd ? ratingsFor(it, "season").filter(function (r) { return r.by !== me; }) : [];
+      var season = so.length && !myRatingFor(it, "season") && !skip[me + "|season|" + it.id];
+      if (item || season) out.push({ it: it, item: !!item, season: !!season, others: item ? others : so });
+    });
+    return out.sort(function (a, b) { return String(b.it.seenAt || "").localeCompare(String(a.it.seenAt || "")); });
+  }
+  function isPendingRate(it) { return pendingRatings().some(function (p) { return p.it === it && p.item; }); }
   function askRatings(list) {
     if (state.readOnly || !getName()) return;
     state.prompts = state.prompts.concat(list.filter(Boolean));
@@ -1494,7 +1517,22 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       var nx = nextItemOf(t, all);
       if (nx) nexts.push({ tab: t, item: nx, all: all });
     });
-    html += '<section class="home-block"><header><h2>Prochaines séances</h2><span>une par catégorie</span></header>';
+    var pend = pendingRatings();
+    html += '<section class="home-block"><header><h2>Prochaines séances</h2><span>une par catégorie' + (pend.length ? ' · ' + pend.length + ' à noter' : '') + '</span></header>';
+    if (pend.length) {
+      html += '<div class="next-grid">' + pend.map(function (p) {
+        var it = p.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
+        var title = p.item ? it.title : (it.seasonTitle || showOf(it));
+        return '<article class="next-card with-poster to-rate" style="--acc:' + acc + '">' + posterHTML(it, "p-next", p.item ? null : "season") + '<div class="next-txt">' +
+          '<span class="from">À noter' + (t ? ' · ' + esc(t.name) : '') + '</span>' +
+          '<h3>' + esc(title) + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
+          '<p class="meta">Vu ensemble' + (it.seenAt ? ' le ' + esc(fmtDate(it.seenAt)) : '') + (it.seenBy ? ' · marqué par ' + personLink(it.seenBy) : '') + '</p>' +
+          '<p class="others">' + p.others.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ') + '</p>' +
+          '<div class="choose"><button type="button" class="btn-seen together" data-act="rate-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Mettre ma note</button>' +
+          '<button type="button" class="btn-seen" data-act="skip-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Passer</button></div>' +
+          '</div></article>';
+      }).join('') + '</div>';
+    }
     if (!nexts.length) {
       html += '<div class="empty">' + (anyItem ? 'Tout est vu. Ajoute un film ou une série pour la prochaine séance.' : 'Ajoute un film ou une série pour commencer.') + '</div>';
     } else {
@@ -1743,7 +1781,10 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       var btn = '';
       if (!state.readOnly && !editing && (r.kind === "ensemble" || mine)) {
         btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
-        if (canRate(it)) btn += '<button type="button" class="btn-edit" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : '☆ Noter') + '</span></button>';
+        if (canRate(it)) {
+          var pendR = r.kind === "ensemble" && !myRating(it) && ratingsOf(it).length > 0;
+          btn += '<button type="button" class="btn-edit' + (pendR ? ' pending' : '') + '" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : pendR ? '☆ Ta note ?' : '☆ Noter') + '</span></button>';
+        }
       }
       var rl = ratingsOf(it).filter(function (x) { return r.kind === "ensemble" || x.by === r.by; });
       var shown = !rl.length ? '' : r.kind === "solo"
@@ -2776,6 +2817,20 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (act === "move") { moveUnit(id, Number(b.getAttribute("data-dir"))); return; }
     if (act === "priority") { togglePriority(id); return; }
     if (act === "rate-prompt") { askRatings([promptFor(itemById(id), b.getAttribute("data-kind"), Number(b.getAttribute("data-n")) || null, b.getAttribute("data-kind") === "season" ? "Fin de saison" : null)]); return; }
+    if (act === "rate-pending" || act === "skip-pending") {
+      var itP = itemById(id); if (!itP) return;
+      var wantI = b.getAttribute("data-item") === "1", wantS = b.getAttribute("data-season") === "1";
+      if (act === "rate-pending") {
+        askRatings([wantI ? promptFor(itP, "item", null, "Vu ensemble") : null, wantS ? promptFor(itP, "season", null, "Fin de saison") : null]);
+      } else {
+        var sk = skippedRates(), me0 = getName();
+        if (wantI) sk[me0 + "|item|" + id] = 1;
+        if (wantS) sk[me0 + "|season|" + id] = 1;
+        try { localStorage.setItem(SKIP_KEY, JSON.stringify(sk)); } catch (e2) {}
+        render(); toast("D'accord, plus de rappel pour celui-là.");
+      }
+      return;
+    }
     if (act === "next-ep") { logEp(id, Number(b.getAttribute("data-n")), "add", b.getAttribute("data-mode"), todayStr()); return; }
     if (act === "eps-open") {
       if (state.epsOpen === id) { state.epsOpen = null; render(); return; }
