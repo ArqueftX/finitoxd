@@ -1003,6 +1003,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (!me || state.readOnly) return out;
     state.items.forEach(function (it) {
       if (!it.seen) return;
+      // rateSkip : personnes qui n'ont pas noté ce titre et à qui on ne le demande pas
+      if ((it.rateSkip || []).indexOf(me) >= 0) return;
       var byOther = !!it.markedAt && !!it.seenBy && it.seenBy !== me;
       var others = ratingsOf(it).filter(function (r) { return r.by !== me; });
       var item = (others.length || byOther) && !myRating(it) && !skip[me + "|item|" + it.id];

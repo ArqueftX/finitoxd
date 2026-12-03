@@ -234,7 +234,7 @@
       "note": null,
       "order": 10.01,
       "seen": true,
-      "seenAt": "2025-08-18",
+      "seenAt": "2025-07-26",
       "addedAt": null,
       "updatedAt": "2026-11-20T21:05:17.416Z",
       "addedBy": "ArqueftX",
@@ -244,7 +244,17 @@
       "vo": "A Whole New Whirled",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e02",
@@ -257,7 +267,7 @@
       "note": null,
       "order": 10.02,
       "seen": true,
-      "seenAt": "2025-08-18",
+      "seenAt": "2025-07-26",
       "addedAt": null,
       "updatedAt": "2026-11-20T21:05:17.416Z",
       "addedBy": "ArqueftX",
@@ -267,7 +277,17 @@
       "vo": "Best Friends for Never",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 3.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e03",
@@ -280,7 +300,7 @@
       "note": null,
       "order": 10.03,
       "seen": true,
-      "seenAt": "2025-08-18",
+      "seenAt": "2025-08-16",
       "addedAt": null,
       "updatedAt": "2026-11-20T21:05:17.416Z",
       "addedBy": "ArqueftX",
@@ -290,7 +310,17 @@
       "vo": "Better Goff Dead",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e04",
@@ -303,7 +333,7 @@
       "note": null,
       "order": 10.04,
       "seen": true,
-      "seenAt": "2025-08-18",
+      "seenAt": "2025-08-16",
       "addedAt": null,
       "updatedAt": "2026-11-20T21:05:17.416Z",
       "addedBy": "ArqueftX",
@@ -313,7 +343,17 @@
       "vo": "The Choad Less Traveled",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e05",
@@ -336,7 +376,17 @@
       "vo": "Monkey Dory",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e06",
@@ -359,7 +409,17 @@
       "vo": "Murn After Reading",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e07",
@@ -382,7 +442,17 @@
       "vo": "Stop Dragon My Heart Around",
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ]
     },
     {
       "id": "peacemaker-s1-e08",
@@ -406,7 +476,29 @@
       "seasonEnd": true,
       "together": true,
       "seenBy": "ArqueftX",
-      "show": "Peacemaker"
+      "show": "Peacemaker",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ],
+      "rateSkip": [
+        "ReoZ"
+      ],
+      "seasonRatings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-03T00:31:00.000Z"
+        },
+        {
+          "by": "ReoZ",
+          "value": 4.5,
+          "at": "2026-12-03T00:31:00.000Z"
+        }
+      ]
     },
     {
       "id": "creature-commandos-e01",
