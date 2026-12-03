@@ -9515,7 +9515,11 @@
       "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who."
     },
     "Peacemaker": {
-      "synopsis": "Peacemaker rentre chez lui après avoir récupéré de son affrontement avec Bloodsport... pour découvrir que sa liberté a un prix."
+      "synopsis": "Peacemaker rentre chez lui après avoir récupéré de son affrontement avec Bloodsport... pour découvrir que sa liberté a un prix.",
+      "poster": "posters/peacemaker.jpg",
+      "posters": [
+        "posters/peacemaker.jpg"
+      ]
     },
     "Creature Commandos": {
       "synopsis": "Amanda Waller forme une équipe de monstres prisonniers, menée par le général Rick Flag Sr., pour les missions trop dangereuses pour des humains. Série animée de James Gunn, première œuvre du nouvel univers DC."
