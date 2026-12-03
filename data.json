@@ -9542,7 +9542,10 @@
         "posters/lanterns-guy-gardner.jpg",
         "posters/lanterns-fanart-triptolemus-vert.jpg",
         "posters/lanterns-fanart-triptolemus-blanc.jpg"
-      ]
+      ],
+      "posterBy": {
+        "ReoZ": "posters/lanterns-brightest-day.jpg"
+      }
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
