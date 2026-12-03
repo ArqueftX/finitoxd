@@ -984,7 +984,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   function rateEditing(it, where) { return !state.readOnly && state.editRate && state.editRate.id === it.id && state.editRate.where === where && canRate(it); }
 
   // File de notes à demander : { id, kind: "item" | "ep" | "season", n, kicker }
-  // Notes à donner : vu ensemble, quelqu'un d'autre a noté, pas encore moi (ni passé)
+  // Notes à donner : vu ensemble, pas encore noté par moi (ni passé), et soit l'autre a noté,
+  // soit l'autre vient de marquer « Vu ensemble » (markedAt), même sans mettre de note
   var SKIP_KEY = "wpf-skip-rate";
   function skippedRates() { try { return JSON.parse(localStorage.getItem(SKIP_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function pendingRatings() {
@@ -992,10 +993,11 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (!me || state.readOnly) return out;
     state.items.forEach(function (it) {
       if (!it.seen) return;
+      var byOther = !!it.markedAt && !!it.seenBy && it.seenBy !== me;
       var others = ratingsOf(it).filter(function (r) { return r.by !== me; });
-      var item = others.length && !myRating(it) && !skip[me + "|item|" + it.id];
+      var item = (others.length || byOther) && !myRating(it) && !skip[me + "|item|" + it.id];
       var so = it.seasonEnd ? ratingsFor(it, "season").filter(function (r) { return r.by !== me; }) : [];
-      var season = so.length && !myRatingFor(it, "season") && !skip[me + "|season|" + it.id];
+      var season = it.seasonEnd && (so.length || byOther) && !myRatingFor(it, "season") && !skip[me + "|season|" + it.id];
       if (item || season) out.push({ it: it, item: !!item, season: !!season, others: item ? others : so });
     });
     return out.sort(function (a, b) { return String(b.it.seenAt || "").localeCompare(String(a.it.seenAt || "")); });
@@ -1527,7 +1529,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           '<span class="from">À noter' + (t ? ' · ' + esc(t.name) : '') + '</span>' +
           '<h3>' + esc(title) + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
           '<p class="meta">Vu ensemble' + (it.seenAt ? ' le ' + esc(fmtDate(it.seenAt)) : '') + (it.seenBy ? ' · marqué par ' + personLink(it.seenBy) : '') + '</p>' +
-          '<p class="others">' + p.others.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ') + '</p>' +
+          '<p class="others">' + (p.others.length ? p.others.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ') : (it.seenBy ? personLink(it.seenBy) + ' n\'a pas mis de note' : 'Pas encore de note')) + '</p>' +
           '<div class="choose"><button type="button" class="btn-seen together" data-act="rate-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Mettre ma note</button>' +
           '<button type="button" class="btn-seen" data-act="skip-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Passer</button></div>' +
           '</div></article>';
@@ -1782,7 +1784,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       if (!state.readOnly && !editing && (r.kind === "ensemble" || mine)) {
         btn = '<button type="button" class="btn-edit" data-act="' + (r.kind === "ensemble" ? 'date-open' : 'solo-open') + '" data-id="' + esc(it.id) + '" aria-label="Modifier la date de ' + esc(it.title) + '">' + PENCIL + '<span>Date</span></button>';
         if (canRate(it)) {
-          var pendR = r.kind === "ensemble" && !myRating(it) && ratingsOf(it).length > 0;
+          var pendR = r.kind === "ensemble" && !myRating(it) && (ratingsOf(it).length > 0 || (!!it.markedAt && !!it.seenBy && it.seenBy !== me));
           btn += '<button type="button" class="btn-edit' + (pendR ? ' pending' : '') + '" data-act="rate-open" data-where="' + esc(where) + '" data-id="' + esc(it.id) + '" aria-label="Noter ' + esc(it.title) + '"><span>' + (myRating(it) ? '★ Ma note' : pendR ? '☆ Ta note ?' : '☆ Noter') + '</span></button>';
         }
       }
@@ -2132,7 +2134,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       patch: function (id, fn) {
         var it = clone(itemById(id) || {}); fn(it);
         return d.doc("items/" + id).update({ eps: it.eps || [], episodes: it.episodes || null, seen: !!it.seen, seenAt: it.seenAt || null,
-          together: it.together || null, seenBy: it.seenBy || null, solo: soloOf(it), ratings: rlist(it.ratings),
+          together: it.together || null, seenBy: it.seenBy || null, markedAt: it.markedAt || null, solo: soloOf(it), ratings: rlist(it.ratings),
           epRatings: rlist(it.epRatings), seasonRatings: rlist(it.seasonRatings), updatedAt: nowIso() });
       },
       setRating: function (id, name, entry) {
@@ -2287,7 +2289,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       if (t || m) mine.push(t || m); else allMe = false;
     }
     if (allT && !i.seen) {
-      Object.assign(i, { seen: true, together: true, seenAt: maxDay(tog) || todayStr(), seenBy: name });
+      Object.assign(i, { seen: true, together: true, seenAt: maxDay(tog) || todayStr(), seenBy: name, markedAt: nowIso() });
       return "ensemble";
     }
     if (!allT && allMe && !i.seen && !soloOf(i).some(function (x) { return x.by === name; })) {
@@ -2468,8 +2470,9 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var nowSeen = !it.seen;
     if (needName()) { delete state.busy[id]; return; }
     state.choose = null;
+    // markedAt : moment où « Vu ensemble » a été cliqué, pour demander sa note à l'autre
     var fields = { seen: nowSeen, seenAt: nowSeen ? todayStr() : null, seenBy: nowSeen ? (getName() || null) : null,
-      together: nowSeen ? true : null, updatedAt: nowIso() };
+      together: nowSeen ? true : null, markedAt: nowSeen ? nowIso() : null, updatedAt: nowIso() };
     render();
     if (nowSeen) askRatings(seenPrompts(it, "Vu ensemble"));
     store.update(id, fields, by((nowSeen ? "Vu ensemble : " : "À voir : ") + it.title))
@@ -2610,7 +2613,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     state.busy[id] = true;
     state.editDate = null;
     render();
-    store.update(id, { seen: false, seenAt: null, seenBy: null, together: null, updatedAt: nowIso() }, by("À voir : " + it.title))
+    store.update(id, { seen: false, seenAt: null, seenBy: null, together: null, markedAt: null, updatedAt: nowIso() }, by("À voir : " + it.title))
       .then(function () { toast("« " + it.title + " » remis dans « à voir »."); })
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
