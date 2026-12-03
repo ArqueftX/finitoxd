@@ -10081,7 +10081,12 @@
       "synopsis": "Peacemaker est contraint de participer à une mission ultra-secrète pour le compte de l'ARGUS. Avec une petite équipe, il doit vaincre des parasites extraterrestres."
     },
     "peacemaker-s2": {
-      "synopsis": "Peacemaker découvre une réalité alternative dans laquelle la vie semble enfin correspondre à ses rêves les plus profonds."
+      "synopsis": "Peacemaker découvre une réalité alternative dans laquelle la vie semble enfin correspondre à ses rêves les plus profonds.",
+      "poster": "posters/peacemaker-2-s2-fresque.jpg",
+      "posters": [
+        "posters/peacemaker-2-s2-fresque.jpg",
+        "posters/peacemaker-2-s2-eagly.jpg"
+      ]
     },
     "creature-commandos": {},
     "lanterns-s1": {},
