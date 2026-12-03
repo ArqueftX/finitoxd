@@ -9701,7 +9701,12 @@
       "synopsis": "Quand une espèce très ancienne, les Démons des mers, sort de l'océan et se révèle au monde, l'UNIT et un simple employé propulsé ambassadeur de l'humanité tentent d'éviter une guerre entre la terre et la mer. Une mini-série dérivée de Doctor Who."
     },
     "Peacemaker": {
-      "synopsis": "Peacemaker rentre chez lui après avoir récupéré de son affrontement avec Bloodsport... pour découvrir que sa liberté a un prix."
+      "synopsis": "Peacemaker rentre chez lui après avoir récupéré de son affrontement avec Bloodsport... pour découvrir que sa liberté a un prix.",
+      "poster": "posters/peacemaker-2-officielle.jpg",
+      "posters": [
+        "posters/peacemaker-2-officielle.jpg",
+        "posters/peacemaker-2-voiture.jpg"
+      ]
     },
     "Creature Commandos": {
       "synopsis": "Les aventures de combattants comprenant un chef humain, un loup-garou, un vampire, le monstre de Frankenstein et une gorgone.",
