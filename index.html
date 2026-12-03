@@ -1684,6 +1684,15 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       return false;
     });
   }
+  // Moyenne sous la date d'une ligne d'épisodes : seulement celle de la saison terminée sur cette ligne
+  function seasonAvgOfRow(r) {
+    var all = [];
+    (r.finishes || []).forEach(function (d) {
+      if (d.done !== "season") return;
+      var pr = doneRatings(d); Object.keys(pr).forEach(function (n) { all = all.concat(pr[n]); });
+    });
+    return all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null;
+  }
   function doneRatings(r) {
     // Saison : notes de saison ; série : moyenne des notes de saison de chacun
     var per = {};
@@ -1786,14 +1795,16 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       }
       if (r.group) {
         var eps = seasonEpisodes(it.season), ns = r.items.map(function (x) { return eps.indexOf(x) + 1; });
+        // Notes de chaque épisode, sans moyenne : une ligne par personne
         var per2 = {};
-        r.items.forEach(function (x) { ratingsOf(x).forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per2[q.by] = per2[q.by] || []).push(q.value); }); });
-        var names2 = Object.keys(per2);
-        var rates2 = names2.length ? '<span class="tl-rates">' + (names2.length > 1 ? 'notes ' : 'note ') + names2.map(function (b) {
-          return personLink(b) + ' <span class="s">★ ' + fmtRate(per2[b].reduce(function (s2, v) { return s2 + v; }, 0) / per2[b].length) + '</span>';
-        }).join(' · ') + '</span>' : '';
+        r.items.forEach(function (x, k) { ratingsOf(x).forEach(function (q) { if (r.kind === "ensemble" || q.by === r.by) (per2[q.by] = per2[q.by] || []).push({ n: ns[k], v: q.value }); }); });
+        var rates2 = Object.keys(per2).map(function (b) {
+          return '<span class="tl-rates">' + personLink(b) + ' ' + per2[b].sort(function (x, y) { return x.n - y.n; }).map(function (e) {
+            return 'ép. ' + e.n + ' <span class="s">★ ' + fmtRate(e.v) + '</span>';
+          }).join(' · ') + '</span>';
+        }).join('');
         html += '<div class="tl-row" style="--acc:' + acc + '">' +
-          tlDateHTML(r.date, meanOf([].concat.apply([], r.items.map(ratingsOf)))) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
+          tlDateHTML(r.date, seasonAvgOfRow(r)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
           '<span class="tl-main"><strong>' + esc(it.seasonTitle || it.title) + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
@@ -1819,7 +1830,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
             return personLink(x.by) + ' <span class="s">★ ' + fmtRate(x.value) + '</span>';
           }).join(' · ') + '</span>';
       html += '<div class="tl-row' + (editing ? ' has-editor' : '') + '" style="--acc:' + acc + '">' +
-        tlDateHTML(r.date, avgRate(it)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
+        tlDateHTML(r.date, it.kind === "serie" ? seasonAvgOfRow(r) : avgRate(it)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
         '<span class="tl-main"><strong>' + esc(it.title) + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
         (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + finishTagsHTML(r) + '</span>' +
