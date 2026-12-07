@@ -43,7 +43,7 @@
       "kicker": "Le chantier Doomsday",
       "description": "Les films Marvel faits hors du MCU (Fox, Sony…), à rattraper avant les grands crossovers.",
       "accent": "#e5484d",
-      "order": 5,
+      "order": 6,
       "sections": [
         {
           "id": "saga-x-men",
@@ -65,7 +65,7 @@
       "kicker": "Denis Villeneuve",
       "description": "L'adaptation du roman de Frank Herbert par Denis Villeneuve.",
       "accent": "#d97b45",
-      "order": 6,
+      "order": 7,
       "sections": []
     },
     {
@@ -74,7 +74,7 @@
       "kicker": "Épisode par épisode",
       "description": "Les séries à suivre ensemble qui ne font pas partie d'une saga. Celles d'une saga restent dans leur onglet, pour garder l'ordre.",
       "accent": "#3fb6a8",
-      "order": 8,
+      "order": 9,
       "sections": [],
       "priority": null
     },
@@ -84,7 +84,7 @@
       "kicker": "En vrac",
       "description": "Tout ce qui n'a pas encore d'onglet à lui, rangé par genre.",
       "accent": "#a59ac2",
-      "order": 9,
+      "order": 10,
       "sections": [
         {
           "id": "horreur",
@@ -104,7 +104,7 @@
     {
       "id": "doctor-who",
       "name": "Doctor Who",
-      "order": 7,
+      "order": 8,
       "accent": "#2aa3d8",
       "kicker": "Depuis 2005",
       "description": "Doctor Who depuis 2005 et ses séries dérivées (Torchwood, The Sarah Jane Adventures, Class, The War Between the Land and the Sea), dans l'ordre de diffusion. Affichage par saison, ou épisode par épisode pour voir les séries s'alterner.",
@@ -138,6 +138,15 @@
           "name": "15e Docteur · Ncuti Gatwa"
         }
       ]
+    },
+    {
+      "id": "mcu",
+      "name": "MCU",
+      "kicker": "Marvel Studios",
+      "description": "Le Marvel Cinematic Universe, dans l'ordre de sortie.",
+      "accent": "#c8102e",
+      "order": 5,
+      "sections": []
     }
   ],
   "items": [
@@ -9774,6 +9783,23 @@
           "168,7 millions de dollars"
         ]
       ]
+    },
+    {
+      "id": "iron-man-2008",
+      "title": "Iron Man",
+      "kind": "film",
+      "year": 2008,
+      "by": "Jon Favreau",
+      "tab": "mcu",
+      "section": null,
+      "note": null,
+      "order": 10,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-12-07T19:40:00.000Z",
+      "updatedAt": "2026-12-07T19:40:00.000Z",
+      "addedBy": "ArqueftX",
+      "poster": "posters/iron-man-2008.jpg"
     }
   ],
   "shows": {
