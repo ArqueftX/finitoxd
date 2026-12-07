@@ -89,6 +89,7 @@ button { cursor: pointer; }
 .panel-head h2 { font-family: var(--display); font-weight: 900; font-size: clamp(34px, 6vw, 48px); line-height: .95; margin: 0; text-transform: uppercase; text-wrap: balance; }
 .panel-head p { margin: 0; color: var(--muted); max-width: 62ch; }
 .panel-head .bar { max-width: 320px; height: 4px; margin-top: 4px; }
+.panel-head .other-count { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
 
 .section { display: grid; gap: 10px; }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -886,13 +887,22 @@ a.pstat span::after { content: " →"; color: var(--finito); }
 
   /* ---------- Rendu ---------- */
   // Comptage par « titre » : les épisodes d'une même saison (Doctor Who) comptent pour une seule saison,
-  // vue quand tous ses épisodes sont vus ensemble — comme une saison suivie épisode par épisode
-  function countUnits(list) {
+  // vue quand tous ses épisodes sont vus — comme une saison suivie épisode par épisode.
+  // Compteurs perso : vu ensemble, ou vu en solo par la personne (par défaut, celle qui est connectée).
+  function seenFor(i, who) { return !!i.seen || (!!who && soloOf(i).some(function (x) { return x.by === who; })); }
+  function otherPeople() {
+    var me = getName(), o = {};
+    Object.keys(TOKEN_NAMES).forEach(function (k) { if (TOKEN_NAMES[k] !== me) o[TOKEN_NAMES[k]] = 1; });
+    return Object.keys(o).sort(function (x, y) { return x.localeCompare(y); });
+  }
+  function countUnits(list, who) {
+    if (who === undefined) who = getName();
     var done = {}, total = 0, seen = 0;
     list.forEach(function (i) {
-      if (!i.season) { total++; if (i.seen) seen++; return; }
+      var v = seenFor(i, who);
+      if (!i.season) { total++; if (v) seen++; return; }
       if (!(i.season in done)) { done[i.season] = true; total++; }
-      if (!i.seen) done[i.season] = false;
+      if (!v) done[i.season] = false;
     });
     Object.keys(done).forEach(function (k) { if (done[k]) seen++; });
     return { seen: seen, total: total };
@@ -905,20 +915,21 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var el = $("tally");
     if (state.dbStatus === "none") { el.textContent = "Liste indisponible dans cette vue."; return; }
     if (!(state.loadedTabs && state.loadedItems)) { el.textContent = "Chargement de la liste…"; return; }
+    var me = getName(), sf = function (i) { return seenFor(i, me); };
     var films = state.items.filter(function (i) { return i.kind !== "serie"; });
     var eps = state.items.filter(function (i) { return i.kind === "serie"; });
     var seasons = {};
-    eps.forEach(function (i) { if (!i.season) return; if (!(i.season in seasons)) seasons[i.season] = true; if (!i.seen) seasons[i.season] = false; });
+    eps.forEach(function (i) { if (!i.season) return; if (!(i.season in seasons)) seasons[i.season] = true; if (!sf(i)) seasons[i.season] = false; });
     var sk = Object.keys(seasons), sSeen = sk.filter(function (k) { return seasons[k]; }).length;
     // Séries : vues quand tous leurs épisodes sont vus ensemble
     var shows = {};
-    eps.forEach(function (i) { var sh = showOf(i); if (!(sh in shows)) shows[sh] = true; if (!i.seen) shows[sh] = false; });
+    eps.forEach(function (i) { var sh = showOf(i); if (!(sh in shows)) shows[sh] = true; if (!sf(i)) shows[sh] = false; });
     var shk = Object.keys(shows), shSeen = shk.filter(function (k) { return shows[k]; }).length;
     function part(n, tot, one, many, fem) { return "<b>" + n + "</b> / " + tot + " " + (tot > 1 ? many : one) + " vu" + (fem ? "e" : "") + (n > 1 ? "s" : ""); }
-    el.innerHTML = part(films.filter(function (i) { return i.seen; }).length, films.length, "film", "films") + " · " +
+    el.innerHTML = part(films.filter(sf).length, films.length, "film", "films") + " · " +
       part(shSeen, shk.length, "série", "séries", true) + " · " +
       part(sSeen, sk.length, "saison", "saisons", true) + " · " +
-      part(eps.filter(function (i) { return i.seen; }).length, eps.length, "épisode", "épisodes") +
+      part(eps.filter(sf).length, eps.length, "épisode", "épisodes") +
       (state.staticDate && state.mode !== "claude" ? " · mise à jour le " + esc(fmtDate(state.staticDate)) : "");
   }
 
@@ -2252,6 +2263,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       '<h2>' + esc(tab.name) + '</h2>' +
       (tab.description ? '<p>' + esc(tab.description) + '</p>' : '') +
       (all.length ? '<span class="bar" aria-label="' + seen + ' sur ' + nAll + ' vus"><i style="width:' + pct + '%"></i></span>' : '') +
+      (all.length ? '<span class="other-count">' + (getName() ? 'Toi : ' + seen + ' / ' + nAll + ' vus · ' : '') +
+        otherPeople().map(function (o) { var c = countUnits(all, o); return esc(o) + ' : ' + c.seen + ' / ' + c.total + ' vus'; }).join(' · ') + '</span>' : '') +
       '</header>';
 
     if (!all.length) {
@@ -2534,7 +2547,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   }
   function normalizeItems(arr) { return (Array.isArray(arr) ? arr : []).map(normalizeItem); }
   // « Prochaine séance » propre à chacun : on saute ce qui est vu ensemble
-  // et ce que la personne connectée a déjà vu en solo. Les compteurs restent ceux du groupe.
+  // et ce que la personne connectée a déjà vu en solo. Les compteurs suivent la même règle.
   function doneForMe(it) { return !!it.seen || !!mySolo(it); }
   function soloOf(it) { return Array.isArray(it.solo) ? it.solo : []; }
   function mySolo(it) { var n = getName(); return n ? soloOf(it).filter(function (x) { return x.by === n; })[0] : null; }
