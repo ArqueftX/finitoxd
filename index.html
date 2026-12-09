@@ -1996,7 +1996,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         var sAvg = fin ? meanOf(ratingsFor(fin, "season")) : null;
         var kK = "ov:season:" + key;
         html += '<details class="ov ov-season" data-fold="' + esc(kK) + '"' + (state.openFolds[kK] ? ' open' : '') + '>' +
-          '<summary>' + (S.seasons.length > 1 && posterOf(list[0]) && posterOf(list[0]) !== showPoster ? posterHTML(list[0], "p-ovs", "season") : '') +
+          '<summary>' + (S.seasons.length > 1 && posterOf(list[0]) && (seasonDone(list[0]) || posterOf(list[0]) !== showPoster) ? posterHTML(list[0], "p-ovs", "season") : '') +
           '<span class="ov-sname">' + esc(key.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(key, list[0])) + '</span>' +
           '<span class="ov-count">' + list.length + ' ép. · ' + st + ' vus ensemble' + (mine !== st ? ' · ' + mine + ' pour toi' : '') + '</span>' +
           (sAvg !== null ? '<span class="ov-avg">★ ' + fmtRate(sAvg) + '</span>' : '') + '</summary>' +
