@@ -9929,6 +9929,111 @@
           "at": "2026-12-07T20:04:00.000Z"
         }
       ]
+    },
+    {
+      "id": "the-incredible-hulk-2008",
+      "title": "L'Incroyable Hulk",
+      "vo": "The Incredible Hulk",
+      "kind": "film",
+      "year": 2008,
+      "by": "Louis Leterrier",
+      "tab": "mcu",
+      "section": null,
+      "note": null,
+      "order": 20,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-12-09T22:16:00.000Z",
+      "updatedAt": "2026-12-09T22:16:00.000Z",
+      "addedBy": "ArqueftX",
+      "details": [
+        [
+          "Réalisation",
+          "Louis Leterrier"
+        ],
+        [
+          "Scénario",
+          "Zak Penn"
+        ],
+        [
+          "D'après",
+          "Hulk, de Stan Lee et Jack Kirby"
+        ],
+        [
+          "Production",
+          [
+            "Avi Arad",
+            "Gale Anne Hurd",
+            "Kevin Feige"
+          ]
+        ],
+        [
+          "Avec",
+          [
+            "Edward Norton",
+            "Liv Tyler",
+            "Tim Roth",
+            "William Hurt",
+            "Tim Blake Nelson",
+            "Ty Burrell",
+            "Christina Cabot"
+          ]
+        ],
+        [
+          "Photographie",
+          "Peter Menzies Jr."
+        ],
+        [
+          "Montage",
+          [
+            "John Wright",
+            "Rick Shaine",
+            "Vincent Tabaillon"
+          ]
+        ],
+        [
+          "Musique",
+          "Craig Armstrong"
+        ],
+        [
+          "Sociétés de production",
+          [
+            "Marvel Studios",
+            "Valhalla Motion Pictures"
+          ]
+        ],
+        [
+          "Distribution",
+          "Universal Pictures"
+        ],
+        [
+          "Sortie",
+          [
+            "8 juin 2008 (Gibson Amphitheatre)",
+            "13 juin 2008 (États-Unis)"
+          ]
+        ],
+        [
+          "Durée",
+          "112 minutes"
+        ],
+        [
+          "Pays",
+          "États-Unis"
+        ],
+        [
+          "Langue",
+          "Anglais"
+        ],
+        [
+          "Budget",
+          "150 millions de dollars"
+        ],
+        [
+          "Box-office",
+          "265 millions de dollars"
+        ]
+      ]
     }
   ],
   "shows": {
