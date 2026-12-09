@@ -2078,7 +2078,7 @@
       "seen": true,
       "seenAt": "2026-12-10",
       "addedAt": "2026-11-21T21:08:17Z",
-      "updatedAt": "2026-12-09T23:22:49.245Z",
+      "updatedAt": "2026-12-09T23:22:52.550Z",
       "addedBy": "ArqueftX",
       "synopsis": "L'histoire de Paul Atreides, jeune homme aussi doué que brillant, voué à connaître un destin hors du commun qui le dépasse totalement. Car s'il veut préserver l'avenir de sa famille et de son peuple, il devra se rendre sur la planète la plus dangereuse de l'univers – la seule à même de fournir la ressource la plus précieuse au monde, capable de décupler la puissance de l'humanité. Tandis que des forces maléfiques se disputent le contrôle de cette planète, seuls ceux qui parviennent à dominer leur peur pourront survivre…",
       "poster": "posters/dune-2021.jpg",
@@ -2187,7 +2187,14 @@
       "seenBy": "ArqueftX",
       "together": true,
       "rewatch": null,
-      "markedAt": "2026-12-09T23:22:49.245Z"
+      "markedAt": "2026-12-09T23:22:49.245Z",
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 4,
+          "at": "2026-12-09T23:22:52.550Z"
+        }
+      ]
     },
     {
       "id": "dune-2",
