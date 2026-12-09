@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-03",
+  "exportedAt": "2026-12-09",
   "tabs": [
     {
       "id": "films-du-mois",
@@ -9950,7 +9950,7 @@
       "seen": false,
       "seenAt": null,
       "addedAt": "2026-12-09T22:16:00.000Z",
-      "updatedAt": "2026-12-09T22:40:00.000Z",
+      "updatedAt": "2026-12-09T22:53:07.241Z",
       "addedBy": "ArqueftX",
       "details": [
         [
@@ -10070,14 +10070,14 @@
       ],
       "ratings": [
         {
-          "by": "ArqueftX",
-          "value": 2.5,
-          "at": "2026-12-09T22:40:00.000Z"
-        },
-        {
           "by": "ReoZ",
           "value": 3.5,
           "at": "2026-12-09T22:40:00.000Z"
+        },
+        {
+          "by": "ArqueftX",
+          "value": 3,
+          "at": "2026-12-09T22:53:07.241Z"
         }
       ]
     },
