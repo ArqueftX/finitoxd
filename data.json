@@ -10080,6 +10080,104 @@
           "at": "2026-12-09T22:40:00.000Z"
         }
       ]
+    },
+    {
+      "id": "iron-man-2-2010",
+      "title": "Iron Man 2",
+      "kind": "film",
+      "year": 2010,
+      "by": "Jon Favreau",
+      "tab": "mcu",
+      "section": null,
+      "note": null,
+      "order": 30,
+      "seen": false,
+      "seenAt": null,
+      "addedAt": "2026-12-09T22:55:00.000Z",
+      "updatedAt": "2026-12-09T22:55:00.000Z",
+      "addedBy": "ArqueftX",
+      "poster": "posters/iron-man-2-2010.jpg",
+      "synopsis": "Le monde sait désormais que l'inventeur milliardaire Tony Stark et le super-héros Iron Man ne font qu'un. Malgré la pression du gouvernement, de la presse et du public pour qu'il partage sa technologie avec l'armée, Tony n'est pas disposé à divulguer les secrets de son armure, redoutant que l'information atterrisse dans de mauvaises mains. Avec Pepper Potts et James \"Rhodey\" Rhodes à ses côtés, Tony va forger de nouvelles alliances et affronter de nouvelles forces toutes-puissantes...",
+      "details": [
+        [
+          "Réalisation",
+          "Jon Favreau"
+        ],
+        [
+          "Scénario",
+          "Justin Theroux"
+        ],
+        [
+          "D'après",
+          "Iron Man, de Stan Lee, Don Heck, Larry Lieber et Jack Kirby"
+        ],
+        [
+          "Production",
+          "Kevin Feige"
+        ],
+        [
+          "Avec",
+          [
+            "Robert Downey Jr.",
+            "Gwyneth Paltrow",
+            "Don Cheadle",
+            "Scarlett Johansson",
+            "Sam Rockwell",
+            "Mickey Rourke",
+            "Samuel L. Jackson"
+          ]
+        ],
+        [
+          "Photographie",
+          "Matthew Libatique"
+        ],
+        [
+          "Montage",
+          [
+            "Dan Lebental",
+            "Richard Pearson"
+          ]
+        ],
+        [
+          "Musique",
+          "John Debney"
+        ],
+        [
+          "Société de production",
+          "Marvel Studios"
+        ],
+        [
+          "Distribution",
+          "Paramount Pictures"
+        ],
+        [
+          "Sortie",
+          [
+            "26 avril 2010 (El Capitan Theatre)",
+            "7 mai 2010 (États-Unis)"
+          ]
+        ],
+        [
+          "Durée",
+          "125 minutes"
+        ],
+        [
+          "Pays",
+          "États-Unis"
+        ],
+        [
+          "Langue",
+          "Anglais"
+        ],
+        [
+          "Budget",
+          "170 millions de dollars"
+        ],
+        [
+          "Box-office",
+          "623,9 millions de dollars"
+        ]
+      ]
     }
   ],
   "shows": {
