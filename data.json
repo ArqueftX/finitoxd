@@ -10034,7 +10034,13 @@
           "265 millions de dollars"
         ]
       ],
-      "poster": "posters/the-incredible-hulk-2008.jpg"
+      "poster": "posters/the-incredible-hulk-2008.jpg",
+      "posters": [
+        "posters/the-incredible-hulk-2008.jpg",
+        "posters/the-incredible-hulk-2008-silhouettes.jpg",
+        "posters/the-incredible-hulk-2008-banner-vert.jpg",
+        "posters/the-incredible-hulk-2008-abomination.jpg"
+      ]
     }
   ],
   "shows": {
