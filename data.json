@@ -10177,6 +10177,12 @@
           "Box-office",
           "623,9 millions de dollars"
         ]
+      ],
+      "posters": [
+        "posters/iron-man-2-2010.jpg",
+        "posters/iron-man-2-2010-donut.jpg",
+        "posters/iron-man-2-2010-war-machine-minimal.jpg",
+        "posters/iron-man-2-2010-bouteille.jpg"
       ]
     }
   ],
