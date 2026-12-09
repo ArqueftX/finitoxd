@@ -510,6 +510,13 @@ span.poster.empty { cursor: default; }
 .fnote.big { border-color: color-mix(in oklab, var(--finito) 55%, var(--line)); }
 .fnote b { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; color: var(--finito); }
 .fnote span { font-size: 13px; color: var(--muted); }
+.frate { font: inherit; font-family: var(--mono); font-size: 12.5px; color: var(--ink); background: transparent; border: 1px dashed color-mix(in oklab, var(--finito) 55%, var(--line)); border-radius: 999px; padding: 4px 11px; cursor: pointer; white-space: nowrap; }
+.frate:hover, .frate:focus-visible { border-style: solid; border-color: var(--finito); }
+.frate.has { border-style: solid; color: var(--finito); }
+.fnotes .frate { align-self: center; }
+.fseason > header .frate { margin-left: auto; }
+.frate.sm { font-size: 12px; padding: 2px 9px; }
+.fep .rs:has(.frate.sm.has) { grid-template-columns: auto auto; align-items: center; gap: 2px 8px; }
 .fsub { margin: -10px 0 0; font-size: 13.5px; color: var(--muted); }
 .finfo { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14.5px; }
 .finfo dt { color: var(--muted); }
@@ -2051,6 +2058,15 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       : (canEdit ? '<button type="button" class="fposter empty" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="show"' : '') + '>Ajouter une affiche</button>' : '');
     var hint = src ? '<p class="fposter-hint">' + (canEdit ? 'Clique sur l\'affiche pour la changer (pour toi seul).' : 'Clique sur l\'affiche pour voir les autres.') + '</p>' : '';
 
+    // Ma note, modifiable depuis la fiche (n'ouvre que la note : le journal et les dates ne bougent pas)
+    function myRateBtn(it, kind, what) {
+      if (!canEdit || !it || !canRate(it)) return '';
+      var mine = myRatingFor(it, kind);
+      var sm = !what;   // épisode : bouton compact
+      return '<button type="button" class="frate' + (mine ? ' has' : '') + (sm ? ' sm' : '') + '" data-act="rate-prompt" data-kind="' + kind + '" data-id="' + esc(it.id) + '"' +
+        ' title="' + (mine ? 'Modifier ta note' : 'Noter') + (what ? ' ' + esc(what) : '') + '" aria-label="' + (mine ? 'Modifier ta note' : 'Noter') + (what ? ' ' + esc(what) : '') + '">' +
+        (mine ? (sm ? '✎' : '✎ Modifier ma note') : '☆ Noter' + (what ? ' ' + esc(what) : '')) + '</button>';
+    }
     // Notes
     var notesHTML = '', sub = '';
     if (series) {
@@ -2064,9 +2080,10 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(seasonNotes.map(function (r) { return r.value; }))) + '</b><span>Note de la série</span></div>' +
           Object.keys(perS).map(function (n) { return '<div class="fnote"><b>★ ' + fmtRate(avgOf(perS[n])) + '</b><span>' + personLink(n) + '</span></div>'; }).join('');
       }
+      if (seasonNotes.length && canEdit) sub += '<p class="fsub">La note de la série est la moyenne des notes de saison : modifie une note de saison plus bas pour la changer.</p>';
       if (epNotes.length) {
         var perE = notesOfPeople(epNotes);
-        sub = '<p class="fsub">Moyenne des épisodes notés : ' + Object.keys(perE).map(function (n) {
+        sub += '<p class="fsub">Moyenne des épisodes notés : ' + Object.keys(perE).map(function (n) {
           return personLink(n) + ' <span class="s">★ ' + fmtRate(avgOf(perE[n])) + '</span> (' + perE[n].length + ')';
         }).join(' · ') + '</p>';
       }
@@ -2076,18 +2093,19 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         var ssyn = seasonSyn(k), same = !ssyn || ssyn === showSyn(name);
         return '<section class="fseason"><header>' + (seasons.length > 1 && seasonDone(list[0]) ? posterHTML(list[0], "p-ovs", "season") : '') +
           '<h3>' + esc(k.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(k, list[0])) + '</h3>' +
-          (sr.length ? '<span class="r">Note de la saison : ' + ratesInline(sr) + '</span>' : '') + '</header>' +
+          (sr.length ? '<span class="r">Note de la saison : ' + ratesInline(sr) + '</span>' : '') + myRateBtn(fin, "season", "la saison") + '</header>' +
           (!same && seasons.length > 1 ? '<p class="syn-txt">' + esc(ssyn) + '</p>' : '') +
           '<div class="feps">' + list.map(function (i, n) {
             var rs = ratingsOf(i), seen = i.seen || soloOf(i).length;
             return '<div class="fep' + (seen ? '' : ' unseen') + '"><span class="n">' + (n + 1) + '</span><span class="t"><strong>' + esc(epShortTitle(i)) + '</strong><span>' + esc(seenLine(i)) + '</span></span>' +
-              '<span class="rs">' + rs.map(function (r) { return '<span>' + personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span></span>'; }).join('') + '</span></div>';
+              '<span class="rs">' + rs.map(function (r) { return '<span>' + personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span></span>'; }).join('') + myRateBtn(i, "item", "") + '</span></div>';
           }).join('') + '</div></section>';
       }).join('');
     } else {
       var rs0 = ratingsOf(rep);
       if (rs0.length) notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(rs0.map(function (r) { return r.value; }))) + '</b><span>Moyenne</span></div>' +
         rs0.map(function (r) { return '<div class="fnote"><b>★ ' + fmtRate(r.value) + '</b><span>' + personLink(r.by) + '</span></div>'; }).join('');
+      notesHTML += myRateBtn(rep, "item", "le film");
       sub = '<p class="fsub">' + esc(seenLine(rep)) + '</p>';
     }
     var syn = series ? (showSyn(name) || seasonSyn((items[0] || {}).season)) : rep.synopsis;

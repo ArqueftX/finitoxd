@@ -9944,7 +9944,7 @@
       "seen": false,
       "seenAt": null,
       "addedAt": "2026-12-09T22:16:00.000Z",
-      "updatedAt": "2026-12-09T22:16:00.000Z",
+      "updatedAt": "2026-12-09T22:40:00.000Z",
       "addedBy": "ArqueftX",
       "details": [
         [
@@ -10047,7 +10047,32 @@
         "posters/the-incredible-hulk-2008-texte-shackleton-detail-2.jpg",
         "posters/the-incredible-hulk-2008-texte-shackleton-detail-3.jpg"
       ],
-      "synopsis": "Le scientifique Bruce Banner cherche désespérément un antidote aux radiations gamma qui ont créé Hulk. Il vit dans l'ombre, toujours amoureux de la belle Betty Ross et parcourt la planète à la recherche d'un remède.\n\nLa force destructrice de Hulk attire le Général Thunderbolt Ross et son bras droit Blonsky qui rêvent de l'utiliser à des fins militaires. Ils tentent de développer un sérum pour créer des soldats surpuissants.\n\nDe retour aux États-Unis, Bruce Banner se découvre un nouvel ennemi. Après avoir essayé le sérum expérimental, Blonsky est devenu L'Abomination, un monstre incontrôlable dont la force pure est même supérieure à celle de Hulk. Devenu fou, il s'est transformé en plein cœur de New York.\n\nPour sauver la ville de la destruction totale, Bruce Banner va devoir faire appel au monstre qui sommeille en lui..."
+      "synopsis": "Le scientifique Bruce Banner cherche désespérément un antidote aux radiations gamma qui ont créé Hulk. Il vit dans l'ombre, toujours amoureux de la belle Betty Ross et parcourt la planète à la recherche d'un remède.\n\nLa force destructrice de Hulk attire le Général Thunderbolt Ross et son bras droit Blonsky qui rêvent de l'utiliser à des fins militaires. Ils tentent de développer un sérum pour créer des soldats surpuissants.\n\nDe retour aux États-Unis, Bruce Banner se découvre un nouvel ennemi. Après avoir essayé le sérum expérimental, Blonsky est devenu L'Abomination, un monstre incontrôlable dont la force pure est même supérieure à celle de Hulk. Devenu fou, il s'est transformé en plein cœur de New York.\n\nPour sauver la ville de la destruction totale, Bruce Banner va devoir faire appel au monstre qui sommeille en lui...",
+      "solo": [
+        {
+          "by": "ArqueftX",
+          "date": "2024-10-01",
+          "at": "2026-12-09T22:40:00.000Z",
+          "rewatch": true
+        },
+        {
+          "by": "ReoZ",
+          "date": "2026-08-15",
+          "at": "2026-12-09T22:40:00.000Z"
+        }
+      ],
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 2.5,
+          "at": "2026-12-09T22:40:00.000Z"
+        },
+        {
+          "by": "ReoZ",
+          "value": 3.5,
+          "at": "2026-12-09T22:40:00.000Z"
+        }
+      ]
     }
   ],
   "shows": {
