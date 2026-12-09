@@ -2080,7 +2080,100 @@
       "addedAt": "2026-11-21T21:08:17Z",
       "updatedAt": "2026-11-21T21:08:17Z",
       "addedBy": "ArqueftX",
-      "synopsis": "Paul Atréides suit sa famille sur Arrakis, planète désertique et seule source de l'Épice, la ressource la plus précieuse de l'univers. Une trahison bouleverse son destin."
+      "synopsis": "L'histoire de Paul Atreides, jeune homme aussi doué que brillant, voué à connaître un destin hors du commun qui le dépasse totalement. Car s'il veut préserver l'avenir de sa famille et de son peuple, il devra se rendre sur la planète la plus dangereuse de l'univers – la seule à même de fournir la ressource la plus précieuse au monde, capable de décupler la puissance de l'humanité. Tandis que des forces maléfiques se disputent le contrôle de cette planète, seuls ceux qui parviennent à dominer leur peur pourront survivre…",
+      "poster": "posters/dune-2021.jpg",
+      "details": [
+        [
+          "Réalisation",
+          "Denis Villeneuve"
+        ],
+        [
+          "Scénario",
+          [
+            "Jon Spaihts",
+            "Denis Villeneuve",
+            "Eric Roth"
+          ]
+        ],
+        [
+          "D'après",
+          "Dune, de Frank Herbert"
+        ],
+        [
+          "Production",
+          [
+            "Mary Parent",
+            "Denis Villeneuve",
+            "Cale Boyter",
+            "Joe Caracciolo Jr."
+          ]
+        ],
+        [
+          "Avec",
+          [
+            "Timothée Chalamet",
+            "Rebecca Ferguson",
+            "Oscar Isaac",
+            "Josh Brolin",
+            "Stellan Skarsgård",
+            "Dave Bautista",
+            "Stephen McKinley Henderson",
+            "Zendaya",
+            "Chang Chen",
+            "Sharon Duncan-Brewster",
+            "Charlotte Rampling",
+            "Jason Momoa",
+            "Javier Bardem"
+          ]
+        ],
+        [
+          "Photographie",
+          "Greig Fraser"
+        ],
+        [
+          "Montage",
+          "Joe Walker"
+        ],
+        [
+          "Musique",
+          "Hans Zimmer"
+        ],
+        [
+          "Société de production",
+          "Legendary Pictures"
+        ],
+        [
+          "Distribution",
+          "Warner Bros. Pictures"
+        ],
+        [
+          "Sortie",
+          [
+            "3 septembre 2021 (Mostra de Venise)",
+            "22 octobre 2021 (États-Unis)"
+          ]
+        ],
+        [
+          "Durée",
+          "155 minutes"
+        ],
+        [
+          "Pays",
+          "États-Unis"
+        ],
+        [
+          "Langue",
+          "Anglais"
+        ],
+        [
+          "Budget",
+          "165 millions de dollars"
+        ],
+        [
+          "Box-office",
+          "411 millions de dollars"
+        ]
+      ]
     },
     {
       "id": "dune-2",
@@ -10094,7 +10187,7 @@
       "seen": false,
       "seenAt": null,
       "addedAt": "2026-12-09T22:55:00.000Z",
-      "updatedAt": "2026-12-09T22:55:00.000Z",
+      "updatedAt": "2026-12-09T23:12:00.000Z",
       "addedBy": "ArqueftX",
       "poster": "posters/iron-man-2-2010.jpg",
       "synopsis": "Le monde sait désormais que l'inventeur milliardaire Tony Stark et le super-héros Iron Man ne font qu'un. Malgré la pression du gouvernement, de la presse et du public pour qu'il partage sa technologie avec l'armée, Tony n'est pas disposé à divulguer les secrets de son armure, redoutant que l'information atterrisse dans de mauvaises mains. Avec Pepper Potts et James \"Rhodey\" Rhodes à ses côtés, Tony va forger de nouvelles alliances et affronter de nouvelles forces toutes-puissantes...",
@@ -10183,6 +10276,31 @@
         "posters/iron-man-2-2010-donut.jpg",
         "posters/iron-man-2-2010-war-machine-minimal.jpg",
         "posters/iron-man-2-2010-bouteille.jpg"
+      ],
+      "solo": [
+        {
+          "by": "ArqueftX",
+          "date": "2024-09-28",
+          "at": "2026-12-09T23:12:00.000Z",
+          "rewatch": true
+        },
+        {
+          "by": "ReoZ",
+          "date": "2025-02-02",
+          "at": "2026-12-09T23:12:00.000Z"
+        }
+      ],
+      "ratings": [
+        {
+          "by": "ArqueftX",
+          "value": 2.5,
+          "at": "2026-12-09T23:12:00.000Z"
+        },
+        {
+          "by": "ReoZ",
+          "value": 2.5,
+          "at": "2026-12-09T23:12:00.000Z"
+        }
       ]
     }
   ],
