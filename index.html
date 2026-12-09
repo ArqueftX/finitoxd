@@ -199,6 +199,9 @@ span.poster.empty { cursor: default; }
 .stamp.solo { font-size: 15px; }
 .stamp.together:hover { background: color-mix(in oklab, var(--finito) 12%, transparent); }
 .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rw { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+.rw input { accent-color: var(--acc, currentColor); margin: 0; }
+.chip.rw-tag, .rw-tag { color: var(--muted); border-color: color-mix(in oklab, var(--muted) 45%, transparent); }
 .btn-seen.together { background: var(--finito); border-color: var(--finito); color: #14120a; font-weight: 600; }
 .btn-seen.together:hover { background: color-mix(in oklab, var(--finito) 85%, #fff); }
 .date-edit .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
@@ -952,11 +955,22 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     }).join("");
   }
 
+  // Case « Revu » : un revisionnage (déjà vu avant), à cocher quand on enregistre un visionnage
+  function rwBoxHTML(checked) {
+    return '<label class="rw" title="Un revisionnage : déjà vu avant"><input type="checkbox" data-rw' + (checked ? ' checked' : '') + '>Revu</label>';
+  }
+  function rwFrom(b) {
+    var box = b && b.closest ? b.closest(".choose, .date-edit") : null;
+    var c = box && box.querySelector("input[data-rw]");
+    return !!(c && c.checked);
+  }
+  function soloEntryOf(it, who) { return soloOf(it).filter(function (x) { return x.by === who; })[0] || null; }
+
   function dateEditorHTML(it) {
     var fid = "d-" + it.id;
     return '<div class="date-edit">' +
       '<label class="lbl" for="' + esc(fid) + '">Vu le</label>' +
-      '<input type="date" id="' + esc(fid) + '" value="' + esc(dayOf(it.seenAt)) + '" max="' + todayStr() + '">' +
+      '<input type="date" id="' + esc(fid) + '" value="' + esc(dayOf(it.seenAt)) + '" max="' + todayStr() + '">' + rwBoxHTML(!!it.rewatch) +
       '<button type="button" class="save" data-act="date-save" data-id="' + esc(it.id) + '">Enregistrer</button>' +
       '<button type="button" data-act="date-cancel">Annuler</button>' +
       '<button type="button" class="unseen" data-act="unseen" data-id="' + esc(it.id) + '">Remettre à voir</button>' +
@@ -969,7 +983,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var fid = "s-" + it.id;
     return '<div class="date-edit">' +
       '<label class="lbl" for="' + esc(fid) + '">Vu en solo le</label>' +
-      '<input type="date" id="' + esc(fid) + '" value="' + esc(dayOf(mine.date)) + '" max="' + todayStr() + '">' +
+      '<input type="date" id="' + esc(fid) + '" value="' + esc(dayOf(mine.date)) + '" max="' + todayStr() + '">' + rwBoxHTML(!!mine.rewatch) +
       '<button type="button" class="save" data-act="solo-save" data-id="' + esc(it.id) + '">Enregistrer</button>' +
       '<button type="button" data-act="solo-cancel">Annuler</button>' +
       '<button type="button" class="unseen" data-act="solo-remove" data-id="' + esc(it.id) + '">Retirer mon visionnage</button>' +
@@ -989,6 +1003,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       return '<div class="choose">' +
         '<button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
         (mySolo(it) ? '' : '<button type="button" class="btn-seen" data-act="seen-solo" data-id="' + esc(it.id) + '">Vu en solo</button>') +
+        rwBoxHTML(false) +
         '<button type="button" class="btn-x" data-act="choose-no" aria-label="Annuler">' +
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
         '</div>';
@@ -1009,7 +1024,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     if (solo.length) {
       var me = getName();
       parts.push('Vu en solo par ' + solo.map(function (x) {
-        var label = '<b>' + esc(x.by) + '</b>' + (x.date ? ' (' + esc(fmtDate(x.date)) + ')' : '');
+        var label = '<b>' + esc(x.by) + '</b>' + (x.date ? ' (' + (x.rewatch ? 'revu le ' : '') + esc(fmtDate(x.date)) + ')' : x.rewatch ? ' (revu)' : '');
         return (!state.readOnly && me && x.by === me)
           ? '<button type="button" class="who-me" data-act="solo-open" data-id="' + esc(it.id) + '" title="Modifier la date ou retirer ton visionnage">' + label + '</button>'
           : label;
@@ -1563,7 +1578,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     var editingSolo = !state.readOnly && state.editSolo === it.id && !!mySolo(it);
     var editingRate = rateEditing(it, "ticket");
     var editingEps = !state.readOnly && state.epsOpen === it.id && it.kind === "serie" && !it.airDate;
-    var stampInner = (it.together ? 'Vu ensemble' : 'Vu') + (it.seenAt ? '<small>' + esc(fmtDate(it.seenAt)) + '</small>' : '<small>date ?</small>');
+    var stampInner = (it.rewatch ? (it.together ? 'Revu ensemble' : 'Revu') : (it.together ? 'Vu ensemble' : 'Vu')) + (it.seenAt ? '<small>' + esc(fmtDate(it.seenAt)) + '</small>' : '<small>date ?</small>');
     var stampCls = 'stamp' + (it.together ? ' together' : '');
     var act;
     if (state.confirmDel === it.id) {
@@ -1577,7 +1592,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       var main = it.seen
         ? '<button type="button" class="' + stampCls + '" data-act="date-open" data-id="' + esc(it.id) + '" title="Modifier la date ou remettre à voir">' + stampInner + '</button>'
         : ms && state.choose !== it.id
-          ? '<button type="button" class="stamp solo" data-act="solo-open" data-id="' + esc(it.id) + '" title="Modifier la date, retirer ton visionnage ou le marquer vu ensemble">Vu en solo<small>' + (ms.date ? esc(fmtDate(ms.date)) : 'date ?') + '</small></button>'
+          ? '<button type="button" class="stamp solo" data-act="solo-open" data-id="' + esc(it.id) + '" title="Modifier la date, retirer ton visionnage ou le marquer vu ensemble">' + (ms.rewatch ? 'Revu en solo' : 'Vu en solo') + '<small>' + (ms.date ? esc(fmtDate(ms.date)) : 'date ?') + '</small></button>'
           : seenButtonHTML(it);
       var del = '<button type="button" class="btn-x" data-act="del" data-id="' + esc(it.id) + '" aria-label="Retirer ' + esc(it.title) + ' de la liste">' +
         '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
@@ -1671,7 +1686,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           voHTML(it) +
           (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
           (it.kind === "serie" && epCount(it) && epsDoneFor(it, getName()) ? '<p class="who">Prochain épisode : <b>' + nextEp(it, getName()) + ' / ' + epCount(it) + '</b></p>' : '') +
-          (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return personLink(x.by); }).join(', ') + '</p>' : '') +
+          (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return personLink(x.by) + (x.rewatch ? ' (revu)' : ''); }).join(', ') + '</p>' : '') +
           (state.readOnly ? '' : it.kind === "serie"
             // Épisode : les deux choix tout de suite, comme pour les séries suivies épisode par épisode
             ? '<div class="choose"><button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
@@ -1906,7 +1921,9 @@ a.pstat span::after { content: " →"; color: var(--finito); }
         tlDateHTML(r.date, it.kind === "serie" ? seasonAvgOfRow(r) : avgRate(it)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
         '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
-        (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + shown + finishTagsHTML(r) + '</span>' +
+        (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
+        ((r.kind === "ensemble" ? it.rewatch : (soloEntryOf(it, r.by) || {}).rewatch) ? '<span class="chip rw-tag">Revu</span>' : '') +
+        who + shown + finishTagsHTML(r) + '</span>' +
         '<span class="tl-act">' + btn + '</span>' +
         (editingRate ? rateEditorHTML(it) : editing ? (r.kind === "ensemble" ? dateEditorHTML(it) : soloEditorHTML(it)) : '') +
         '</div>';
@@ -2013,8 +2030,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
   }
   function seenLine(it) {
     var parts = [];
-    if (it.seen) parts.push('Vu ensemble' + (it.seenAt ? ' ' + fmtDate(it.seenAt) : ''));
-    soloOf(it).forEach(function (x) { parts.push('Vu en solo par ' + x.by + (x.date ? ' ' + fmtDate(x.date) : '')); });
+    if (it.seen) parts.push((it.rewatch ? 'Revu ensemble' : 'Vu ensemble') + (it.seenAt ? ' ' + fmtDate(it.seenAt) : ''));
+    soloOf(it).forEach(function (x) { parts.push((x.rewatch ? 'Revu en solo par ' : 'Vu en solo par ') + x.by + (x.date ? ' ' + fmtDate(x.date) : '')); });
     return parts.length ? parts.join(' · ') : 'Pas encore vu';
   }
   function renderFiche(key) {
@@ -2367,7 +2384,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       patch: function (id, fn) {
         var it = clone(itemById(id) || {}); fn(it);
         return d.doc("items/" + id).update({ eps: it.eps || [], episodes: it.episodes || null, seen: !!it.seen, seenAt: it.seenAt || null,
-          together: it.together || null, seenBy: it.seenBy || null, markedAt: it.markedAt || null, solo: soloOf(it), ratings: rlist(it.ratings),
+          together: it.together || null, rewatch: it.rewatch || null, seenBy: it.seenBy || null, markedAt: it.markedAt || null, solo: soloOf(it), ratings: rlist(it.ratings),
           epRatings: rlist(it.epRatings), seasonRatings: rlist(it.seasonRatings), updatedAt: nowIso() });
       },
       setRating: function (id, name, entry) {
@@ -2694,22 +2711,22 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     }
   }
 
-  function toggleSeen(id, together) {
+  function toggleSeen(id, together, rw) {
     if (!store || state.busy[id]) return;
     var it = itemById(id);
     if (!it) return;
-    if (together === false) { markSolo(id); return; }
+    if (together === false) { markSolo(id, rw); return; }
     state.busy[id] = true;
     var nowSeen = !it.seen;
     if (needName()) { delete state.busy[id]; return; }
     state.choose = null;
     // markedAt : moment où « Vu ensemble » a été cliqué, pour demander sa note à l'autre
     var fields = { seen: nowSeen, seenAt: nowSeen ? todayStr() : null, seenBy: nowSeen ? (getName() || null) : null,
-      together: nowSeen ? true : null, markedAt: nowSeen ? nowIso() : null, updatedAt: nowIso() };
+      together: nowSeen ? true : null, rewatch: nowSeen && rw ? true : null, markedAt: nowSeen ? nowIso() : null, updatedAt: nowIso() };
     render();
-    if (nowSeen) askRatings(seenPrompts(it, "Vu ensemble"));
-    store.update(id, fields, by((nowSeen ? "Vu ensemble : " : "À voir : ") + it.title))
-      .then(function () { if (nowSeen) toast("« " + it.title + " » vu ensemble aujourd'hui. Clique sur le tampon pour changer la date."); })
+    if (nowSeen) askRatings(seenPrompts(it, rw ? "Revu ensemble" : "Vu ensemble"));
+    store.update(id, fields, by((nowSeen ? (rw ? "Revu ensemble : " : "Vu ensemble : ") : "À voir : ") + it.title))
+      .then(function () { if (nowSeen) toast("« " + it.title + " » " + (rw ? "revu" : "vu") + " ensemble aujourd'hui. Clique sur le tampon pour changer la date."); })
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
   }
@@ -2792,24 +2809,28 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     epsWrite(id, function (i) { i.episodes = v; return null; }, "Épisodes : " + it.title + " (" + v + ")", function () { return v + " épisodes enregistrés. Coche-les au fur et à mesure."; });
   }
 
-  function markSolo(id) {
+  function markSolo(id, rw) {
     if (!store || state.busy[id] || needName()) return;
     var it = itemById(id);
     if (!it) return;
     state.choose = null;
-    soloWrite(id, { by: getName(), date: todayStr(), at: nowIso() }, "Vu en solo : " + it.title,
-      "« " + it.title + " » vu en solo aujourd'hui. Clique sur ton prénom pour changer la date.");
-    askRatings(seenPrompts(it, "Vu en solo"));
+    var entry = { by: getName(), date: todayStr(), at: nowIso() };
+    if (rw) entry.rewatch = true;
+    soloWrite(id, entry, (rw ? "Revu en solo : " : "Vu en solo : ") + it.title,
+      "« " + it.title + " » " + (rw ? "revu" : "vu") + " en solo aujourd'hui. Clique sur ton prénom pour changer la date.");
+    askRatings(seenPrompts(it, rw ? "Revu en solo" : "Vu en solo"));
   }
-  function saveSolo(id) {
+  function saveSolo(id, rw) {
     if (!store || state.busy[id] || needName()) return;
     var it = itemById(id), input = document.getElementById("s-" + id);
     if (!it || !input) return;
     var v = input.value;
     if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast("Date invalide. Choisis-la dans le calendrier."); return; }
     state.editSolo = null;
-    soloWrite(id, { by: getName(), date: v || null, at: nowIso() },
-      "Date solo : " + it.title + (v ? " vu le " + fmtDate(v) : ", sans date"),
+    var entry = { by: getName(), date: v || null, at: nowIso() };
+    if (rw) entry.rewatch = true;
+    soloWrite(id, entry,
+      "Date solo : " + it.title + (v ? (rw ? " revu le " : " vu le ") + fmtDate(v) : ", sans date" + (rw ? " (revu)" : "")),
       v ? "Date enregistrée : " + fmtDate(v) + "." : "Date retirée.");
   }
   function removeSolo(id) {
@@ -2820,7 +2841,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     soloWrite(id, null, "Retrait vu en solo : " + it.title, "Ton visionnage de « " + it.title + " » est retiré.");
   }
 
-  function saveDate(id) {
+  function saveDate(id, rw) {
     if (!store || state.busy[id]) return;
     var it = itemById(id);
     var input = document.getElementById("d-" + id);
@@ -2831,9 +2852,9 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     state.busy[id] = true;
     state.editDate = null;
     render();
-    var fields = { seen: true, seenAt: v || null, together: true, updatedAt: nowIso() };
+    var fields = { seen: true, seenAt: v || null, together: true, rewatch: rw ? true : null, updatedAt: nowIso() };
     if (!it.seenBy && getName()) fields.seenBy = getName();
-    store.update(id, fields, by("Date : " + it.title + " vu ensemble" + (v ? " le " + fmtDate(v) : ", sans date")))
+    store.update(id, fields, by("Date : " + it.title + (rw ? " revu ensemble" : " vu ensemble") + (v ? " le " + fmtDate(v) : ", sans date")))
       .then(function () { toast(v ? "Date enregistrée : " + fmtDate(v) + "." : "Date retirée."); })
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
@@ -2846,7 +2867,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     state.busy[id] = true;
     state.editDate = null;
     render();
-    store.update(id, { seen: false, seenAt: null, seenBy: null, together: null, markedAt: null, updatedAt: nowIso() }, by("À voir : " + it.title))
+    store.update(id, { seen: false, seenAt: null, seenBy: null, together: null, rewatch: null, markedAt: null, updatedAt: nowIso() }, by("À voir : " + it.title))
       .then(function () { toast("« " + it.title + " » remis dans « à voir »."); })
       .catch(handleWriteError)
       .then(function () { delete state.busy[id]; });
@@ -3104,7 +3125,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       if (inpS) inpS.focus();
     }
     else if (act === "solo-cancel") { state.editSolo = null; render(); }
-    else if (act === "solo-save") saveSolo(id);
+    else if (act === "solo-save") saveSolo(id, rwFrom(b));
     else if (act === "solo-remove") removeSolo(id);
     else if (act === "date-open") {
       state.editDate = id; state.editSolo = null; state.editRate = null; state.confirmDel = null; state.choose = null; render();
@@ -3112,13 +3133,13 @@ a.pstat span::after { content: " →"; color: var(--finito); }
       if (inp) inp.focus();
     }
     else if (act === "date-cancel") { state.editDate = null; render(); }
-    else if (act === "date-save") saveDate(id);
+    else if (act === "date-save") saveDate(id, rwFrom(b));
     else if (act === "unseen") setUnseen(id);
     else if (act === "toggle") toggleSeen(id);
     else if (act === "choose") { state.choose = id; state.confirmDel = null; state.editDate = null; render(); }
     else if (act === "choose-no") { state.choose = null; render(); }
-    else if (act === "seen-together") { state.editSolo = null; toggleSeen(id, true); }
-    else if (act === "seen-solo") toggleSeen(id, false);
+    else if (act === "seen-together") { state.editSolo = null; toggleSeen(id, true, rwFrom(b)); }
+    else if (act === "seen-solo") toggleSeen(id, false, rwFrom(b));
     else if (act === "del") { state.confirmDel = id; render(); }
     else if (act === "del-no") { state.confirmDel = null; render(); }
     else if (act === "del-yes") removeItem(id);
