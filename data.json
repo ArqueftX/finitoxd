@@ -1616,7 +1616,8 @@
       ],
       "posterBy": {
         "ArqueftX": "posters/hulk-2003-minimal.jpg"
-      }
+      },
+      "anim": "gamma"
     },
     {
       "id": "punisher-2004",
@@ -2194,7 +2195,8 @@
           "value": 4,
           "at": "2026-12-09T23:22:52.550Z"
         }
-      ]
+      ],
+      "anim": "sand"
     },
     {
       "id": "dune-2",
@@ -9902,7 +9904,8 @@
           "Box-office",
           "168,7 millions de dollars"
         ]
-      ]
+      ],
+      "anim": "flowers"
     },
     {
       "id": "iron-man-2008",
@@ -10048,7 +10051,8 @@
           "value": 3.5,
           "at": "2026-12-07T20:04:00.000Z"
         }
-      ]
+      ],
+      "anim": "hud"
     },
     {
       "id": "the-incredible-hulk-2008",
@@ -10193,7 +10197,8 @@
           "value": 3,
           "at": "2026-12-09T22:53:07.241Z"
         }
-      ]
+      ],
+      "anim": "heart"
     },
     {
       "id": "iron-man-2-2010",
@@ -10322,7 +10327,8 @@
           "value": 2.5,
           "at": "2026-12-09T23:12:00.000Z"
         }
-      ]
+      ],
+      "anim": "whips"
     }
   ],
   "shows": {
@@ -10494,7 +10500,8 @@
             "Séries de l'univers DC (DCU)"
           ]
         ]
-      ]
+      ],
+      "anim": "eagle"
     },
     "Creature Commandos": {
       "synopsis": "Les aventures de combattants comprenant un chef humain, un loup-garou, un vampire, le monstre de Frankenstein et une gorgone.",
@@ -10618,7 +10625,8 @@
         "posters/creature-commandos-fiancee.jpg",
         "posters/creature-commandos-frankenstein.jpg",
         "posters/creature-commandos-you-wanted-monsters.jpg"
-      ]
+      ],
+      "anim": "monsters"
     },
     "Lanterns": {
       "synopsis": "Deux flics intergalactiques, la nouvelle recrue John Stewart et le légendaire Hal Jordan, sont confrontés à un sombre mystère sur Terre alors qu’ils enquêtent sur un meurtre au fin fond de l’Amérique.",
@@ -10753,7 +10761,8 @@
         "posters/lanterns-2-hal-uniforme.jpg",
         "posters/lanterns-2-fanart-07cheshirecat.jpg"
       ],
-      "poster": "posters/lanterns-2-are-you-afraid.jpg"
+      "poster": "posters/lanterns-2-are-you-afraid.jpg",
+      "anim": "lantern"
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
