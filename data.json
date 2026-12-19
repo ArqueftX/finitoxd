@@ -2314,7 +2314,8 @@
           "715,2 millions de dollars"
         ]
       ],
-      "anim": "wormride"
+      "anim": "wormride",
+      "poster": "posters/dune-2.jpg"
     },
     {
       "id": "sans-un-bruit-2",
