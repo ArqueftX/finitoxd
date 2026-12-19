@@ -621,6 +621,12 @@ a.pstat span::after { content: " →"; color: var(--finito); }
 }
 .fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
 .wrap { position: relative; z-index: 1; }
+body.fx-view .wrap { opacity: 0; pointer-events: none; }
+.wrap { transition: opacity .45s ease; }
+.fx-back { display: none; position: fixed; right: 18px; bottom: 18px; z-index: 5; font: inherit; font-family: var(--mono); font-size: 13px; color: var(--ink); background: rgba(18,16,22,0.72); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; backdrop-filter: blur(4px); }
+.fx-back:hover, .fx-back:focus-visible { border-color: var(--finito); }
+body.fx-view .fx-back { display: block; }
+.fx-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0,0,0,0.65); }
 .fx-toggle { justify-self: start; font: inherit; font-family: var(--mono); font-size: 12px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
 .fx-toggle:hover, .fx-toggle:focus-visible { color: var(--ink); border-color: var(--acc); }
@@ -2121,7 +2127,9 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     $("main").innerHTML = '<div class="home"><section class="panel journal-page" style="--acc:' + acc + '">' +
       '<header class="panel-head"><a class="back" href="' + (tab ? '#' + esc(tab.id) : '#accueil') + '">← ' + esc(tab ? tab.name : 'Accueil') + '</a>' +
       '<span class="kicker">' + (series ? 'Série' : 'Film') + '</span>' +
-      (fxTheme && !reducedMotion() ? '<button type="button" class="fx-toggle" data-act="fx-toggle" aria-pressed="' + !animOff() + '">' + (animOff() ? '✦ Activer l\'animation' : '✦ Couper l\'animation') + '</button>' : '') +
+      (fxTheme && !reducedMotion() ? '<div class="fx-btns">' +
+        (animOff() ? '' : '<button type="button" class="fx-toggle" data-act="fx-view" title="Masque la fiche pour regarder l\'animation (Échap pour revenir)">⤢ Voir l\'animation</button>') +
+        '<button type="button" class="fx-toggle" data-act="fx-toggle" aria-pressed="' + !animOff() + '">' + (animOff() ? '✦ Activer l\'animation' : '✦ Couper l\'animation') + '</button></div>' : '') +
       '</header>' +
       '<div class="fiche"><div class="fiche-side">' + poster + hint + '</div><div class="fiche-main">' +
       '<div><h2 class="ftitle">' + esc(title) + '</h2>' + (vo ? '<p class="fvo">' + esc(vo) + '</p>' : '') + '<p class="fvo" style="font-style:normal">' + esc(meta) + '</p></div>' +
@@ -2139,6 +2147,17 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   var ANIM_KEY = "wpf-anim-off";
   function animOff() { try { return localStorage.getItem(ANIM_KEY) === "1"; } catch (e) { return false; } }
   function setAnimOff(v) { try { if (v) localStorage.setItem(ANIM_KEY, "1"); else localStorage.removeItem(ANIM_KEY); } catch (e) {} }
+  function fxView(on) {
+    var bt = document.getElementById("fx-back");
+    if (!bt) {
+      bt = document.createElement("button"); bt.type = "button"; bt.id = "fx-back"; bt.className = "fx-back";
+      bt.textContent = "← Revenir à la fiche"; bt.addEventListener("click", function () { fxView(false); });
+      document.body.appendChild(bt);
+    }
+    document.body.classList.toggle("fx-view", !!on && !!FX.cv);
+    if (on && FX.cv) bt.focus();
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("fx-view")) fxView(false); });
   function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
   var FX = { theme: null, raf: 0, cv: null, ctx: null, w: 0, h: 0, t0: 0, st: null };
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -2147,7 +2166,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     FX.raf = 0; FX.theme = null; FX.st = null;
     if (FX.cv && FX.cv.parentNode) FX.cv.parentNode.removeChild(FX.cv);
     FX.cv = null; FX.ctx = null;
-    document.body.classList.remove("fx-on");
+    document.body.classList.remove("fx-on", "fx-view");
   }
   function fxResize() {
     if (!FX.cv) return;
@@ -3563,6 +3582,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       return;
     }
     if (b && b.getAttribute("data-act") === "fx-toggle") { setAnimOff(!animOff()); render(); return; }
+    if (b && b.getAttribute("data-act") === "fx-view") { fxView(true); return; }
     if (b && b.getAttribute("data-act") === "rename") { openGh(true); return; }
     if (b && (b.getAttribute("data-act") === "poster-edit" || b.getAttribute("data-act") === "poster")) {
       e.preventDefault();   // dans un <summary> : ne pas replier la série
