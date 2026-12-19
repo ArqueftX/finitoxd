@@ -2412,183 +2412,263 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         }
       }
     },
-    // Dune : Deuxième Partie — un ver géant des sables (création originale) qui jaillit, chevauché par un cavalier.
-    // Cycle de 26 s : le sable frémit, grondement, jaillissement, traversée, plongée, retombée du sable.
+    // Dune : Deuxième Partie — scène originale : un ver géant des sables (création maison) jaillit en arche,
+    // retombe dans une onde de choc, puis file dans le désert. Un cavalier qui l'attendait sur un rocher saute sur
+    // son dos, le chevauche, puis bondit à terre quand le ver replonge. Le sens change à chaque passage.
     wormride: {
       init: function (s, w, h) {
-        s.p = []; s.d = []; s.g = [];
-        for (var i = 0; i < 140; i++) s.g.push({ x: rnd(0, w), y: rnd(0, h), v: rnd(40, 140), r: rnd(0.6, 1.8), spice: Math.random() < 0.07, ph: rnd(0, 6.28) });
-        // nuage de poussière pré-dessiné
+        s.p = []; s.d = []; s.rings = []; s.motes = [];
+        s.g = []; for (var i = 0; i < 160; i++) s.g.push({ x: rnd(0, w), y: rnd(0, h), v: rnd(40, 150), r: rnd(0.6, 1.8), ph: rnd(0, 6.28) });
+        s.stars = []; for (var k = 0; k < 90; k++) s.stars.push({ x: Math.random(), y: Math.random() * 0.5, r: rnd(0.4, 1.3), ph: rnd(0, 6.28) });
         var sp = document.createElement("canvas"); sp.width = sp.height = 128;
         var sc = sp.getContext("2d"), rg = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
-        rg.addColorStop(0, "rgba(214,160,104,0.55)"); rg.addColorStop(0.5, "rgba(190,130,80,0.22)"); rg.addColorStop(1, "rgba(190,130,80,0)");
+        rg.addColorStop(0, "rgba(220,165,108,0.6)"); rg.addColorStop(0.5, "rgba(190,130,80,0.24)"); rg.addColorStop(1, "rgba(190,130,80,0)");
         sc.fillStyle = rg; sc.fillRect(0, 0, 128, 128); s.sprite = sp;
-        // taches de la peau, fixes pour chaque anneau
-        s.spots = []; for (var k = 0; k < 60; k++) { var a = []; for (var j = 0; j < 5; j++) a.push([rnd(-0.6, 0.6), rnd(-0.9, -0.1), rnd(0.6, 1.8)]); s.spots.push(a); }
-        s.cycle = -1;
+        s.spots = []; for (var q = 0; q < 80; q++) { var a = []; for (var j = 0; j < 5; j++) a.push([rnd(-0.5, 0.5), rnd(-0.85, -0.05), rnd(0.6, 1.8)]); s.spots.push(a); }
+        s.cyc = -1; s.T0 = 0; s.shake = 0; s.flash = 0;
       },
-      smooth: function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+      // chemin de la tête : approche souterraine, arche de jaillissement, retombée, course en surface, plongée
+      build: function (s, w, h) {
+        var gy = h * 0.86, R = Math.max(16, Math.min(h * 0.075, w * 0.05, 80)), sp = R * 0.42;
+        var N = Math.min(70, Math.max(30, Math.round(w * 0.95 / sp)));
+        var x0 = w * 0.07, x1 = w * 0.93, H = Math.min(h * 0.5, R * 6.2), v = Math.max(w / 7, 150), tb = 5;
+        var pts = [], P = function (x, y) { pts.push([x, y]); };
+        var line = function (a, b) { var n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (var k = 1; k <= n; k++) P(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); };
+        var bez = function (p0, p1, p2, p3) { for (var k = 1; k <= 160; k++) { var t = k / 160, u = 1 - t; P(u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]); } };
+        var A = [x0 - v * tb - R, gy + 1.3 * R], B = [x0 - R, gy + 1.3 * R];
+        P(A[0], A[1]); line(A, B);
+        var apex = [x0 + 2.4 * R, gy - H], land = [x0 + 8 * R, gy - 0.6 * R];
+        bez(B, [x0 - 0.1 * R, gy + 0.4 * R], [x0 + 0.3 * R, gy - H], apex);
+        bez(apex, [x0 + 4.6 * R, gy - H], [x0 + 5.6 * R, gy - 0.7 * R], land);
+        var mark = { land: pts.length - 1 };
+        var dx0 = x1 - 2 * R, yy = function (x) { return gy - 0.6 * R + Math.sin((x - land[0]) / (4.5 * R)) * 0.22 * R; };
+        for (var x = land[0] + 3; x <= dx0; x += 3) P(x, yy(x));
+        mark.dive = pts.length - 1;
+        var D = [dx0, yy(dx0)], E = [x1 + 2.4 * R, gy + 2.6 * R];
+        bez(D, [x1 - 0.6 * R, D[1]], [x1 + 0.6 * R, gy + 0.5 * R], E);
+        mark.under = pts.length - 1;
+        line(E, [E[0] + N * sp + 600, E[1]]);
+        // rééchantillonnage à pas constant
+        var ds = 2, U = [pts[0]], acc = 0, cum = [0];
+        for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        var sm = {}; for (var m in mark) sm[m] = cum[mark[m]];
+        var j = 0; for (var sv = ds; sv < cum[cum.length - 1]; sv += ds) {
+          while (cum[j + 1] < sv) j++;
+          var f = (sv - cum[j]) / (cum[j + 1] - cum[j] || 1);
+          U.push([pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f]);
+        }
+        s.path = U; s.ds = ds; s.sm = sm;
+        s.G = { gy: gy, R: R, sp: sp, N: N, x0: x0, x1: x1, H: H, v: v, tb: tb, xr: x0 + 10.5 * R, K: 9 };
+        s.len = (sm.under + N * sp) / v + 5;
+        s.pw = w; s.ph = h;
+      },
+      at: function (s, sv) {
+        var U = s.path, n = U.length - 1, f = sv / s.ds, i = Math.max(0, Math.min(n - 1, Math.floor(f))), k = Math.max(0, Math.min(1, f - i));
+        var a = U[i], b = U[i + 1], i0 = Math.max(0, i - 2), i1 = Math.min(n, i + 3);
+        var tx = U[i1][0] - U[i0][0], ty = U[i1][1] - U[i0][1], tl = Math.hypot(tx, ty) || 1;
+        return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, tx: tx / tl, ty: ty / tl };
+      },
+      burst: function (s, x, y, n, power) {
+        for (var e = 0; e < n; e++) { var an = rnd(-2.9, -0.25); s.p.push({ x: x + rnd(-s.G.R, s.G.R), y: y, vx: Math.cos(an) * rnd(80, 420) * power, vy: Math.sin(an) * rnd(160, 620) * power, l: rnd(1, 2.4), a: 0, r: rnd(1.2, 3.4) }); }
+        for (var d = 0; d < 14; d++) s.d.push({ x: x + rnd(-2, 2) * s.G.R, y: y - rnd(0, 1.5) * s.G.R, s: rnd(1.4, 3) * s.G.R, g: rnd(1, 2) * s.G.R, l: rnd(3, 5.5), a: 0, vx: rnd(-25, 25) });
+        s.rings.push({ x: x, a: 0 });
+      },
+      rider: function (c, x, y, rot, hh, T, pose, al) {
+        if (al <= 0) return;
+        c.save(); c.globalAlpha = al; c.translate(x, y); c.rotate(rot);
+        var ink = "rgba(24,15,11,0.96)"; c.strokeStyle = ink; c.fillStyle = ink; c.lineCap = "round"; c.lineJoin = "round";
+        var fl = T * 7.5, wind = pose === "jump" ? 1.6 : 1;
+        // cape
+        c.fillStyle = "rgba(58,36,26,0.94)"; c.beginPath(); c.moveTo(0, -hh * 0.82);
+        for (var k = 0; k <= 7; k++) { var u = k / 7; c.lineTo(-hh * (0.08 + u * 0.8 * wind), -hh * (0.82 - u * 0.4) + Math.sin(fl + u * 4.2) * hh * 0.08 * u); }
+        for (var m = 7; m >= 0; m--) { var u2 = m / 7; c.lineTo(-hh * (0.05 + u2 * 0.62 * wind), -hh * (0.42 - u2 * 0.12) + Math.sin(fl + u2 * 4.2 + 0.9) * hh * 0.07 * u2); }
+        c.closePath(); c.fill(); c.fillStyle = ink;
+        c.lineWidth = hh * 0.09; c.beginPath();
+        if (pose === "ride") { c.moveTo(-hh * 0.2, 0); c.lineTo(-hh * 0.02, -hh * 0.45); c.lineTo(hh * 0.22, 0); }
+        else if (pose === "jump") { c.moveTo(-hh * 0.16, -hh * 0.12); c.lineTo(-hh * 0.02, -hh * 0.45); c.lineTo(hh * 0.2, -hh * 0.2); c.lineTo(hh * 0.12, 0); }
+        else { c.moveTo(-hh * 0.1, 0); c.lineTo(-hh * 0.01, -hh * 0.45); c.lineTo(hh * 0.09, 0); }
+        c.stroke();
+        c.lineWidth = hh * 0.14; c.beginPath(); c.moveTo(-hh * 0.01, -hh * 0.45); c.lineTo(hh * 0.02, -hh * 0.85); c.stroke();
+        c.beginPath(); c.arc(hh * 0.04, -hh * 0.97, hh * 0.1, 0, 6.28); c.fill();
+        c.beginPath(); c.moveTo(-hh * 0.09, -hh * 1.0); c.lineTo(hh * 0.04, -hh * 1.12); c.lineTo(hh * 0.12, -hh * 0.95); c.fill();
+        c.lineWidth = hh * 0.07; c.beginPath();
+        if (pose === "ride") { c.moveTo(hh * 0.02, -hh * 0.78); c.lineTo(hh * 0.3, -hh * 0.62); }
+        else if (pose === "jump") { c.moveTo(hh * 0.02, -hh * 0.8); c.lineTo(hh * 0.22, -hh * 1.12); c.moveTo(hh * 0.0, -hh * 0.8); c.lineTo(-hh * 0.2, -hh * 1.05); }
+        else { c.moveTo(hh * 0.02, -hh * 0.8); c.lineTo(hh * 0.1, -hh * 0.5); }
+        c.stroke(); c.restore();
+      },
       frame: function (c, s, w, h, T, dt) {
-        var self = this, CY = 26, t = T % CY, cyc = Math.floor(T / CY);
-        if (cyc !== s.cycle) { s.cycle = cyc; s.p = []; s.d = []; }
-        var dir = cyc % 2 ? -1 : 1;
-        var gy = h * 0.87, R = Math.max(22, Math.min(92, h * 0.085)), sp = R * 0.42, N = Math.min(72, Math.round(w * 1.25 / sp));
-        var x0 = w * 0.14, x1 = w * 0.9, burst = 8, v = Math.max(w / 5, 180);
-        var hx = x0 + v * (t - burst);
-        // intensité du grondement (secousse)
-        var rumble = t < 5 ? 0 : t < burst ? (t - 5) / 3 * 0.6 : (hx - (N * sp) < x1 + R * 3 ? 1 : Math.max(0, 1 - (t - (burst + (x1 - x0 + N * sp + R * 3) / v)) / 2));
+        var self = this;
+        if (!s.path || s.pw !== w || s.ph !== h) { this.build(s, w, h); s.T0 = T; s.cyc++; s.rid = { mode: "rock", t: 0 }; s.p = []; s.d = []; s.rings = []; }
+        var tc = T - s.T0;
+        if (tc > s.len) { s.T0 = T; tc = 0; s.cyc++; s.rid = { mode: "rock", t: 0 }; s.rings = []; s.lastHead = null; }
+        var G = s.G, gy = G.gy, R = G.R, sp = G.sp, N = G.N, dir = s.cyc % 2 ? -1 : 1;
+        var sh = G.v * tc;
+        s.shake = Math.max(0, s.shake - dt * 1.6); s.flash = Math.max(0, s.flash - dt * 1.8);
+        // grondement pendant l'approche
+        var trem = tc > 2.2 && tc < G.tb + 0.4 ? (tc - 2.2) / (G.tb - 2.2) : 0;
+        var sk = Math.max(s.shake, trem * 0.5, sh - N * sp < s.sm.under && tc > G.tb ? 0.35 : 0);
         c.save();
         if (dir < 0) { c.translate(w, 0); c.scale(-1, 1); }
-        if (rumble > 0.05) c.translate(rnd(-1.6, 1.6) * rumble, rnd(-1.2, 1.2) * rumble);
-        // ciel : lueur de l'horizon et deux lunes
-        var sky = c.createLinearGradient(0, h * 0.35, 0, gy);
-        sky.addColorStop(0, "rgba(230,120,60,0)"); sky.addColorStop(1, "rgba(230,120,60,0.20)");
-        c.fillStyle = sky; c.fillRect(0, h * 0.35, w, gy - h * 0.35);
-        var mo = c.createRadialGradient(w * 0.83, h * 0.6, 0, w * 0.83, h * 0.6, R * 1.6);
-        mo.addColorStop(0, "rgba(250,232,205,0.12)"); mo.addColorStop(0.45, "rgba(250,232,205,0.07)"); mo.addColorStop(0.5, "rgba(250,232,205,0.03)"); mo.addColorStop(1, "rgba(250,232,205,0)");
-        c.fillStyle = mo; c.beginPath(); c.arc(w * 0.83, h * 0.6, R * 1.6, 0, 6.28); c.fill();
-        // dunes du fond
-        [[0.74, "rgba(150,88,52,0.22)", 260, 0.04], [0.8, "rgba(176,104,60,0.30)", 190, 0.07]].forEach(function (L) {
+        if (sk > 0.02) c.translate(rnd(-2.2, 2.2) * sk, rnd(-1.6, 1.6) * sk);
+        // ciel du soir et étoiles
+        var sky = c.createLinearGradient(0, 0, 0, gy);
+        sky.addColorStop(0, "rgba(20,14,26,0)"); sky.addColorStop(0.55, "rgba(120,52,34,0.12)"); sky.addColorStop(1, "rgba(240,132,64,0.30)");
+        c.fillStyle = sky; c.fillRect(0, 0, w, gy);
+        s.stars.forEach(function (st) { c.fillStyle = "rgba(255,240,220," + (0.25 + 0.25 * Math.sin(T * 1.7 + st.ph)) + ")"; c.fillRect(st.x * w, st.y * h, st.r, st.r); });
+        // grand soleil couchant
+        var sx = w * 0.7, sy = gy - h * 0.06, sr = Math.min(h * 0.2, w * 0.22);
+        var sg = c.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 2.4);
+        sg.addColorStop(0, "rgba(255,170,80,0.32)"); sg.addColorStop(0.42, "rgba(255,120,50,0.12)"); sg.addColorStop(1, "rgba(255,120,50,0)");
+        c.fillStyle = sg; c.fillRect(sx - sr * 2.4, sy - sr * 2.4, sr * 4.8, sr * 4.8);
+        c.fillStyle = "rgba(255,186,96,0.42)"; c.beginPath(); c.arc(sx, sy, sr, 0, 6.28); c.fill();
+        // dunes lointaines
+        [[0.71, "rgba(120,66,40,0.55)", 300, 0.03], [0.77, "rgba(152,86,50,0.65)", 210, 0.05], [0.82, "rgba(176,104,60,0.75)", 160, 0.08]].forEach(function (L, li) {
           c.beginPath(); c.moveTo(0, h);
-          for (var x = 0; x <= w + 12; x += 12) c.lineTo(x, h * L[0] + Math.sin(x / L[2] + T * L[3]) * 14 + Math.sin(x / (L[2] * 0.37)) * 5);
+          for (var x = 0; x <= w + 12; x += 12) c.lineTo(x, h * L[0] + Math.sin(x / L[2] + T * L[3] + li) * 12 + Math.sin(x / (L[2] * 0.37) + li) * 5);
           c.lineTo(w, h); c.closePath(); c.fillStyle = L[1]; c.fill();
-        });
-        // le sable frémit là où le ver va jaillir
-        var thumpOn = t > 3 && t < burst + 0.15;
-        if (thumpOn) {
-          var tx = x0 + R * 0.4, beat = t % 0.85;
-          for (var q = 0; q < 3; q++) {
-            var rr = ((t + q * 0.85) % 2.55) / 2.55;
-            c.strokeStyle = "rgba(240,190,130," + (0.45 * (1 - rr)) + ")"; c.lineWidth = 1.5;
-            c.beginPath(); c.ellipse(tx, gy, 8 + rr * R * 4, 2 + rr * R * 0.7, 0, 0, 6.28); c.stroke();
+          if (li === 0) {
+            // un petit ver au loin, qui ondule sur l'horizon
+            var wx = ((T * 22) % (w + 400)) - 200;
+            c.strokeStyle = "rgba(70,40,26,0.6)"; c.lineWidth = Math.max(2, R * 0.1); c.beginPath();
+            for (var q = 0; q < 26; q++) { var xx = wx - q * R * 0.14, base = h * L[0] + Math.sin(xx / L[2] + T * L[3]) * 12; c[q ? "lineTo" : "moveTo"](xx, base - 2 - Math.max(0, Math.sin(q * 0.38 - T * 2)) * R * 0.22); }
+            c.stroke();
+            c.globalAlpha = 0.35; c.drawImage(s.sprite, wx - R * 4, h * L[0] - R * 0.9, R * 3.5, R * 1.3); c.globalAlpha = 1;
           }
-        }
-        // anneaux du ver (calculés de la queue vers la tête)
+        });
+        // poussière en suspension
+        s.d = s.d.filter(function (d) { d.a += dt; return d.a < d.l; });
+        s.d.forEach(function (d) { var k = d.a / d.l, z = d.s + d.g * k * 2; d.x += d.vx * dt; d.y -= 8 * dt; c.globalAlpha = 0.95 * (1 - k) * Math.min(1, d.a * 3); c.drawImage(s.sprite, d.x - z, d.y - z * 0.7, z * 2, z * 1.4); });
+        c.globalAlpha = 1;
+        // le rocher du cavalier
+        var xr = G.xr, rt = gy - 2.3 * R;
+        c.fillStyle = "rgb(62,38,26)"; c.beginPath();
+        c.moveTo(xr - 2.6 * R, gy + 4); c.lineTo(xr - 1.6 * R, gy - 1.2 * R); c.lineTo(xr - 0.9 * R, rt - 0.1 * R); c.lineTo(xr + 0.5 * R, rt); c.lineTo(xr + 0.9 * R, gy - 1.5 * R); c.lineTo(xr + 1.9 * R, gy - 0.7 * R); c.lineTo(xr + 2.4 * R, gy + 4); c.closePath(); c.fill();
+        c.strokeStyle = "rgba(240,170,100,0.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(xr - 1.6 * R, gy - 1.2 * R); c.lineTo(xr - 0.9 * R, rt - 0.1 * R); c.lineTo(xr + 0.5 * R, rt); c.stroke();
+        // anneaux du ver le long du chemin
         var seg = [];
         for (var i = 0; i < N; i++) {
-          var x = hx - i * sp;
-          var rise = self.smooth(-R * 1.5, R * 2.5, x - x0), dive = 1 - self.smooth(-R * 2.5, R * 1.5, x - x1);
-          var f = rise * dive;
-          var r = R * (i < 4 ? 0.86 + 0.04 * i : 1 - 0.55 * Math.pow(i / N, 1.5)) * (i > N - 8 ? Math.max(0.15, (N - i) / 8) : 1);
-          var lift = R * (0.5 + 2.1 * Math.exp(-i / 3.8)) + Math.sin(i * 0.3 - T * 2.4) * R * 0.14 * (i > 3);
-          var tail = i > N - 10 ? (i - (N - 10)) / 10 : 0;
-          var cy = gy - (f * lift * (1 - tail) + (1 - f * (1 - tail)) * -r * 1.3);
-          seg.push({ x: x, y: cy, r: r, f: f });
+          var sv = sh - i * sp; if (sv < 0) break;
+          var P = self.at(s, sv), r = R * (i < 4 ? 0.88 + 0.03 * i : 1 - 0.5 * Math.pow(i / N, 1.5)) * (i > N - 8 ? Math.max(0.15, (N - i) / 8) : 1);
+          seg.push({ x: P.x, y: P.y, tx: P.tx, ty: P.ty, r: r, s: sv });
         }
-        // sable projeté aux points d'émergence et de plongée, et le long du corps
-        if (s.p.length < 1100) seg.forEach(function (g, i) {
-          if (g.x < -50 || g.x > w + 50) return;
-          if (g.f > 0.04 && g.f < 0.96 && Math.random() < 0.9) for (var e = 0; e < 3; e++)
-            s.p.push({ x: g.x + rnd(-g.r, g.r), y: gy, vx: rnd(-90, 90) + (i < 3 ? 60 : 0), vy: rnd(-300, -100) * (i < 3 ? 1.8 : 1) * R / 60, l: rnd(0.8, 1.6), a: 0, r: rnd(1, 2.6) });
-          else if (g.f >= 0.96 && Math.random() < 0.12) s.p.push({ x: g.x + rnd(-sp, sp), y: gy - 2, vx: rnd(-40, 40), vy: rnd(-120, -40), l: rnd(0.5, 1.1), a: 0, r: rnd(0.8, 2) });
-          if (g.f > 0.04 && Math.random() < (g.f < 0.96 ? 0.45 : 0.05) && s.d.length < 110) s.d.push({ x: g.x + rnd(-R, R), y: gy - rnd(0, R * 0.8), s: rnd(R * 1.2, R * 2.6), g: rnd(R * 0.6, R * 1.4), l: rnd(2.5, 4.5), a: 0, vx: rnd(-10, 25) });
-        });
-        // poussière derrière
-        s.d = s.d.filter(function (d) { d.a += dt; return d.a < d.l; });
-        s.d.forEach(function (d) {
-          var k = d.a / d.l, sz = d.s + d.g * k * 2; d.x += d.vx * dt;
-          c.globalAlpha = 0.9 * (1 - k) * Math.min(1, d.a * 3);
-          c.drawImage(s.sprite, d.x - sz, d.y - sz * 0.7, sz * 2, sz * 1.4);
-        });
-        c.globalAlpha = 1;
-        // corps : un tube continu, puis les anneaux, puis la tête
-        var vis = seg.filter(function (g) { return g.x > -R * 3 && g.x < w + R * 3 && g.y - g.r < gy + 6; });
-        if (vis.length > 1) {
-          var tg = c.createLinearGradient(0, gy - R * 2.9, 0, gy + R * 0.4);
-          tg.addColorStop(0, "#e6b67e"); tg.addColorStop(0.35, "#b87b46"); tg.addColorStop(0.7, "#6d4528"); tg.addColorStop(1, "#2e1c12");
+        // jaillissement et retombée : explosions de sable
+        var H0 = seg[0];
+        if (H0) {
+          if (s.lastHead && s.lastHead.y > gy && H0.y <= gy) { self.burst(s, H0.x, gy, 260, 1.3); s.shake = 1.3; s.flash = 0.6; }
+          if (s.lastHead && s.lastHead.s < s.sm.land && H0.s >= s.sm.land) { self.burst(s, H0.x, gy, 320, 1.1); s.shake = 1.6; s.flash = 0.8; }
+          s.lastHead = { y: H0.y, s: H0.s };
+        }
+        for (var e2 = 0; e2 + 1 < seg.length; e2++) {
+          var A1 = seg[e2], B1 = seg[e2 + 1];
+          if ((A1.y - gy) * (B1.y - gy) < 0 && s.p.length < 1500) {
+            var cx = A1.x + (B1.x - A1.x) * (gy - A1.y) / (B1.y - A1.y);
+            for (var n2 = 0; n2 < 5; n2++) s.p.push({ x: cx + rnd(-R, R), y: gy, vx: rnd(-140, 140), vy: rnd(-380, -120) * R / 60, l: rnd(0.9, 1.8), a: 0, r: rnd(1, 3) });
+            if (Math.random() < 0.4 && s.d.length < 140) s.d.push({ x: cx + rnd(-R, R), y: gy - rnd(0, R), s: rnd(1.2, 2.6) * R, g: rnd(0.6, 1.4) * R, l: rnd(2.5, 4.5), a: 0, vx: rnd(-15, 25) });
+          }
+        }
+        // corps : tube continu suivant la courbe
+        if (seg.length > 1) {
+          var tg = c.createLinearGradient(0, gy - G.H - R, 0, gy + R);
+          tg.addColorStop(0, "#efc088"); tg.addColorStop(0.45, "#c48650"); tg.addColorStop(0.8, "#7a4d2c"); tg.addColorStop(1, "#311d12");
           c.fillStyle = tg; c.beginPath();
-          vis.forEach(function (g, k) { c[k ? "lineTo" : "moveTo"](g.x, g.y - g.r); });
-          for (var b2 = vis.length - 1; b2 >= 0; b2--) c.lineTo(vis[b2].x, vis[b2].y + vis[b2].r);
+          seg.forEach(function (g, k) { c[k ? "lineTo" : "moveTo"](g.x + g.ty * g.r, g.y - g.tx * g.r); });
+          for (var b2 = seg.length - 1; b2 >= 0; b2--) c.lineTo(seg[b2].x - seg[b2].ty * seg[b2].r, seg[b2].y + seg[b2].tx * seg[b2].r);
           c.closePath(); c.fill();
-          c.strokeStyle = "rgba(255,228,185,0.35)"; c.lineWidth = Math.max(1.5, R * 0.04); c.beginPath();
-          vis.forEach(function (g, k) { c[k ? "lineTo" : "moveTo"](g.x, g.y - g.r * 0.92); }); c.stroke();
-        }
-        for (var j = N - 1; j >= 1; j--) {
-          var g = seg[j]; if (g.x < -R * 2 || g.x > w + R * 2 || g.y - g.r > gy + 4) continue;
-          c.strokeStyle = "rgba(42,24,14,0.5)"; c.lineWidth = sp * 0.2;
-          c.beginPath(); c.ellipse(g.x, g.y, sp * 0.38, g.r * 0.97, 0, -1.5, 1.5); c.stroke();
-          c.strokeStyle = "rgba(255,222,175,0.22)"; c.lineWidth = sp * 0.08;
-          c.beginPath(); c.ellipse(g.x + sp * 0.16, g.y, sp * 0.36, g.r * 0.9, 0, -1.4, 1.1); c.stroke();
-          c.fillStyle = "rgba(58,34,20,0.32)";
-          s.spots[j % 60].forEach(function (q) { c.beginPath(); c.arc(g.x + q[0] * sp, g.y + q[1] * g.r, q[2] * sp * 0.07 + 0.6, 0, 6.28); c.fill(); });
-        }
-        // tête dressée, gueule ronde et couronne de dents
-        var H0 = seg[0], H2 = seg[2];
-        if (H0.y - H0.r < gy + 4 && H0.x > -R * 3 && H0.x < w + R * 3) {
-          var ang = Math.atan2(H0.y - H2.y, H0.x - H2.x), open = 0.72 + 0.28 * Math.sin(T * 2.6);
-          c.save(); c.translate(H0.x, H0.y); c.rotate(ang);
-          c.fillStyle = "#b07440"; c.beginPath(); c.ellipse(0, 0, sp * 1.1, H0.r * 1.02, 0, -1.57, 1.57); c.fill();
-          c.fillStyle = "#4a2d1b"; c.beginPath(); c.ellipse(sp * 0.95, 0, R * 0.3, H0.r * 1.0, 0, 0, 6.28); c.fill();
-          var mg = c.createRadialGradient(sp * 1.0, 0, 0, sp * 1.0, 0, H0.r * 0.82 * open);
-          mg.addColorStop(0, "rgba(255,190,110,0.95)"); mg.addColorStop(0.3, "rgba(175,55,25,0.95)"); mg.addColorStop(1, "rgba(22,9,6,1)");
-          c.fillStyle = mg; c.beginPath(); c.ellipse(sp * 1.0, 0, R * 0.22, H0.r * 0.82 * open, 0, 0, 6.28); c.fill();
+          c.strokeStyle = "rgba(255,230,190,0.4)"; c.lineWidth = Math.max(1.5, R * 0.04); c.beginPath();
+          seg.forEach(function (g, k) { c[k ? "lineTo" : "moveTo"](g.x + g.ty * g.r * 0.9, g.y - g.tx * g.r * 0.9); }); c.stroke();
+          for (var j = seg.length - 1; j >= 1; j--) {
+            var g = seg[j]; if (g.x < -R * 2 || g.x > w + R * 2) continue;
+            var an = Math.atan2(g.ty, g.tx);
+            c.strokeStyle = "rgba(40,22,13,0.5)"; c.lineWidth = sp * 0.2;
+            c.beginPath(); c.ellipse(g.x, g.y, sp * 0.38, g.r * 0.97, an, -1.5, 1.5); c.stroke();
+            c.strokeStyle = "rgba(255,222,175,0.2)"; c.lineWidth = sp * 0.08;
+            c.beginPath(); c.ellipse(g.x + g.tx * sp * 0.16, g.y + g.ty * sp * 0.16, sp * 0.36, g.r * 0.9, an, -1.4, 1.1); c.stroke();
+            c.fillStyle = "rgba(58,34,20,0.3)";
+            s.spots[j % 80].forEach(function (q) { var ox = q[0] * sp, oy = q[1] * g.r; c.beginPath(); c.arc(g.x + ox * g.tx - oy * g.ty, g.y + ox * g.ty + oy * g.tx, q[2] * sp * 0.07 + 0.6, 0, 6.28); c.fill(); });
+          }
+          // tête : collerette, gueule rougeoyante, couronne de dents
+          var hd = seg[0], ang = Math.atan2(hd.ty, hd.tx), open = 0.7 + 0.3 * Math.sin(T * 2.6);
+          c.save(); c.translate(hd.x, hd.y); c.rotate(ang);
+          c.fillStyle = "#b8794a"; c.beginPath(); c.ellipse(0, 0, sp * 1.1, hd.r * 1.04, 0, -1.57, 1.57); c.fill();
+          c.fillStyle = "#4a2c1a"; c.beginPath(); c.ellipse(sp * 0.95, 0, R * 0.32, hd.r * 1.02, 0, 0, 6.28); c.fill();
+          var mg = c.createRadialGradient(sp, 0, 0, sp, 0, hd.r * 0.84 * open);
+          mg.addColorStop(0, "rgba(255,200,120,1)"); mg.addColorStop(0.3, "rgba(190,60,24,0.95)"); mg.addColorStop(1, "rgba(20,8,5,1)");
+          c.fillStyle = mg; c.beginPath(); c.ellipse(sp, 0, R * 0.23, hd.r * 0.84 * open, 0, 0, 6.28); c.fill();
           c.fillStyle = "rgba(246,232,208,0.95)";
-          for (var tt = 0; tt < 22; tt++) {
-            var an = tt / 22 * 6.283, ex = Math.cos(an) * R * 0.22, ey = Math.sin(an) * H0.r * 0.82 * open;
-            c.beginPath(); c.moveTo(sp + ex, ey); c.lineTo(sp + ex * 0.62 + R * 0.04, ey * 0.62); c.lineTo(sp + ex * 0.92, ey * 0.86 + 2); c.fill();
+          for (var tt = 0; tt < 24; tt++) {
+            var a2 = tt / 24 * 6.283, ex = Math.cos(a2) * R * 0.23, ey = Math.sin(a2) * hd.r * 0.84 * open;
+            c.beginPath(); c.moveTo(sp + ex, ey); c.lineTo(sp + ex * 0.6 + R * 0.04, ey * 0.6); c.lineTo(sp + ex * 0.92, ey * 0.86 + 2); c.fill();
           }
           c.restore();
+          // lueur de la gueule
+          if (hd.y < gy) { var hg = c.createRadialGradient(hd.x + hd.tx * sp, hd.y + hd.ty * sp, 0, hd.x + hd.tx * sp, hd.y + hd.ty * sp, R * 2.2); hg.addColorStop(0, "rgba(255,140,60,0.22)"); hg.addColorStop(1, "rgba(255,140,60,0)"); c.fillStyle = hg; c.fillRect(hd.x - R * 3, hd.y - R * 3, R * 6, R * 6); }
         }
-        // le cavalier, debout sur le dos, cordes tendues vers l'avant
-        var RK = seg[11], HK = seg[6];
-        if (RK.f > 0.6 && RK.x > -R && RK.x < w + R) {
-          var al = Math.min(1, (RK.f - 0.6) / 0.3), fy = RK.y - RK.r * 0.95, hh = R * 1.05, lean = -0.24;
-          c.save(); c.globalAlpha = al; c.translate(RK.x, fy); c.rotate(lean);
-          var ink = "rgba(28,18,14,0.95)";
-          c.strokeStyle = ink; c.lineCap = "round";
-          // jambes écartées
-          c.lineWidth = hh * 0.09; c.beginPath(); c.moveTo(-hh * 0.18, 0); c.lineTo(-hh * 0.02, -hh * 0.45); c.lineTo(hh * 0.2, 0); c.stroke();
-          // cape qui claque au vent
-          var fl = T * 7;
-          c.fillStyle = "rgba(60,38,28,0.92)"; c.beginPath(); c.moveTo(-hh * 0.02, -hh * 0.82);
-          for (var cc = 0; cc <= 6; cc++) { var u = cc / 6; c.lineTo(-hh * (0.1 + u * 0.75), -hh * (0.82 - u * 0.35) + Math.sin(fl + u * 4) * hh * 0.07 * u); }
-          for (var cd = 6; cd >= 0; cd--) { var u2 = cd / 6; c.lineTo(-hh * (0.06 + u2 * 0.6), -hh * (0.45 - u2 * 0.12) + Math.sin(fl + u2 * 4 + 0.8) * hh * 0.06 * u2); }
-          c.closePath(); c.fill();
-          // buste, tête capuchée
-          c.lineWidth = hh * 0.14; c.beginPath(); c.moveTo(-hh * 0.02, -hh * 0.45); c.lineTo(hh * 0.02, -hh * 0.85); c.stroke();
-          c.fillStyle = ink; c.beginPath(); c.arc(hh * 0.04, -hh * 0.97, hh * 0.1, 0, 6.28); c.fill();
-          c.beginPath(); c.moveTo(-hh * 0.08, -hh * 1.0); c.lineTo(hh * 0.04, -hh * 1.11); c.lineTo(hh * 0.12, -hh * 0.95); c.fill();
-          // bras tendus
-          c.lineWidth = hh * 0.07; c.beginPath(); c.moveTo(hh * 0.02, -hh * 0.78); c.lineTo(hh * 0.28, -hh * 0.62); c.stroke();
-          c.restore();
-          // cordes jusqu'aux crochets plantés devant
-          var hand = { x: RK.x + hh * 0.28 * Math.cos(lean) + hh * 0.62 * Math.sin(lean), y: fy - hh * 0.62 * Math.cos(lean) + hh * 0.28 * Math.sin(lean) };
-          c.globalAlpha = al; c.strokeStyle = "rgba(30,20,14,0.9)"; c.lineWidth = 1.4;
-          [[0, -0.85], [sp * 0.6, -0.55]].forEach(function (o) {
-            var ax = HK.x + o[0], ay = HK.y + HK.r * o[1];
-            c.beginPath(); c.moveTo(hand.x, hand.y); c.quadraticCurveTo((hand.x + ax) / 2, Math.min(hand.y, ay) - 4 + Math.sin(T * 9) * 2, ax, ay); c.stroke();
+        // le cavalier : attend sur le rocher, saute sur le ver, le chevauche, bondit à terre à la plongée
+        var rd = s.rid, hh = R * 1.05, SK = seg[G.K];
+        if (rd.mode === "rock" && SK && SK.s > s.sm.land && SK.x >= xr - R * 0.6) { rd.mode = "hop"; rd.t = 0; rd.fx = xr; rd.fy = rt; }
+        if (rd.mode === "ride" && SK && SK.s >= s.sm.dive - R * 0.4) { rd.mode = "off"; rd.t = 0; rd.fx = SK.x; rd.fy = SK.y - SK.r * 0.95; rd.lx = SK.x + 1.8 * R; rd.ly = gy + (h - gy) * 0.5; }
+        rd.t += dt;
+        var ropes = null, land = false, fade = Math.min(1, Math.max(0, (s.len - tc) / 1.5));
+        if (rd.mode === "rock") self.rider(c, xr - 0.1 * R, rt, 0, hh, T, "stand", Math.min(1, tc * 2));
+        else if (rd.mode === "hop" && SK) {
+          var k1 = Math.min(1, rd.t / 0.6), tx2 = SK.x, ty2 = SK.y - SK.r * 0.95;
+          self.rider(c, rd.fx + (tx2 - rd.fx) * k1, rd.fy + (ty2 - rd.fy) * k1 - Math.sin(k1 * 3.14) * R * 1.4, 0, hh, T, "jump", 1);
+          if (k1 >= 1) rd.mode = "ride";
+        } else if (rd.mode === "ride" && SK) {
+          var fy = SK.y - SK.r * 0.95, lean = -0.25; self.rider(c, SK.x, fy, lean, hh, T, "ride", 1);
+          ropes = { x: SK.x + hh * 0.3 * Math.cos(lean) + hh * 0.62 * Math.sin(lean), y: fy - hh * 0.62 * Math.cos(lean) + hh * 0.3 * Math.sin(lean) };
+        } else if (rd.mode === "off") {
+          var k2 = Math.min(1, rd.t / 0.75);
+          if (k2 < 1) self.rider(c, rd.fx + (rd.lx - rd.fx) * k2, rd.fy + (rd.ly - rd.fy) * k2 - Math.sin(k2 * 3.14) * R * 1.8, 0.4 * k2, hh * (1 + 0.15 * k2), T, "jump", 1);
+          else land = true;
+        }
+        if (ropes && seg[G.K - 4]) {
+          var HK = seg[G.K - 4]; c.strokeStyle = "rgba(30,20,14,0.9)"; c.lineWidth = 1.5;
+          [[0, -0.9], [sp * 0.6, -0.6]].forEach(function (o) {
+            var ax = HK.x + HK.ty * HK.r * -o[1] + HK.tx * o[0], ay = HK.y - HK.tx * HK.r * -o[1] + HK.ty * o[0];
+            c.beginPath(); c.moveTo(ropes.x, ropes.y); c.quadraticCurveTo((ropes.x + ax) / 2, Math.min(ropes.y, ay) - 4 + Math.sin(T * 9) * 2, ax, ay); c.stroke();
             c.fillStyle = "rgba(30,20,14,0.9)"; c.fillRect(ax - 1.5, ay - 6, 3, 8);
           });
-          c.globalAlpha = 1;
         }
-        // sable du premier plan (recouvre le bas du ver), avec la bosse qui approche avant le jaillissement
-        var bumpX = t < 5 ? -999 : t < burst ? x0 - (1 - (t - 5) / 3) * w * 0.35 : -999;
+        // sable du premier plan, avec la bosse du ver qui approche sous la surface
+        var bumpX = H0 && H0.y > gy && H0.s < s.sm.land ? H0.x : -1e9, bumpA = R * 0.42 * Math.min(1, trem * 1.5 + 0.2);
+        var surf = function (x) { return gy + Math.sin(x / 140 + T * 0.2) * 3 - (bumpX > -1e8 ? bumpA * Math.exp(-Math.pow((x - bumpX) / (R * 2.4), 2)) : 0); };
         var fg = c.createLinearGradient(0, gy - 10, 0, h);
-        fg.addColorStop(0, "rgb(196,128,74)"); fg.addColorStop(0.3, "rgb(132,80,46)"); fg.addColorStop(1, "rgb(52,32,22)");
+        fg.addColorStop(0, "rgb(200,132,76)"); fg.addColorStop(0.3, "rgb(134,80,46)"); fg.addColorStop(1, "rgb(50,30,20)");
         c.fillStyle = fg; c.beginPath(); c.moveTo(0, h);
-        for (var xx = 0; xx <= w + 10; xx += 10) {
-          var bump = bumpX > -900 ? R * 0.45 * Math.exp(-Math.pow((xx - bumpX) / (R * 2.2), 2)) : 0;
-          c.lineTo(xx, gy + Math.sin(xx / 140 + T * 0.2) * 3 - bump);
-        }
+        for (var xx2 = 0; xx2 <= w + 10; xx2 += 10) c.lineTo(xx2, surf(xx2));
         c.lineTo(w, h); c.closePath(); c.fill();
-        c.strokeStyle = "rgba(255,215,160,0.25)"; c.lineWidth = 1; c.beginPath();
-        for (var xs = 0; xs <= w + 10; xs += 10) { var bp = bumpX > -900 ? R * 0.45 * Math.exp(-Math.pow((xs - bumpX) / (R * 2.2), 2)) : 0; c[xs ? "lineTo" : "moveTo"](xs, gy + Math.sin(xs / 140 + T * 0.2) * 3 - bp); }
-        c.stroke();
+        c.strokeStyle = "rgba(255,215,160,0.3)"; c.lineWidth = 1; c.beginPath();
+        for (var xs = 0; xs <= w + 10; xs += 10) c[xs ? "lineTo" : "moveTo"](xs, surf(xs)); c.stroke();
+        if (bumpX > -1e8 && Math.random() < 0.9) for (var bb = 0; bb < 2; bb++) s.p.push({ x: bumpX + rnd(-R * 1.5, R * 1.5), y: gy - 2, vx: rnd(-30, 30), vy: rnd(-140, -40), l: rnd(0.4, 0.8), a: 0, r: rnd(0.8, 1.8) });
+        // ondes de choc
+        s.rings = s.rings.filter(function (q) { q.a += dt; return q.a < 1.4; });
+        s.rings.forEach(function (q) { var k3 = q.a / 1.4; c.strokeStyle = "rgba(255,220,170," + (0.6 * (1 - k3)) + ")"; c.lineWidth = 3 * (1 - k3) + 1; c.beginPath(); c.ellipse(q.x, gy + 4, R * (1 + 9 * k3), R * (0.18 + 1.2 * k3) * 0.5, 0, 0, 6.28); c.stroke(); });
         // gerbes de sable
         s.p = s.p.filter(function (p) { p.a += dt; return p.a < p.l; });
         s.p.forEach(function (p) {
-          p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-          if (p.y > gy + 6) { p.y = gy + 6; p.vy *= -0.15; p.vx *= 0.6; }
-          c.fillStyle = "rgba(226,170,110," + (0.85 * (1 - p.a / p.l)) + ")"; c.fillRect(p.x, p.y, p.r, p.r);
+          p.vy += 520 * dt; p.vx *= 0.995; p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.y > gy + 8) { p.y = gy + 8; p.vy *= -0.12; p.vx *= 0.5; }
+          c.fillStyle = "rgba(232,176,114," + (0.9 * (1 - p.a / p.l)) + ")"; c.fillRect(p.x, p.y, p.r, p.r);
         });
-        // vent de sable et grains d'épice
+        // le cavalier à terre, au premier plan, qui regarde le ver disparaître
+        if (land) self.rider(c, rd.lx, rd.ly, 0, hh * 1.15, T, "stand", fade);
+        // vent de sable et lueurs d'épice
         s.g.forEach(function (p) {
-          p.x += p.v * dt * (1 + rumble * 0.6); p.y += Math.sin(T * 2 + p.ph) * 0.3;
+          p.x += p.v * dt * (1 + sk * 0.8); p.y += Math.sin(T * 2 + p.ph) * 0.3;
           if (p.x > w + 5) { p.x = -5; p.y = rnd(0, h); }
-          c.fillStyle = p.spice ? "rgba(110,180,255," + (0.35 + 0.3 * Math.sin(T * 4 + p.ph)) + ")" : "rgba(230,175,115,0.35)";
-          c.fillRect(p.x, p.y, p.r * (p.spice ? 1.5 : 2.4), p.r);
+          c.fillStyle = "rgba(232,178,118,0.32)"; c.fillRect(p.x, p.y, p.r * 2.4, p.r);
+        });
+        if (seg.length > 6 && s.motes.length < 70 && Math.random() < 0.5) { var mm = seg[(Math.random() * seg.length) | 0]; if (mm.y < gy + 2 && mm.y > gy - R * 2) s.motes.push({ x: mm.x, y: gy - rnd(0, R), vx: rnd(-10, 10), vy: rnd(-40, -15), l: rnd(2, 4), a: 0, ph: rnd(0, 6.28) }); }
+        s.motes = s.motes.filter(function (m2) { m2.a += dt; return m2.a < m2.l; });
+        s.motes.forEach(function (m2) {
+          m2.x += (m2.vx + Math.sin(T * 2 + m2.ph) * 12) * dt; m2.y += m2.vy * dt; var k4 = m2.a / m2.l;
+          c.fillStyle = "rgba(120,190,255," + (0.8 * Math.sin(k4 * 3.14)) + ")"; c.shadowColor = "rgba(90,170,255,1)"; c.shadowBlur = 8;
+          c.beginPath(); c.arc(m2.x, m2.y, 1.8, 0, 6.28); c.fill(); c.shadowBlur = 0;
         });
         c.restore();
+        if (s.flash > 0.01) { c.fillStyle = "rgba(255,196,130," + (0.28 * s.flash) + ")"; c.fillRect(0, 0, w, h); }
       }
     },
     // Creature Commandos : chauves-souris et éclairs, façon film de monstres
