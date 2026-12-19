@@ -621,6 +621,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
 }
 .fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
 .wrap { position: relative; z-index: 1; }
+body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0,0,0,0.65); }
 .fx-toggle { justify-self: start; font: inherit; font-family: var(--mono); font-size: 12px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
 .fx-toggle:hover, .fx-toggle:focus-visible { color: var(--ink); border-color: var(--acc); }
 @media (prefers-reduced-motion: reduce) {
@@ -2146,6 +2147,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     FX.raf = 0; FX.theme = null; FX.st = null;
     if (FX.cv && FX.cv.parentNode) FX.cv.parentNode.removeChild(FX.cv);
     FX.cv = null; FX.ctx = null;
+    document.body.classList.remove("fx-on");
   }
   function fxResize() {
     if (!FX.cv) return;
@@ -2163,6 +2165,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
     cv.className = "fx-layer"; cv.setAttribute("aria-hidden", "true");
     document.body.insertBefore(cv, document.body.firstChild);
     FX.cv = cv; FX.ctx = cv.getContext("2d"); FX.theme = theme; fxResize();
+    document.body.classList.add("fx-on");
     FX.st = {}; FX_THEMES[theme].init(FX.st, FX.w, FX.h);
     FX.t0 = performance.now();
     var last = FX.t0;
@@ -2388,6 +2391,185 @@ a.pstat span::after { content: " →"; color: var(--finito); }
           c.fillStyle = "rgba(240,180,40,0.9)"; c.beginPath(); c.moveTo(28, 0); c.lineTo(36, 3); c.lineTo(28, 5); c.fill();
           c.restore();
         }
+      }
+    },
+    // Dune : Deuxième Partie — un ver géant des sables (création originale) qui jaillit, chevauché par un cavalier.
+    // Cycle de 26 s : le sable frémit, grondement, jaillissement, traversée, plongée, retombée du sable.
+    wormride: {
+      init: function (s, w, h) {
+        s.p = []; s.d = []; s.g = [];
+        for (var i = 0; i < 140; i++) s.g.push({ x: rnd(0, w), y: rnd(0, h), v: rnd(40, 140), r: rnd(0.6, 1.8), spice: Math.random() < 0.07, ph: rnd(0, 6.28) });
+        // nuage de poussière pré-dessiné
+        var sp = document.createElement("canvas"); sp.width = sp.height = 128;
+        var sc = sp.getContext("2d"), rg = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
+        rg.addColorStop(0, "rgba(214,160,104,0.55)"); rg.addColorStop(0.5, "rgba(190,130,80,0.22)"); rg.addColorStop(1, "rgba(190,130,80,0)");
+        sc.fillStyle = rg; sc.fillRect(0, 0, 128, 128); s.sprite = sp;
+        // taches de la peau, fixes pour chaque anneau
+        s.spots = []; for (var k = 0; k < 60; k++) { var a = []; for (var j = 0; j < 5; j++) a.push([rnd(-0.6, 0.6), rnd(-0.9, -0.1), rnd(0.6, 1.8)]); s.spots.push(a); }
+        s.cycle = -1;
+      },
+      smooth: function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+      frame: function (c, s, w, h, T, dt) {
+        var self = this, CY = 26, t = T % CY, cyc = Math.floor(T / CY);
+        if (cyc !== s.cycle) { s.cycle = cyc; s.p = []; s.d = []; }
+        var dir = cyc % 2 ? -1 : 1;
+        var gy = h * 0.87, R = Math.max(22, Math.min(92, h * 0.085)), sp = R * 0.42, N = Math.min(72, Math.round(w * 1.25 / sp));
+        var x0 = w * 0.14, x1 = w * 0.9, burst = 8, v = Math.max(w / 5, 180);
+        var hx = x0 + v * (t - burst);
+        // intensité du grondement (secousse)
+        var rumble = t < 5 ? 0 : t < burst ? (t - 5) / 3 * 0.6 : (hx - (N * sp) < x1 + R * 3 ? 1 : Math.max(0, 1 - (t - (burst + (x1 - x0 + N * sp + R * 3) / v)) / 2));
+        c.save();
+        if (dir < 0) { c.translate(w, 0); c.scale(-1, 1); }
+        if (rumble > 0.05) c.translate(rnd(-1.6, 1.6) * rumble, rnd(-1.2, 1.2) * rumble);
+        // ciel : lueur de l'horizon et deux lunes
+        var sky = c.createLinearGradient(0, h * 0.35, 0, gy);
+        sky.addColorStop(0, "rgba(230,120,60,0)"); sky.addColorStop(1, "rgba(230,120,60,0.20)");
+        c.fillStyle = sky; c.fillRect(0, h * 0.35, w, gy - h * 0.35);
+        var mo = c.createRadialGradient(w * 0.83, h * 0.6, 0, w * 0.83, h * 0.6, R * 1.6);
+        mo.addColorStop(0, "rgba(250,232,205,0.12)"); mo.addColorStop(0.45, "rgba(250,232,205,0.07)"); mo.addColorStop(0.5, "rgba(250,232,205,0.03)"); mo.addColorStop(1, "rgba(250,232,205,0)");
+        c.fillStyle = mo; c.beginPath(); c.arc(w * 0.83, h * 0.6, R * 1.6, 0, 6.28); c.fill();
+        // dunes du fond
+        [[0.74, "rgba(150,88,52,0.22)", 260, 0.04], [0.8, "rgba(176,104,60,0.30)", 190, 0.07]].forEach(function (L) {
+          c.beginPath(); c.moveTo(0, h);
+          for (var x = 0; x <= w + 12; x += 12) c.lineTo(x, h * L[0] + Math.sin(x / L[2] + T * L[3]) * 14 + Math.sin(x / (L[2] * 0.37)) * 5);
+          c.lineTo(w, h); c.closePath(); c.fillStyle = L[1]; c.fill();
+        });
+        // le sable frémit là où le ver va jaillir
+        var thumpOn = t > 3 && t < burst + 0.15;
+        if (thumpOn) {
+          var tx = x0 + R * 0.4, beat = t % 0.85;
+          for (var q = 0; q < 3; q++) {
+            var rr = ((t + q * 0.85) % 2.55) / 2.55;
+            c.strokeStyle = "rgba(240,190,130," + (0.45 * (1 - rr)) + ")"; c.lineWidth = 1.5;
+            c.beginPath(); c.ellipse(tx, gy, 8 + rr * R * 4, 2 + rr * R * 0.7, 0, 0, 6.28); c.stroke();
+          }
+        }
+        // anneaux du ver (calculés de la queue vers la tête)
+        var seg = [];
+        for (var i = 0; i < N; i++) {
+          var x = hx - i * sp;
+          var rise = self.smooth(-R * 1.5, R * 2.5, x - x0), dive = 1 - self.smooth(-R * 2.5, R * 1.5, x - x1);
+          var f = rise * dive;
+          var r = R * (i < 4 ? 0.86 + 0.04 * i : 1 - 0.55 * Math.pow(i / N, 1.5)) * (i > N - 8 ? Math.max(0.15, (N - i) / 8) : 1);
+          var lift = R * (0.5 + 2.1 * Math.exp(-i / 3.8)) + Math.sin(i * 0.3 - T * 2.4) * R * 0.14 * (i > 3);
+          var tail = i > N - 10 ? (i - (N - 10)) / 10 : 0;
+          var cy = gy - (f * lift * (1 - tail) + (1 - f * (1 - tail)) * -r * 1.3);
+          seg.push({ x: x, y: cy, r: r, f: f });
+        }
+        // sable projeté aux points d'émergence et de plongée, et le long du corps
+        if (s.p.length < 1100) seg.forEach(function (g, i) {
+          if (g.x < -50 || g.x > w + 50) return;
+          if (g.f > 0.04 && g.f < 0.96 && Math.random() < 0.9) for (var e = 0; e < 3; e++)
+            s.p.push({ x: g.x + rnd(-g.r, g.r), y: gy, vx: rnd(-90, 90) + (i < 3 ? 60 : 0), vy: rnd(-300, -100) * (i < 3 ? 1.8 : 1) * R / 60, l: rnd(0.8, 1.6), a: 0, r: rnd(1, 2.6) });
+          else if (g.f >= 0.96 && Math.random() < 0.12) s.p.push({ x: g.x + rnd(-sp, sp), y: gy - 2, vx: rnd(-40, 40), vy: rnd(-120, -40), l: rnd(0.5, 1.1), a: 0, r: rnd(0.8, 2) });
+          if (g.f > 0.04 && Math.random() < (g.f < 0.96 ? 0.45 : 0.05) && s.d.length < 110) s.d.push({ x: g.x + rnd(-R, R), y: gy - rnd(0, R * 0.8), s: rnd(R * 1.2, R * 2.6), g: rnd(R * 0.6, R * 1.4), l: rnd(2.5, 4.5), a: 0, vx: rnd(-10, 25) });
+        });
+        // poussière derrière
+        s.d = s.d.filter(function (d) { d.a += dt; return d.a < d.l; });
+        s.d.forEach(function (d) {
+          var k = d.a / d.l, sz = d.s + d.g * k * 2; d.x += d.vx * dt;
+          c.globalAlpha = 0.9 * (1 - k) * Math.min(1, d.a * 3);
+          c.drawImage(s.sprite, d.x - sz, d.y - sz * 0.7, sz * 2, sz * 1.4);
+        });
+        c.globalAlpha = 1;
+        // corps : un tube continu, puis les anneaux, puis la tête
+        var vis = seg.filter(function (g) { return g.x > -R * 3 && g.x < w + R * 3 && g.y - g.r < gy + 6; });
+        if (vis.length > 1) {
+          var tg = c.createLinearGradient(0, gy - R * 2.9, 0, gy + R * 0.4);
+          tg.addColorStop(0, "#e6b67e"); tg.addColorStop(0.35, "#b87b46"); tg.addColorStop(0.7, "#6d4528"); tg.addColorStop(1, "#2e1c12");
+          c.fillStyle = tg; c.beginPath();
+          vis.forEach(function (g, k) { c[k ? "lineTo" : "moveTo"](g.x, g.y - g.r); });
+          for (var b2 = vis.length - 1; b2 >= 0; b2--) c.lineTo(vis[b2].x, vis[b2].y + vis[b2].r);
+          c.closePath(); c.fill();
+          c.strokeStyle = "rgba(255,228,185,0.35)"; c.lineWidth = Math.max(1.5, R * 0.04); c.beginPath();
+          vis.forEach(function (g, k) { c[k ? "lineTo" : "moveTo"](g.x, g.y - g.r * 0.92); }); c.stroke();
+        }
+        for (var j = N - 1; j >= 1; j--) {
+          var g = seg[j]; if (g.x < -R * 2 || g.x > w + R * 2 || g.y - g.r > gy + 4) continue;
+          c.strokeStyle = "rgba(42,24,14,0.5)"; c.lineWidth = sp * 0.2;
+          c.beginPath(); c.ellipse(g.x, g.y, sp * 0.38, g.r * 0.97, 0, -1.5, 1.5); c.stroke();
+          c.strokeStyle = "rgba(255,222,175,0.22)"; c.lineWidth = sp * 0.08;
+          c.beginPath(); c.ellipse(g.x + sp * 0.16, g.y, sp * 0.36, g.r * 0.9, 0, -1.4, 1.1); c.stroke();
+          c.fillStyle = "rgba(58,34,20,0.32)";
+          s.spots[j % 60].forEach(function (q) { c.beginPath(); c.arc(g.x + q[0] * sp, g.y + q[1] * g.r, q[2] * sp * 0.07 + 0.6, 0, 6.28); c.fill(); });
+        }
+        // tête dressée, gueule ronde et couronne de dents
+        var H0 = seg[0], H2 = seg[2];
+        if (H0.y - H0.r < gy + 4 && H0.x > -R * 3 && H0.x < w + R * 3) {
+          var ang = Math.atan2(H0.y - H2.y, H0.x - H2.x), open = 0.72 + 0.28 * Math.sin(T * 2.6);
+          c.save(); c.translate(H0.x, H0.y); c.rotate(ang);
+          c.fillStyle = "#b07440"; c.beginPath(); c.ellipse(0, 0, sp * 1.1, H0.r * 1.02, 0, -1.57, 1.57); c.fill();
+          c.fillStyle = "#4a2d1b"; c.beginPath(); c.ellipse(sp * 0.95, 0, R * 0.3, H0.r * 1.0, 0, 0, 6.28); c.fill();
+          var mg = c.createRadialGradient(sp * 1.0, 0, 0, sp * 1.0, 0, H0.r * 0.82 * open);
+          mg.addColorStop(0, "rgba(255,190,110,0.95)"); mg.addColorStop(0.3, "rgba(175,55,25,0.95)"); mg.addColorStop(1, "rgba(22,9,6,1)");
+          c.fillStyle = mg; c.beginPath(); c.ellipse(sp * 1.0, 0, R * 0.22, H0.r * 0.82 * open, 0, 0, 6.28); c.fill();
+          c.fillStyle = "rgba(246,232,208,0.95)";
+          for (var tt = 0; tt < 22; tt++) {
+            var an = tt / 22 * 6.283, ex = Math.cos(an) * R * 0.22, ey = Math.sin(an) * H0.r * 0.82 * open;
+            c.beginPath(); c.moveTo(sp + ex, ey); c.lineTo(sp + ex * 0.62 + R * 0.04, ey * 0.62); c.lineTo(sp + ex * 0.92, ey * 0.86 + 2); c.fill();
+          }
+          c.restore();
+        }
+        // le cavalier, debout sur le dos, cordes tendues vers l'avant
+        var RK = seg[11], HK = seg[6];
+        if (RK.f > 0.6 && RK.x > -R && RK.x < w + R) {
+          var al = Math.min(1, (RK.f - 0.6) / 0.3), fy = RK.y - RK.r * 0.95, hh = R * 1.05, lean = -0.24;
+          c.save(); c.globalAlpha = al; c.translate(RK.x, fy); c.rotate(lean);
+          var ink = "rgba(28,18,14,0.95)";
+          c.strokeStyle = ink; c.lineCap = "round";
+          // jambes écartées
+          c.lineWidth = hh * 0.09; c.beginPath(); c.moveTo(-hh * 0.18, 0); c.lineTo(-hh * 0.02, -hh * 0.45); c.lineTo(hh * 0.2, 0); c.stroke();
+          // cape qui claque au vent
+          var fl = T * 7;
+          c.fillStyle = "rgba(60,38,28,0.92)"; c.beginPath(); c.moveTo(-hh * 0.02, -hh * 0.82);
+          for (var cc = 0; cc <= 6; cc++) { var u = cc / 6; c.lineTo(-hh * (0.1 + u * 0.75), -hh * (0.82 - u * 0.35) + Math.sin(fl + u * 4) * hh * 0.07 * u); }
+          for (var cd = 6; cd >= 0; cd--) { var u2 = cd / 6; c.lineTo(-hh * (0.06 + u2 * 0.6), -hh * (0.45 - u2 * 0.12) + Math.sin(fl + u2 * 4 + 0.8) * hh * 0.06 * u2); }
+          c.closePath(); c.fill();
+          // buste, tête capuchée
+          c.lineWidth = hh * 0.14; c.beginPath(); c.moveTo(-hh * 0.02, -hh * 0.45); c.lineTo(hh * 0.02, -hh * 0.85); c.stroke();
+          c.fillStyle = ink; c.beginPath(); c.arc(hh * 0.04, -hh * 0.97, hh * 0.1, 0, 6.28); c.fill();
+          c.beginPath(); c.moveTo(-hh * 0.08, -hh * 1.0); c.lineTo(hh * 0.04, -hh * 1.11); c.lineTo(hh * 0.12, -hh * 0.95); c.fill();
+          // bras tendus
+          c.lineWidth = hh * 0.07; c.beginPath(); c.moveTo(hh * 0.02, -hh * 0.78); c.lineTo(hh * 0.28, -hh * 0.62); c.stroke();
+          c.restore();
+          // cordes jusqu'aux crochets plantés devant
+          var hand = { x: RK.x + hh * 0.28 * Math.cos(lean) + hh * 0.62 * Math.sin(lean), y: fy - hh * 0.62 * Math.cos(lean) + hh * 0.28 * Math.sin(lean) };
+          c.globalAlpha = al; c.strokeStyle = "rgba(30,20,14,0.9)"; c.lineWidth = 1.4;
+          [[0, -0.85], [sp * 0.6, -0.55]].forEach(function (o) {
+            var ax = HK.x + o[0], ay = HK.y + HK.r * o[1];
+            c.beginPath(); c.moveTo(hand.x, hand.y); c.quadraticCurveTo((hand.x + ax) / 2, Math.min(hand.y, ay) - 4 + Math.sin(T * 9) * 2, ax, ay); c.stroke();
+            c.fillStyle = "rgba(30,20,14,0.9)"; c.fillRect(ax - 1.5, ay - 6, 3, 8);
+          });
+          c.globalAlpha = 1;
+        }
+        // sable du premier plan (recouvre le bas du ver), avec la bosse qui approche avant le jaillissement
+        var bumpX = t < 5 ? -999 : t < burst ? x0 - (1 - (t - 5) / 3) * w * 0.35 : -999;
+        var fg = c.createLinearGradient(0, gy - 10, 0, h);
+        fg.addColorStop(0, "rgb(196,128,74)"); fg.addColorStop(0.3, "rgb(132,80,46)"); fg.addColorStop(1, "rgb(52,32,22)");
+        c.fillStyle = fg; c.beginPath(); c.moveTo(0, h);
+        for (var xx = 0; xx <= w + 10; xx += 10) {
+          var bump = bumpX > -900 ? R * 0.45 * Math.exp(-Math.pow((xx - bumpX) / (R * 2.2), 2)) : 0;
+          c.lineTo(xx, gy + Math.sin(xx / 140 + T * 0.2) * 3 - bump);
+        }
+        c.lineTo(w, h); c.closePath(); c.fill();
+        c.strokeStyle = "rgba(255,215,160,0.25)"; c.lineWidth = 1; c.beginPath();
+        for (var xs = 0; xs <= w + 10; xs += 10) { var bp = bumpX > -900 ? R * 0.45 * Math.exp(-Math.pow((xs - bumpX) / (R * 2.2), 2)) : 0; c[xs ? "lineTo" : "moveTo"](xs, gy + Math.sin(xs / 140 + T * 0.2) * 3 - bp); }
+        c.stroke();
+        // gerbes de sable
+        s.p = s.p.filter(function (p) { p.a += dt; return p.a < p.l; });
+        s.p.forEach(function (p) {
+          p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.y > gy + 6) { p.y = gy + 6; p.vy *= -0.15; p.vx *= 0.6; }
+          c.fillStyle = "rgba(226,170,110," + (0.85 * (1 - p.a / p.l)) + ")"; c.fillRect(p.x, p.y, p.r, p.r);
+        });
+        // vent de sable et grains d'épice
+        s.g.forEach(function (p) {
+          p.x += p.v * dt * (1 + rumble * 0.6); p.y += Math.sin(T * 2 + p.ph) * 0.3;
+          if (p.x > w + 5) { p.x = -5; p.y = rnd(0, h); }
+          c.fillStyle = p.spice ? "rgba(110,180,255," + (0.35 + 0.3 * Math.sin(T * 4 + p.ph)) + ")" : "rgba(230,175,115,0.35)";
+          c.fillRect(p.x, p.y, p.r * (p.spice ? 1.5 : 2.4), p.r);
+        });
+        c.restore();
       }
     },
     // Creature Commandos : chauves-souris et éclairs, façon film de monstres
