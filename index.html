@@ -518,6 +518,9 @@ span.poster.empty { cursor: default; }
 .frate.sm { font-size: 12px; padding: 2px 9px; }
 .fep .rs:has(.frate.sm.has) { grid-template-columns: auto auto; align-items: center; gap: 2px 8px; }
 .fsub { margin: -10px 0 0; font-size: 13.5px; color: var(--muted); }
+.flog { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -4px; }
+.flog .choose, .flog .date-edit { width: 100%; }
+.flog .date-edit { padding: 0; }
 .fchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fchip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; padding: 4px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; }
 .fchip i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -2155,6 +2158,17 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   function ratesInline(list) {
     return list.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ');
   }
+  // Sur la fiche d'un film : le loguer (vu ensemble, en solo, revu) ou changer la date, comme dans la liste
+  function ficheLogHTML(it) {
+    var ms = mySolo(it), html;
+    if (state.editDate === it.id) html = dateEditorHTML(it);
+    else if (state.editSolo === it.id) html = soloEditorHTML(it);
+    else if (it.seen) html = '<button type="button" class="frate" data-act="date-open" data-id="' + esc(it.id) + '">✎ Changer la date ou remettre à voir</button>';
+    else if (ms) html = '<button type="button" class="frate" data-act="solo-open" data-id="' + esc(it.id) + '">✎ Mon visionnage en solo</button>' +
+      '<button type="button" class="frate" data-act="seen-together" data-id="' + esc(it.id) + '">✓ Marquer vu ensemble</button>';
+    else html = seenButtonHTML(it);
+    return '<div class="flog">' + html + '</div>';
+  }
   function seenLine(it) {
     var parts = [];
     if (it.seen) parts.push((it.rewatch ? 'Revu ensemble' : 'Vu ensemble') + (it.seenAt ? ' ' + fmtDate(it.seenAt) : ''));
@@ -2226,7 +2240,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       if (rs0.length) notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(rs0.map(function (r) { return r.value; }))) + '</b><span>Moyenne</span></div>' +
         rs0.map(function (r) { return '<div class="fnote"><b>★ ' + fmtRate(r.value) + '</b><span>' + personLink(r.by) + '</span></div>'; }).join('');
       notesHTML += myRateBtn(rep, "item", "le film");
-      sub = '<p class="fsub">' + esc(seenLine(rep)) + '</p>';
+      sub = '<p class="fsub">' + esc(seenLine(rep)) + '</p>' + (canEdit ? ficheLogHTML(rep) : '');
     }
     var syn = series ? (showSyn(name) || seasonSyn((items[0] || {}).season)) : rep.synopsis;
     var fxTheme = series ? S.anim : rep.anim;
