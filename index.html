@@ -2252,15 +2252,21 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   var ANIM_KEY = "wpf-anim-off";
   function animOff() { try { return localStorage.getItem(ANIM_KEY) === "1"; } catch (e) { return false; } }
   function setAnimOff(v) { try { if (v) localStorage.setItem(ANIM_KEY, "1"); else localStorage.removeItem(ANIM_KEY); } catch (e) {} }
-  function fxView(on) {
+  // Plein écran : l'animation seule. intro = ouverture de la fiche (la fiche apparaît d'elle-même à la fin de l'animation)
+  function fxView(on, intro) {
     var bt = document.getElementById("fx-back");
     if (!bt) {
       bt = document.createElement("button"); bt.type = "button"; bt.id = "fx-back"; bt.className = "fx-back";
-      bt.textContent = "← Revenir à la fiche"; bt.addEventListener("click", function () { fxView(false); });
+      bt.addEventListener("click", function () { fxView(false); });
       document.body.appendChild(bt);
     }
+    bt.textContent = intro ? "Voir la fiche →" : "← Revenir à la fiche";
+    FX.intro = !!(on && intro && FX.cv);
+    var wrap = document.querySelector(".wrap");
+    if (intro && on && wrap) { wrap.style.transition = "none"; }
     document.body.classList.toggle("fx-view", !!on && !!FX.cv);
-    if (on && FX.cv) bt.focus();
+    if (intro && on && wrap) { void wrap.offsetWidth; wrap.style.transition = ""; }
+    if (on && FX.cv) { try { bt.focus({ preventScroll: true }); } catch (e) { bt.focus(); } }
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("fx-view")) fxView(false); });
   function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
@@ -2292,14 +2298,25 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     document.body.classList.add("fx-on");
     FX.st = {}; FX_THEMES[theme].init(FX.st, FX.w, FX.h);
     FX.t0 = performance.now();
-    var last = FX.t0;
+    var last = FX.t0, lastTc = null, gen = FX.gen = (FX.gen || 0) + 1;
+    // à l'ouverture de la fiche, l'animation passe d'abord en plein écran ; la fiche revient à la fin du premier tour
+    window.scrollTo(0, 0);
+    fxView(true, true);
     function loop(now) {
-      if (!FX.cv) return;
+      if (!FX.cv || FX.gen !== gen) return;
       FX.raf = requestAnimationFrame(loop);
       if (document.hidden) { last = now; return; }
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       FX.ctx.clearRect(0, 0, FX.w, FX.h);
-      FX_THEMES[FX.theme].frame(FX.ctx, FX.st, FX.w, FX.h, (now - FX.t0) / 1000, dt);
+      var TH = FX_THEMES[FX.theme];
+      TH.frame(FX.ctx, FX.st, FX.w, FX.h, (now - FX.t0) / 1000, dt);
+      if (FX.intro) {
+        // fin du premier tour : juste avant le fondu de la boucle (L ou len), au retour à zéro, ou après 8 s pour les animations sans fin
+        var tcn = FX.st && typeof FX.st.tc === "number" ? FX.st.tc : null, Lc = TH.L || (FX.st && FX.st.len) || 0, end = false;
+        if (tcn !== null) { if (Lc && tcn >= Lc - 1.2) end = true; if (lastTc !== null && tcn < lastTc - 1) end = true; lastTc = tcn; }
+        else if ((now - FX.t0) / 1000 > 8) end = true;
+        if (end) fxView(false);
+      }
     }
     FX.raf = requestAnimationFrame(loop);
   }
