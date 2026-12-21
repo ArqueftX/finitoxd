@@ -10331,6 +10331,14 @@
       "synopsis": "Le monde sait désormais que l'inventeur milliardaire Tony Stark et le super-héros Iron Man ne font qu'un. Malgré la pression du gouvernement, de la presse et du public pour qu'il partage sa technologie avec l'armée, Tony n'est pas disposé à divulguer les secrets de son armure, redoutant que l'information atterrisse dans de mauvaises mains. Avec Pepper Potts et James \"Rhodey\" Rhodes à ses côtés, Tony va forger de nouvelles alliances et affronter de nouvelles forces toutes-puissantes...",
       "details": [
         [
+          "Genre",
+          [
+            "Super-héros",
+            "Action",
+            "Science-fiction"
+          ]
+        ],
+        [
           "Réalisation",
           "Jon Favreau"
         ],
@@ -10385,6 +10393,7 @@
           "Sortie",
           [
             "26 avril 2010 (El Capitan Theatre)",
+            "28 avril 2010 (France)",
             "7 mai 2010 (États-Unis)"
           ]
         ],
@@ -10440,7 +10449,7 @@
           "at": "2026-12-09T23:12:00.000Z"
         }
       ],
-      "anim": "whips"
+      "anim": "ironman2"
     }
   ],
   "shows": {
