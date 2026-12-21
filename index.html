@@ -518,10 +518,40 @@ span.poster.empty { cursor: default; }
 .frate.sm { font-size: 12px; padding: 2px 9px; }
 .fep .rs:has(.frate.sm.has) { grid-template-columns: auto auto; align-items: center; gap: 2px 8px; }
 .fsub { margin: -10px 0 0; font-size: 13.5px; color: var(--muted); }
-.finfo { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14.5px; }
-.finfo dt { color: var(--muted); }
-.finfo dd { margin: 0; overflow-wrap: anywhere; }
-.finfo dd ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fchip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; padding: 4px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; }
+.fchip i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.fchip.g { border-color: color-mix(in oklab, var(--acc, var(--finito)) 55%, var(--line)); color: color-mix(in oklab, var(--acc, var(--finito)) 70%, var(--ink)); }
+.finfo2 { display: grid; gap: 12px; max-width: 900px; }
+.fcrew { display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(0, 2fr); gap: 12px; }
+.fcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.fcard .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fcard.lead { border-color: color-mix(in oklab, var(--acc, var(--finito)) 45%, var(--line)); background: linear-gradient(160deg, color-mix(in oklab, var(--acc, var(--finito)) 14%, var(--surface)), var(--surface) 70%); }
+.fcard.lead b { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; }
+.fcard.lead .from { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.fcard.cast .names { display: flex; flex-wrap: wrap; gap: 6px; }
+.fcard.cast .nm { font-size: 14px; padding: 4px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+.fcard.cast .nm.top { font-weight: 600; border-color: color-mix(in oklab, var(--acc, var(--finito)) 40%, var(--line)); }
+.fcard.money { gap: 10px; }
+.mrow { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.mrow .bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.mrow .bar i { display: block; height: 100%; border-radius: inherit; background: color-mix(in oklab, var(--muted) 70%, transparent); }
+.mrow.box .bar i { background: linear-gradient(90deg, color-mix(in oklab, var(--acc, var(--finito)) 60%, transparent), var(--acc, var(--finito))); }
+.mrow b { font-family: var(--mono); font-size: 14px; min-width: 7ch; text-align: right; }
+.mrow .lbl { white-space: nowrap; }
+.fcard .ratio { margin: 0; font-size: 13.5px; color: var(--muted); }
+.fcard .ratio b { color: var(--ink); }
+.ftech { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0; }
+.ftech > summary { cursor: pointer; list-style: none; padding: 12px 16px; font-family: var(--mono); font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.ftech > summary::-webkit-details-marker { display: none; }
+.ftech > summary::before { content: "▸"; color: var(--acc, var(--finito)); transition: transform .2s; }
+.ftech[open] > summary::before { transform: rotate(90deg); }
+.ftech > summary span { margin-left: auto; font-size: 11.5px; opacity: .8; }
+.ftech > summary:hover, .ftech > summary:focus-visible { color: var(--ink); }
+.ftech dl { margin: 0; padding: 4px 16px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px 22px; }
+.ftech dl > div { min-width: 0; }
+.ftech dt { font-family: var(--mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ftech dd { margin: 3px 0 0; font-size: 14px; overflow-wrap: anywhere; line-height: 1.45; }
 .fseason { display: grid; gap: 8px; }
 .fseason > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .fseason > header h3 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; }
@@ -540,8 +570,8 @@ span.poster.empty { cursor: default; }
 @media (max-width: 760px) {
   .fiche { grid-template-columns: 1fr; }
   .fiche-side { position: static; max-width: 260px; margin: 0 auto; width: 100%; }
-  .finfo { grid-template-columns: 1fr; gap: 2px 0; }
-  .finfo dt { margin-top: 8px; }
+  .fcrew { grid-template-columns: 1fr; }
+  .mrow { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
   .fep { grid-template-columns: 36px minmax(0, 1fr); }
   .fep .rs { grid-column: 2; justify-items: start; }
 }
@@ -2031,12 +2061,87 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   // ---------- Fiche d'une œuvre : affiche, synopsis, notes, infos, épisodes ----------
   function ficheKey(it) { return isSeriesItem(it) ? "s:" + showOf(it) : "f:" + it.id; }
   function ficheHref(it) { return "#fiche-" + encodeURIComponent(ficheKey(it)); }
+  // Fiche d'une œuvre : l'essentiel en vue (repères, réalisation, casting, budget et recettes),
+  // le reste replié dans « Fiche technique ». Marche pour toute fiche donnée sous la forme [libellé, valeur ou liste].
+  function ficheParts(details) {
+    var D = {}, order = [];
+    (Array.isArray(details) ? details : []).forEach(function (d) { if (d && d[0]) { D[d[0]] = d[1]; order.push(d[0]); } });
+    var list = function (v) { return Array.isArray(v) ? v : (v ? [v] : []); };
+    var used = {}, take = function (k) { used[k] = 1; return D[k]; };
+    // durée : « 126 minutes » → « 2 h 06 »
+    var dur = function (v) {
+      var m = /^(\d+)\s*minutes?$/.exec(String(v || "").trim());
+      if (!m) return String(v || "").replace(/minutes?/, "min");
+      var n = +m[1]; return n >= 60 ? Math.floor(n / 60) + " h " + String(n % 60).padStart(2, "0") : n + " min";
+    };
+    var chips = [];
+    list(D["Genre"]).forEach(function (g) { String(g).split(/\s*,\s*/).forEach(function (g2) { if (g2) chips.push({ v: g2.charAt(0).toUpperCase() + g2.slice(1), g: 1 }); }); }); if (D["Genre"]) used["Genre"] = 1;
+    used["Saisons"] = used["Épisodes"] = 1;   // déjà dans l'en-tête de la fiche
+    if (D["Durée"]) chips.push({ l: "Durée", v: dur(take("Durée")) });
+    if (D["Durée des épisodes"]) chips.push({ l: "Épisodes", v: dur(take("Durée des épisodes")) });
+    if (D["Sortie"]) {
+      var so = list(D["Sortie"]), pick = so.filter(function (x) { return /France/.test(x); })[0] || so.filter(function (x) { return /États-Unis/.test(x); })[0] || so[so.length - 1];
+      if (pick) chips.push({ l: "Sortie", v: String(pick).replace(/\s*\(.*\)\s*$/, "") });
+    }
+    if (D["Diffusion"]) {
+      var di = String(take("Diffusion")), yrs = (di.match(/\b(19|20)\d{2}\b/g) || []), plat = di.split(",")[0].trim();
+      chips.push({ l: "Diffusion", v: plat + (yrs.length ? " · " + yrs[0] + (yrs.length > 1 && yrs[yrs.length - 1] !== yrs[0] ? "–" + yrs[yrs.length - 1] : "") : "") });
+    }
+    var leadK = D["Réalisation"] ? "Réalisation" : D["Créée par"] ? "Créée par" : null;
+    var lead = leadK ? { l: leadK, v: list(take(leadK)) } : null;
+    if (lead && D["Showrunner"] && list(D["Showrunner"]).join() === lead.v.join()) { used["Showrunner"] = 1; lead.l += " et showrunner"; }
+    var from = D["D'après"] ? take("D'après") : null;
+    var castK = D["Avec"] ? "Avec" : D["Voix originales"] ? "Voix originales" : null;
+    var cast = castK ? { l: castK, v: list(take(castK)) } : null;
+    // argent : « 585,8 millions de dollars » → 585,8 M$
+    var money = function (v) {
+      var m = /([\d\s.,]+)\s*(millions?|milliards?)/i.exec(String(v || ""));
+      if (!m) return null;
+      var n = parseFloat(m[1].replace(/\s/g, "").replace(",", ".")); if (/milliard/i.test(m[2])) n *= 1000;
+      return isFinite(n) ? n : null;
+    };
+    var bud = D["Budget"] != null ? money(D["Budget"]) : null, box = D["Box-office"] != null ? money(D["Box-office"]) : null;
+    if (bud != null) used["Budget"] = 1; if (box != null) used["Box-office"] = 1;
+    var rest = order.filter(function (k) { return !used[k]; }).map(function (k) { return [k, D[k]]; });
+    return { chips: chips, lead: lead, from: from, cast: cast, bud: bud, box: box, rest: rest };
+  }
+  function fmtM(n) {
+    if (n >= 1000) return (Math.round(n / 100) / 10).toLocaleString("fr-FR") + " Md$";
+    return (Math.round(n * 10) / 10).toLocaleString("fr-FR") + " M$";
+  }
+  function factsHTML(details) {
+    var P = ficheParts(details);
+    if (!P.chips.length) return '';
+    return '<div class="fchips">' + P.chips.map(function (c) {
+      return '<span class="fchip' + (c.g ? ' g' : '') + '">' + (c.l ? '<i>' + esc(c.l) + '</i>' : '') + esc(c.v) + '</span>';
+    }).join('') + '</div>';
+  }
   function infoHTML(details) {
-    if (!Array.isArray(details) || !details.length) return '';
-    return '<dl class="finfo">' + details.map(function (d) {
-      var v = d[1];
-      return '<dt>' + esc(d[0]) + '</dt><dd>' + (Array.isArray(v) ? '<ul>' + v.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : esc(v)) + '</dd>';
-    }).join('') + '</dl>';
+    var P = ficheParts(details);
+    if (!P.lead && !P.cast && P.bud == null && P.box == null && !P.rest.length) return '';
+    var h = '';
+    if (P.lead || P.cast) {
+      h += '<div class="fcrew">';
+      if (P.lead) h += '<div class="fcard lead"><span class="lbl">' + esc(P.lead.l) + '</span><b>' + P.lead.v.map(esc).join('<br>') + '</b>' +
+        (P.from ? '<span class="from">D\'après ' + esc(String(P.from).replace(/^(D'après|d'après)\s*/, "").replace(/^Les personnages/, "les personnages")) + '</span>' : '') + '</div>';
+      if (P.cast) h += '<div class="fcard cast"><span class="lbl">' + esc(P.cast.l) + '</span><div class="names">' +
+        P.cast.v.map(function (n, i) { return '<span class="nm' + (i < 2 ? ' top' : '') + '">' + esc(n) + '</span>'; }).join('') + '</div></div>';
+      h += '</div>';
+    }
+    if (P.bud != null || P.box != null) {
+      var mx = Math.max(P.bud || 0, P.box || 0) || 1;
+      h += '<div class="fcard money">' +
+        (P.bud != null ? '<div class="mrow"><span class="lbl">Budget</span><span class="bar"><i style="width:' + (100 * P.bud / mx).toFixed(1) + '%"></i></span><b>' + fmtM(P.bud) + '</b></div>' : '') +
+        (P.box != null ? '<div class="mrow box"><span class="lbl">Box-office</span><span class="bar"><i style="width:' + (100 * P.box / mx).toFixed(1) + '%"></i></span><b>' + fmtM(P.box) + '</b></div>' : '') +
+        (P.bud && P.box ? '<p class="ratio">' + (P.box >= P.bud ? 'Le film a rapporté <b>' + (Math.round(P.box / P.bud * 10) / 10).toLocaleString("fr-FR") + ' fois</b> son budget en salles.' : 'Le film n\'a pas remboursé son budget en salles (<b>' + Math.round(P.box / P.bud * 100) + ' %</b>).') + '</p>' : '') +
+        '</div>';
+    }
+    if (P.rest.length) {
+      h += '<details class="ftech"><summary>Fiche technique <span>' + P.rest.length + ' rubriques</span></summary><dl>' +
+        P.rest.map(function (d) { var v = d[1]; return '<div><dt>' + esc(d[0]) + '</dt><dd>' + esc(Array.isArray(v) ? v.join(' · ') : v) + '</dd></div>'; }).join('') +
+        '</dl></details>';
+    }
+    return '<div class="finfo2">' + h + '</div>';
   }
   function notesOfPeople(list) {
     var per = {};
@@ -2132,7 +2237,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         '<button type="button" class="fx-toggle" data-act="fx-toggle" aria-pressed="' + !animOff() + '">' + (animOff() ? '✦ Activer l\'animation' : '✦ Couper l\'animation') + '</button></div>' : '') +
       '</header>' +
       '<div class="fiche"><div class="fiche-side">' + poster + hint + '</div><div class="fiche-main">' +
-      '<div><h2 class="ftitle">' + esc(title) + '</h2>' + (vo ? '<p class="fvo">' + esc(vo) + '</p>' : '') + '<p class="fvo" style="font-style:normal">' + esc(meta) + '</p></div>' +
+      '<div><h2 class="ftitle">' + esc(title) + '</h2>' + (vo ? '<p class="fvo">' + esc(vo) + '</p>' : '') + '<p class="fvo" style="font-style:normal">' + esc(meta) + '</p>' + factsHTML(details) + '</div>' +
       (syn ? '<p class="fsyn">' + esc(syn) + '</p>' : '') +
       (notesHTML ? '<div class="fnotes">' + notesHTML + '</div>' : '') + sub +
       infoHTML(details) +
