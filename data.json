@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-13",
+  "exportedAt": "2026-12-21",
   "tabs": [
     {
       "id": "films-du-mois",
@@ -2217,10 +2217,10 @@
       "section": null,
       "note": null,
       "order": 20,
-      "seen": false,
-      "seenAt": null,
+      "seen": true,
+      "seenAt": "2026-12-21",
       "addedAt": "2026-11-21T21:08:17Z",
-      "updatedAt": "2026-11-21T21:08:17Z",
+      "updatedAt": "2026-12-21T19:59:19.869Z",
       "addedBy": "ArqueftX",
       "synopsis": "Dans DUNE : DEUXIÈME PARTIE, Paul Atreides s’unit à Chani et aux Fremen pour mener la révolte contre ceux qui ont anéanti sa famille. Hanté par de sombres prémonitions, il se trouve confronté au plus grand des dilemmes : choisir entre l’amour de sa vie et le destin de l’univers.",
       "details": [
@@ -2315,7 +2315,11 @@
         ]
       ],
       "anim": "wormride",
-      "poster": "posters/dune-2.jpg"
+      "poster": "posters/dune-2.jpg",
+      "seenBy": "ArqueftX",
+      "together": true,
+      "rewatch": null,
+      "markedAt": "2026-12-21T19:59:19.869Z"
     },
     {
       "id": "sans-un-bruit-2",
