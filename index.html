@@ -2512,7 +2512,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   window.__snd = function () { return { SND: SND, sndInit: sndInit, sndStart: sndStart, sndTick: sndTick, FX_THEMES: FX_THEMES }; }; window.__sndAU = AU;
   function sndTick(st) {
     if (!SND.th || !SND.c || !SND.bus || !st) return;
-    var c = SND.c, D = SND.D, tc = typeof st.tc === "number" ? st.tc : 0, now = sndNow();
+    var c = SND.c, D = SND.D, tc = typeof st.stc === "number" ? st.stc : typeof st.tc === "number" ? st.tc : 0, now = sndNow();
     var lv = soundOff() ? 0 : document.body.classList.contains("fx-view") ? 1 : 0.3;
     if (lv !== SND.lv) { SND.m.gain.setTargetAtTime(lv, now, 0.35); SND.lv = lv; }
     if (c.state !== "running" && SND.tn == null) return;
@@ -2626,8 +2626,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         A.lvl("crowd", on(32.4, 34.2) ? 0.06 : on(34.2, 37.5) ? 0.03 : 0, 0.4);
         var e = SND.beds.beam; if (e && on(28.45, 30.2)) e.f.frequency.setTargetAtTime(700 + 600 * Math.random(), now, 0.05);
         if (on(4.35, 5.8) && Math.random() < 0.12) A.shot(now, 0.08);
-        if (on(5.8, 6.55)) { var per = 0.42 - 0.3 * (tc - 5.8) / 0.75, bi = Math.floor((tc - 5.8) / Math.max(0.08, per)); if (bi !== mem.bp) { mem.bp = bi; A.beep(now, 2093, 0.05, 0.05); } }
-        if (on(7.2, 8.7) && Math.floor((tc - 7.2) / 0.9) !== mem.hb) { mem.hb = Math.floor((tc - 7.2) / 0.9); A.heart(now, 0.55); }
+        if (on(5.8, 6.55)) { var iv = 0.55 - 0.47 * Math.min(1, (tc - 5.8) / 0.75); if (!mem.nb || now >= mem.nb || mem.nb - now > 1) { mem.nb = now + iv; A.beep(now, 2093, 0.05, 0.05); } }
+        if (on(7.2, 8.7)) { if (!mem.hbn || now >= mem.hbn || mem.hbn - now > 2) { mem.hbn = now + 0.95; A.heart(now, 0.55); } }
         if (on(7.2, 7.95) && Math.random() < 0.1) A.zap(now, 0.03);
         if (on(12.75, 13.85) && Math.random() < 0.2) { A.shot(now, 0.07); if (Math.random() < 0.5) A.tone(now + 0.02, rnd(2200, 3500), { v: 0.04, r: 0.15, f2: rnd(900, 1500), gl: 0.12, send: 0.3 }); }
         if (on(17.55, 18.8) && Math.random() < 0.12) A.tone(now, rnd(300, 600), { w: "square", v: 0.025, a: 0.02, r: 0.15, f2: rnd(700, 1300), gl: 0.15, lp: 2000 });
@@ -3663,8 +3663,18 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     // pendant que le char explose. Les F-22 dans les nuages. Le toit de Stark Industries : Iron Monger, « appuie sur le bouton »,
     // la colonne de lumière du grand réacteur. Puis la conférence de presse et le titre.
     ironman: {
-      L: 38,
+      L: 90.8,
       init: function (s) { s.pw = 0; s.ph = 0; },
+      // [temps à l'écran, temps du récit] : on s'attarde sur ce qu'il faut voir et lire, les actions gardent leur élan
+      WARP: [[0, 0], [3.0, 0.7], [4.4, 1.62], [5.4, 2.3], [7.0, 2.95], [7.8, 3.4],
+        [11.2, 4.3], [11.9, 4.9], [13.3, 5.45], [13.65, 5.75], [14.0, 5.8], [16.6, 6.55], [17.6, 7.2],
+        [19.4, 7.9], [21.2, 8.6], [23.4, 9.3], [27.4, 10.95], [28.8, 11.4],
+        [31.4, 12.45], [31.6, 12.6], [34.4, 13.6], [36.2, 14.55], [37.2, 15.0], [39.6, 16.4], [40.0, 16.72], [42.4, 17.4],
+        [45.8, 18.75], [47.8, 19.4], [48.4, 19.85], [49.6, 20.15], [51.4, 20.7], [52.2, 21.1], [53.4, 21.5], [54.4, 21.95], [54.8, 22.25], [56.8, 22.6],
+        [59.4, 23.3], [60.4, 23.8], [61.8, 24.35], [62.4, 24.85], [64.4, 25.4],
+        [64.7, 25.65], [66.2, 25.95], [67.2, 26.6], [67.6, 26.95], [69.0, 27.6], [71.4, 28.1], [72.6, 28.45], [73.2, 28.95], [76.0, 30.2], [76.4, 30.45], [78.8, 31.6], [80.4, 32.4],
+        [81.4, 32.85], [85.0, 34.2], [85.3, 34.5], [89.9, 37.1], [90.8, 38]],
+      rate: function (to) { var W = this.WARP; for (var i = 0; i < W.length - 1; i++) if (to < W[i + 1][1]) return (W[i + 1][1] - W[i][1]) / (W[i + 1][0] - W[i][0]); return 1; },
       // on emprunte à Iron Man 2 les personnages, les particules et la caméra
       mix: function () {
         if (this._mx) return; this._mx = 1;
@@ -3710,15 +3720,20 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         v.WS = function () { c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-cam.x, -cam.y); };
         return v;
       },
-      fg: function (c, s, v, T, Po, x, y, S, kind, flip, o, rot) { var oo = { ground: 1 }, q; for (q in o || {}) oo[q] = o[q]; var J = this.fig(c, s, Po, v.X(x), v.Y(y), S * v.k, rot || 0, flip, kind, T, oo), r = {}; for (q in J) r[q] = v.Wd(J[q]); return r; },
+      fg: function (c, s, v, T, Po, x, y, S, kind, flip, o, rot) {
+        var oo = { ground: 1 }, q, ph = x * 3.7 + S * 9; for (q in o || {}) oo[q] = o[q];
+        var P2 = {}; for (q in Po) P2[q] = Po[q]; P2.t += 0.012 * Math.sin(T * 1.6 + ph); P2.hd += 0.03 * Math.sin(T * 0.9 + ph); P2.ua1 += 0.025 * Math.sin(T * 1.3 + ph); P2.ua2 -= 0.025 * Math.sin(T * 1.2 + ph);
+        var J = this.fig(c, s, P2, v.X(x), v.Y(y), S * v.k, rot || 0, flip, kind, T, oo), r = {}; for (q in J) r[q] = v.Wd(J[q]); return r;
+      },
       // ---- véhicules et accessoires (unités du monde, roues en y = 0, vers +x)
-      humvee: function (c, col) {
+      humvee: function (c, col, spin) {
         c.fillStyle = col || "#c2a878"; c.strokeStyle = "#2a241b"; c.lineWidth = 0.006;
         c.beginPath(); c.moveTo(0.46, -0.1); c.lineTo(0.45, -0.2); c.lineTo(0.2, -0.22); c.lineTo(0.12, -0.34); c.lineTo(-0.38, -0.34); c.lineTo(-0.42, -0.2); c.lineTo(-0.46, -0.1); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = "rgba(40,50,60,0.85)"; c.beginPath(); c.moveTo(0.1, -0.32); c.lineTo(0.17, -0.225); c.lineTo(0.0, -0.225); c.lineTo(0.0, -0.32); c.closePath(); c.fill(); c.fillRect(-0.18, -0.32, 0.14, 0.09); c.fillRect(-0.36, -0.32, 0.13, 0.09);
         c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(-0.46, -0.14, 0.92, 0.035); c.fillStyle = "rgba(255,255,255,0.2)"; c.fillRect(-0.38, -0.34, 0.5, 0.008);
         c.fillStyle = "#3a352c"; c.fillRect(-0.22, -0.39, 0.12, 0.05); c.fillRect(-0.12, -0.375, 0.16, 0.012);
-        [-0.28, 0.29].forEach(function (wx) { c.fillStyle = "#1a1815"; c.beginPath(); c.arc(wx, -0.075, 0.075, 0, 6.2832); c.fill(); c.fillStyle = "#6b6252"; c.beginPath(); c.arc(wx, -0.075, 0.03, 0, 6.2832); c.fill(); });
+        [-0.28, 0.29].forEach(function (wx) { c.fillStyle = "#1a1815"; c.beginPath(); c.arc(wx, -0.075, 0.075, 0, 6.2832); c.fill(); c.fillStyle = "#6b6252"; c.beginPath(); c.arc(wx, -0.075, 0.03, 0, 6.2832); c.fill();
+          c.strokeStyle = "#3a352c"; c.lineWidth = 0.008; for (var q = 0; q < 3; q++) { var a = (spin || 0) + q * 2.094; c.beginPath(); c.moveTo(wx + Math.cos(a) * 0.012, -0.075 + Math.sin(a) * 0.012); c.lineTo(wx + Math.cos(a) * 0.028, -0.075 + Math.sin(a) * 0.028); c.stroke(); } });
       },
       launcher: function (c, tilt) {
         c.fillStyle = "#5c5f4a"; c.fillRect(-0.5, -0.2, 0.75, 0.1); c.fillRect(0.25, -0.3, 0.22, 0.2);
@@ -3758,15 +3773,18 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         s.hs = []; x = -3; while (x < 3.5) { var hw = rnd(0.35, 0.7); s.hs.push([x, hw, rnd(0.25, 0.5), Math.random() < 0.5]); x += hw + rnd(0.05, 0.3); }
         s.cl = []; for (i = 0; i < 26; i++) s.cl.push([rnd(-6, 6), rnd(-0.6, 0.6), rnd(0.4, 1.1), rnd(0.3, 1)]);
       },
-      reset: function (s) { s.tc = 0; s.ev = {}; s.fx = []; s.rings = []; s.flash = 0; s.shake = 0; s.tr = []; s.sc = null; s.fire = []; },
+      reset: function (s) { s.tc = 0; s.to = 0; s.stc = 0; s.rt = null; s.ev = {}; s.fx = []; s.rings = []; s.flash = 0; s.shake = 0; s.tr = []; s.sc = null; s.fire = []; },
       frame: function (c, s, w, h, T, dt) {
         this.mix();
         var self = this, i, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, bump = function (v, mm, sd) { return Math.exp(-Math.pow((v - mm) / sd, 2)); };
         if (s.pw !== w || s.ph !== h || !s.stars) { this.build(s, w, h); this.reset(s); }
-        var rdt = dt, slow = 1 - 0.45 * bump(s.tc, 2.1, 0.25) - 0.4 * bump(s.tc, 6.2, 0.25) - 0.55 * bump(s.tc, 12.45, 0.2) - 0.45 * bump(s.tc, 21.95, 0.22) - 0.5 * bump(s.tc, 29.0, 0.3);
-        dt *= Math.max(0.2, slow); s.tc += dt;
+        // s.tc : la tête de lecture (secondes à l'écran) ; s.to : le temps du récit, qui avance plus ou moins vite selon WARP
+        var rdt = dt, slow = Math.max(0.3, 1 - 0.3 * bump(s.to, 2.1, 0.25) - 0.4 * bump(s.to, 12.45, 0.2) - 0.35 * bump(s.to, 21.95, 0.22) - 0.3 * bump(s.to, 29.0, 0.3));
+        dt *= slow; s.tc += dt;
+        var tr = this.rate(s.to); s.rt = s.rt == null ? tr : s.rt + (tr - s.rt) * Math.min(1, rdt * 10);
+        s.to = Math.min(38, s.to + dt * s.rt); s.stc = s.to;
         if (s.tc > this.L) this.reset(s);
-        var tc = s.tc, ev = s.ev, G = 2.6, full = document.body.classList.contains("fx-view");
+        var tc = s.to, ev = s.ev, G = 2.6, full = document.body.classList.contains("fx-view");
         var once = function (key, t) { if (tc >= t && !ev[key]) { ev[key] = 1; return true; } return false; };
         s.shake = Math.max(0, s.shake - rdt * 1.8); s.flash = Math.max(0, s.flash - rdt * 2.4);
         var SC = [[0, "jericho"], [3.4, "convoy"], [7.2, "reactor"], [9.3, "forge"], [11.4, "escape"], [16.4, "crash"], [17.4, "suit"], [19.4, "gulmira"], [22.6, "jets"], [25.4, "monger"], [32.4, "press"]], sc = "jericho", t0 = 0;
@@ -3781,15 +3799,15 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         if (s.flash > 0.01) { c.fillStyle = "rgba(255,250,240," + Math.min(1, s.flash) * (full ? 0.7 : 0.35) + ")"; c.fillRect(0, 0, w, h); }
         var into = tc - t0; if (t0 > 0 && into < 0.22 && sc !== "reactor") { c.fillStyle = "rgba(0,0,0," + (1 - into / 0.22) * 0.85 + ")"; c.fillRect(0, 0, w, h); }
         if (!s.port && sc !== "press") { var bh = Math.max(0, (h - w / 1.9) / 2); if (bh > 0.5) { c.fillStyle = "#000"; c.fillRect(0, 0, w, bh); c.fillRect(0, h - bh, w, bh); } }
-        var fo = Math.max(1 - tc / 0.6, cl((tc - 37.1) / 0.9));
+        var fo = Math.max(1 - s.tc / 0.8, cl((s.tc - this.L + 0.9) / 0.9));
         if (fo > 0.005) { c.fillStyle = "rgba(0,0,0," + fo + ")"; c.fillRect(0, 0, w, h); }
       },
       // sous-titre de lieu
       tag: function (c, s, w, h, a, t1, t2, col) {
-        if (a <= 0.01) return; var m = s.m, fs = Math.round(m * 0.03), lx0 = w * 0.06, ly0 = h * (s.port ? 0.82 : 0.8);
-        c.save(); c.globalAlpha = a; c.fillStyle = col; c.fillRect(lx0, ly0 - fs * 1.1, fs * 0.22, fs * 2.3);
-        c.fillStyle = "#fff"; c.font = "800 " + fs + "px system-ui, sans-serif"; c.textBaseline = "alphabetic"; c.fillText(t1, lx0 + fs * 0.55, ly0);
-        c.font = "500 " + Math.round(fs * 0.5) + "px system-ui, sans-serif"; c.fillStyle = "rgba(255,255,255,0.8)"; c.fillText(t2, lx0 + fs * 0.57, ly0 + fs * 0.85); c.restore();
+        if (a <= 0.01) return; var m = s.m, fs = Math.max(20, Math.round(m * 0.045)), f2 = Math.max(12, Math.round(fs * 0.48)), lx0 = w * 0.06, ly0 = h * (s.port ? 0.8 : 0.78);
+        c.save(); c.globalAlpha = a; c.shadowColor = "rgba(0,0,0,0.7)"; c.shadowBlur = 8; c.fillStyle = col; c.fillRect(lx0, ly0 - fs * 1.05, Math.max(3, fs * 0.16), fs * 1.05 + f2 * 1.6);
+        c.fillStyle = "#fff"; c.font = "800 " + fs + "px system-ui, sans-serif"; c.textBaseline = "alphabetic"; c.fillText(t1, lx0 + fs * 0.45, ly0);
+        c.font = "600 " + f2 + "px system-ui, sans-serif"; c.fillStyle = "rgba(255,255,255,0.88)"; c.fillText(t2, lx0 + fs * 0.47, ly0 + f2 * 1.35); c.restore();
       },
       // le désert : ciel, soleil, montagnes, dunes, sable
       desert: function (c, s, w, h, v, T, mood) {
@@ -3839,9 +3857,9 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           });
           c.restore();
         }
-        s.fire.forEach(function (f) { bk(function () { if (Math.random() < dt * 14) self.P(s, { t: "f", x: f.x + rnd(-0.08, 0.08), y: f.y, vx: rnd(-0.02, 0.02), vy: -rnd(0.1, 0.3), ay: -0.1, dr: 1, r: rnd(0.04, 0.08), gr: -0.02, l: 0, L: rnd(0.4, 0.9) }); if (Math.random() < dt * 8) self.P(s, { t: "s", x: f.x + rnd(-0.08, 0.08), y: f.y - 0.05, vx: rnd(-0.02, 0.05), vy: -rnd(0.15, 0.3), dr: 0.2, r: 0.07, gr: 0.2, l: 0, L: rnd(1.5, 2.5), a: 0.8 }); }); });
+        s.fire.forEach(function (f) { bk(function () { if (Math.random() < dt * 9) self.P(s, { t: "f", x: f.x + rnd(-0.08, 0.08), y: f.y, vx: rnd(-0.02, 0.02), vy: -rnd(0.1, 0.3), ay: -0.1, dr: 1, r: rnd(0.04, 0.08), gr: -0.02, l: 0, L: rnd(0.4, 0.9) }); if (Math.random() < dt * 5) self.P(s, { t: "s", x: f.x + rnd(-0.08, 0.08), y: f.y - 0.05, vx: rnd(-0.02, 0.05), vy: -rnd(0.15, 0.3), dr: 0.2, r: 0.07, gr: 0.2, l: 0, L: rnd(1.5, 2.5), a: 0.8 }); }); });
         // la vague de souffle et de sable
-        if (tc > 2.45) { var n = dt * 70; for (i = 0; i < n; i++) { var dx = rnd(-1.6, 1.6); this.P(s, { t: "d", x: dx, y: ridge(dx) + 0.05, vx: rnd(-0.1, 0.1), vy: rnd(0.25, 0.55), dr: 0.3, r: rnd(0.08, 0.15), gr: rnd(0.25, 0.5), l: 0, L: rnd(1.0, 1.8), a: 0.9 }); } }
+        if (tc > 2.45) { var n = dt * 38; for (i = 0; i < n; i++) { var dx = rnd(-1.6, 1.6); this.P(s, { t: "d", x: dx, y: ridge(dx) + 0.05, vx: rnd(-0.1, 0.1), vy: rnd(0.25, 0.55), dr: 0.3, r: rnd(0.08, 0.15), gr: rnd(0.25, 0.5), l: 0, L: rnd(1.0, 1.8), a: 0.9 }); } }
         v.WS(); this.step(s, dt, 0.02); this.parts(c, s, k, 1); c.restore();
         // la rampe de lancement, les généraux, Tony
         v.WS(); c.save(); c.translate(-0.75, 0); this.launcher(c, 0.9); c.restore(); c.restore();
@@ -3852,7 +3870,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         this.fg(c, s, v, T, tP, 0.1, 0, S, "tonyS", 1, {});
         v.WS(); this.parts(c, s, k, 0); c.restore();
         var dw = cl((tc - 2.95) / 0.45); if (dw > 0) { c.fillStyle = "rgba(214,178,128," + dw * 0.92 + ")"; c.fillRect(0, 0, w, h); }
-        this.tag(c, s, w, h, cl((tc - 0.4) / 0.4) * cl((1.7 - tc) / 0.4), "AFGHANISTAN", "LA DÉMONSTRATION DU JERICHO", "#c8141f");
+        this.tag(c, s, w, h, cl((tc - 0.25) / 0.15) * cl((1.65 - tc) / 0.15), "AFGHANISTAN", "LA DÉMONSTRATION DU JERICHO", "#c8141f");
       },
       // traçantes (monde)
       tracers: function (c, s, v, dt, G) {
@@ -3880,8 +3898,9 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           v.WS(); c.fillStyle = "#8a6f52"; c.beginPath(); c.moveTo(0.6, 0.01); c.quadraticCurveTo(0.6, -0.17, 0.72, -0.2); c.quadraticCurveTo(0.86, -0.22, 0.92, -0.12); c.quadraticCurveTo(0.98, -0.04, 0.96, 0.01); c.closePath(); c.fill();
           c.fillStyle = "rgba(255,230,200,0.25)"; c.beginPath(); c.moveTo(0.66, -0.15); c.quadraticCurveTo(0.75, -0.21, 0.86, -0.19); c.lineTo(0.8, -0.16); c.closePath(); c.fill(); c.restore();
           // les trois Humvee
-          var drawH = function (x, y, rot, wreck) { v.WS(); c.save(); c.translate(x, y); c.rotate(rot); self.humvee(c, wreck ? "#4a3d30" : "#c2a878"); c.restore(); c.restore(); };
+          var drawH = function (x, y, rot, wreck) { v.WS(); c.save(); c.translate(x, y); c.rotate(rot); self.humvee(c, wreck ? "#4a3d30" : "#c2a878", x / 0.075); c.restore(); c.restore(); };
           drawH(x2(tc) - 1.1, 0, 0); drawH(x2(tc), 0, 0);
+          if (tc < 4.55) [x1(tc), x2(tc), x2(tc) - 1.1].forEach(function (hx, j) { if (j === 0 && tc > 4.3) return; if (Math.random() < dt * 14) self.P(s, { t: "d", x: hx - 0.36, y: -0.02, vx: -rnd(0.1, 0.35), vy: -rnd(0.02, 0.1), dr: 1, r: 0.03, gr: 0.14, l: 0, L: rnd(0.9, 1.5), a: 0.55 }); });
           if (tc < 4.7) { v.WS(); c.fillStyle = "#b08a70"; c.beginPath(); c.arc(x2(tc) - 0.11, -0.265, 0.03, 0, 6.2832); c.fill(); c.fillStyle = "#2a2018"; c.beginPath(); c.arc(x2(tc) - 0.115, -0.28, 0.028, 3.3, 6.0); c.fill(); c.restore(); }
           if (tc < 4.3) drawH(x1(tc), 0, 0);
           else if (tc < 4.9) { var u = (tc - 4.3) / 0.6, r1 = PI * eio(u); drawH(2.01 + 0.5 * u, -0.6 * Math.sin(PI * u) - 0.38 * (1 - Math.cos(r1)) / 2, r1, 1); }
@@ -3913,19 +3932,19 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           }
           this.tracers(c, s, v, dt, G);
           v.WS(); this.step(s, dt, 0.01); this.parts(c, s, k); c.restore();
-          this.tag(c, s, w, h, cl((tc - 3.6) / 0.3) * cl((4.4 - tc) / 0.3), "PROVINCE DE KUNAR", "LE CONVOI", "#c8141f");
+          this.tag(c, s, w, h, cl((tc - 3.45) / 0.15) * cl((4.3 - tc) / 0.15), "PROVINCE DE KUNAR", "LE CONVOI", "#c8141f");
         } else {
           // gros plan : « STARK INDUSTRIES » sur le missile, la lumière rouge clignote de plus en plus vite
           if (once("cu", 5.8)) { s.fx = []; s.rings = []; }
           var m = s.m, zu = tc - 5.8, sc = 1 + 0.14 * zu, bl = Math.sin(Math.pow(zu + 0.2, 1.9) * 30) > 0.3;
           var bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#c9a777"); bg.addColorStop(1, "#8c6a46"); c.fillStyle = bg; c.fillRect(0, 0, w, h);
-          c.save(); c.translate(w / 2, h / 2); c.scale(sc, sc); c.rotate(-0.28);
+          c.save(); c.translate(w / 2, h / 2); c.scale(sc, sc); c.rotate(s.port ? -1.05 : -0.28);
           var L2 = Math.max(w, h) * 0.75, R = m * 0.17;
           var bgr = c.createLinearGradient(0, -R, 0, R); bgr.addColorStop(0, "#7d8a5e"); bgr.addColorStop(0.35, "#5c6844"); bgr.addColorStop(1, "#2c321f");
           c.fillStyle = bgr; c.fillRect(-L2, -R, L2 * 1.6, R * 2);
           c.beginPath(); c.moveTo(L2 * 0.6, -R); c.quadraticCurveTo(L2 * 0.95, -R * 0.8, L2 * 1.05, 0); c.quadraticCurveTo(L2 * 0.95, R * 0.8, L2 * 0.6, R); c.closePath(); c.fill();
           c.strokeStyle = "rgba(0,0,0,0.35)"; c.lineWidth = 3; [-0.55, 0.15, 0.6].forEach(function (q) { c.beginPath(); c.moveTo(L2 * q, -R); c.lineTo(L2 * q, R); c.stroke(); });
-          c.fillStyle = "rgba(235,232,215,0.88)"; c.font = "900 " + Math.round(R * 0.62) + "px 'Arial Black', system-ui, sans-serif"; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText("STARK INDUSTRIES", -L2 * 0.2, R * 0.05); c.textAlign = "start";
+          c.fillStyle = "rgba(235,232,215,0.88)"; c.font = "900 " + Math.round(R * (s.port ? 0.5 : 0.62)) + "px 'Arial Black', system-ui, sans-serif"; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText("STARK INDUSTRIES", s.port ? -L2 * 0.05 : -L2 * 0.2, R * 0.05); c.textAlign = "start";
           c.fillStyle = "rgba(255,255,255,0.18)"; c.fillRect(-L2, -R * 0.72, L2 * 1.6, R * 0.12);
           var lp = [L2 * 0.4, -R * 0.55]; c.fillStyle = "#1c2014"; c.beginPath(); c.arc(lp[0], lp[1], R * 0.2, 0, 6.2832); c.fill(); c.fillStyle = bl ? "#ff3a2a" : "#5a1410"; c.beginPath(); c.arc(lp[0], lp[1], R * 0.14, 0, 6.2832); c.fill();
           if (bl) { c.globalCompositeOperation = "lighter"; c.drawImage(this.glow(s, "red"), lp[0] - R * 1.1, lp[1] - R * 1.1, R * 2.2, R * 2.2); }
@@ -4055,7 +4074,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         }
         if (Math.random() < dt * 10) this.P(s, { t: "f", x: 1.45 + rnd(-0.06, 0.06), y: -0.16, vx: rnd(-0.03, 0.03), vy: -rnd(0.1, 0.25), ay: -0.1, dr: 1, r: rnd(0.025, 0.05), gr: -0.02, l: 0, L: rnd(0.3, 0.6) });
         v.WS(); this.step(s, dt, 0); this.parts(c, s, k); c.restore();
-        this.tag(c, s, w, h, cl((tc - 9.45) / 0.3) * cl((10.6 - tc) / 0.3), "LA GROTTE", "AVEC UNE BOÎTE DE FERRAILLE", "#7ec8ff");
+        this.tag(c, s, w, h, cl((tc - 9.4) / 0.15) * cl((10.7 - tc) / 0.15), "LA GROTTE", "AVEC UNE BOÎTE DE FERRAILLE", "#7ec8ff");
       },
       // ---- 5. l'évasion : la porte saute, la Mark I sort, crache le feu, décolle ----
       sc_escape: function (c, s, w, h, tc, T, dt, once, G) {
@@ -4208,7 +4227,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           c.beginPath(); c.moveTo(cx - m * 0.2, cy); c.lineTo(cx - m * 0.13, cy); c.moveTo(cx + m * 0.13, cy); c.lineTo(cx + m * 0.2, cy); c.stroke();
           c.fillStyle = "rgba(170,230,255,0.9)"; c.font = "600 " + Math.round(m * 0.024) + "px system-ui, sans-serif"; c.fillText("MARK III  ·  EN LIGNE", cx + m * 0.16, cy - m * 0.2); c.fillText("PUISSANCE 100 %", cx + m * 0.16, cy - m * 0.16); c.restore();
         }
-        this.tag(c, s, w, h, cl((tc - 17.5) / 0.3) * cl((18.4 - tc) / 0.3), "MALIBU", "LA MARK III", "#e6b43a");
+        this.tag(c, s, w, h, cl((tc - 17.5) / 0.12) * cl((18.5 - tc) / 0.12), "MALIBU", "LA MARK III", "#e6b43a");
       },
       // le ciel de nuit (étoiles, lune) pour Gulmira, les F-22 et le toit
       night: function (c, s, w, h, v, T, top, hzc) {
@@ -4279,7 +4298,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (d) { c.moveTo(hx + d[0] * r, hy + d[1] * r - d[1] * q); c.lineTo(hx + d[0] * r, hy + d[1] * r); c.lineTo(hx + d[0] * r - d[0] * q, hy + d[1] * r); });
           c.stroke(); c.restore();
         });
-        this.tag(c, s, w, h, cl((tc - 19.5) / 0.3) * cl((20.4 - tc) / 0.3), "GULMIRA", "LE PREMIER VOL DE LA MARK III", "#e6b43a");
+        this.tag(c, s, w, h, cl((tc - 19.45) / 0.12) * cl((20.55 - tc) / 0.12), "GULMIRA", "LE PREMIER VOL DE LA MARK III", "#e6b43a");
       },
       // ---- 9. les F-22 dans les nuages ----
       sc_jets: function (c, s, w, h, tc, T, dt, once, G) {
@@ -4288,7 +4307,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         var cam = { x: ix - 0.15, y: -0.1, vh: lerp(1.5, 1.9, eio((tc - 24.1) / 0.5)) }, v = this.view(c, s, w, h, cam), k = v.k, S = 0.4;
         var hz = this.night(c, s, w, h, v, T, "#02040c", "#1c2a52");
         var mo = v.L(1.2, -0.9, 0.05); c.save(); c.globalCompositeOperation = "lighter"; c.drawImage(this.glow(s, "white"), mo[0] - k * 0.25, mo[1] - k * 0.25, k * 0.5, k * 0.5); c.fillStyle = "rgba(240,245,255,0.95)"; c.beginPath(); c.arc(mo[0], mo[1], k * 0.05, 0, 6.2832); c.fill(); c.restore();
-        var cloud = function (p, y0, al) { s.cl.forEach(function (q, j) { var X0 = ((q[0] - v.cam.x * p) % 12 + 18) % 12 - 6, P0 = [w / 2 + X0 * k, v.L(0, y0 + q[1] * 0.4, p)[1]], r = q[2] * k; c.globalAlpha = al; for (var b = 0; b < 5; b++) { var bx = P0[0] + (b - 2) * r * 0.38, by = P0[1] + Math.sin(b * 2.1 + j) * r * 0.05, br = r * (0.5 + 0.18 * Math.sin(b * 1.7 + j)); c.drawImage(self.puff(s, "cloud"), bx - br, by - br * 0.55, br * 2, br * 1.1); c.drawImage(self.puff(s, "cloud"), bx - br * 0.8, by - br * 0.45, br * 1.6, br * 0.9); } c.globalCompositeOperation = "lighter"; c.globalAlpha = al * 0.35; c.drawImage(self.glow(s, "blue"), P0[0] - r, P0[1] - r * 0.32, r * 2, r * 0.3); c.globalCompositeOperation = "source-over"; }); c.globalAlpha = 1; };
+        var cloud = function (p, y0, al) { s.cl.forEach(function (q, j) { var X0 = ((q[0] - v.cam.x * p - T * 0.9 * p) % 12 + 18) % 12 - 6, P0 = [w / 2 + X0 * k, v.L(0, y0 + q[1] * 0.4, p)[1]], r = q[2] * k; c.globalAlpha = al; for (var b = 0; b < 5; b++) { var bx = P0[0] + (b - 2) * r * 0.38, by = P0[1] + Math.sin(b * 2.1 + j) * r * 0.05, br = r * (0.5 + 0.18 * Math.sin(b * 1.7 + j)); c.drawImage(self.puff(s, "cloud"), bx - br, by - br * 0.55, br * 2, br * 1.1); c.drawImage(self.puff(s, "cloud"), bx - br * 0.8, by - br * 0.45, br * 1.6, br * 0.9); } c.globalCompositeOperation = "lighter"; c.globalAlpha = al * 0.35; c.drawImage(self.glow(s, "blue"), P0[0] - r, P0[1] - r * 0.32, r * 2, r * 0.3); c.globalCompositeOperation = "source-over"; }); c.globalAlpha = 1; };
         cloud(0.3, 0.5, 0.8); cloud(0.6, 0.65, 0.9);
         // les deux F-22
         var j1 = [ix - 1.5 + Math.min(0.6, u0 * 0.85), iy - 0.25], j2x = ix - 1.9 + u0 * 1.05, j2y = iy - 0.32 + 0.12 * cl((tc - 23.7) / 0.6), j2r = tc > 24.35 ? (tc - 24.35) * 2.2 : 0;
@@ -4408,8 +4427,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         if (once("ifall", 28.95)) s.shake = Math.max(s.shake, 0.5);
         v.WS(); this.parts(c, s, k, 0); c.restore();
         var st = cl((tc - 27.25) / 0.2) * cl((28.1 - tc) / 0.2);
-        if (st > 0.01) { var mm = s.m; c.save(); c.globalAlpha = st; c.font = "italic 600 " + Math.round(mm * 0.034) + "px Georgia, serif"; c.textAlign = "center"; c.fillStyle = "rgba(0,0,0,0.6)"; c.fillText("« Pepper, appuie sur le bouton ! »", w / 2 + 2, h * 0.86 + 2); c.fillStyle = "#fff"; c.fillText("« Pepper, appuie sur le bouton ! »", w / 2, h * 0.86); c.textAlign = "start"; c.restore(); }
-        this.tag(c, s, w, h, cl((tc - 25.5) / 0.3) * cl((26.4 - tc) / 0.3), "LOS ANGELES", "LE TOIT DE STARK INDUSTRIES", "#7ec8ff");
+        if (st > 0.01) { var mm = s.m; c.save(); c.globalAlpha = st; c.font = "italic 600 " + Math.max(16, Math.round(mm * 0.042)) + "px Georgia, serif"; c.textAlign = "center"; c.fillStyle = "rgba(0,0,0,0.6)"; c.fillText("« Pepper, appuie sur le bouton ! »", w / 2 + 2, h * 0.86 + 2); c.fillStyle = "#fff"; c.fillText("« Pepper, appuie sur le bouton ! »", w / 2, h * 0.86); c.textAlign = "start"; c.restore(); }
+        this.tag(c, s, w, h, cl((tc - 25.45) / 0.12) * cl((26.5 - tc) / 0.12), "LOS ANGELES", "LE TOIT DE STARK INDUSTRIES", "#7ec8ff");
       },
       // ---- 11. la conférence de presse, « Je suis Iron Man. », le titre ----
       sc_press: function (c, s, w, h, tc, T, dt, once, G) {
@@ -4447,7 +4466,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         var fla = s.fl2.reduce(function (a, f) { return a + (1 - f[2] / 0.25) * 0.05; }, 0); if (fla > 0) { c.fillStyle = "rgba(255,255,255," + Math.min(0.25, fla) + ")"; c.fillRect(0, 0, w, h); }
         // « Je suis Iron Man. »
         var sa = cl((tc - 32.85) / 0.3) * cl((34.15 - tc) / 0.2);
-        if (sa > 0.01) { c.save(); c.globalAlpha = sa; c.font = "italic 600 " + Math.round(m * 0.042) + "px Georgia, serif"; c.textAlign = "center"; c.fillStyle = "rgba(0,0,0,0.7)"; c.fillText("« Je suis Iron Man. »", w / 2 + 2, h * 0.86 + 2); c.fillStyle = "#fff"; c.fillText("« Je suis Iron Man. »", w / 2, h * 0.86); c.restore(); }
+        if (sa > 0.01) { c.save(); c.globalAlpha = sa; c.font = "italic 600 " + Math.max(17, Math.round(m * 0.05)) + "px Georgia, serif"; c.textAlign = "center"; c.fillStyle = "rgba(0,0,0,0.7)"; c.fillText("« Je suis Iron Man. »", w / 2 + 2, h * 0.86 + 2); c.fillStyle = "#fff"; c.fillText("« Je suis Iron Man. »", w / 2, h * 0.86); c.restore(); }
         // le titre
         var sl = (tc - 34.2) / 0.28;
         if (sl > 0) {
