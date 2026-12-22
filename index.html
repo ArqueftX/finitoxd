@@ -2629,7 +2629,10 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     "peacemaker-s2": { piste: "fx/peacemaker-s2.mp3", boucle: [0.25, 29], ev: [] },
     // Creature Commandos, 37 secondes en boucle, ré mineur harmonique à 120 à la noire : accordéon, violon, cuivres, guitares saturées,
     // caisse claire de marche, thérémine et tous les bruitages, calculés de la même façon (fx/sources/commandos-musique.py)
-    commandos: { piste: "fx/commandos.mp3", boucle: [0.25, 37], ev: [] }
+    commandos: { piste: "fx/commandos.mp3", boucle: [0.25, 37], ev: [] },
+    // Hulk (2003), 16 secondes en boucle, ré hijaz : contrebasses, violoncelles, trombones, tambours, flûte, cœur, souffle, roche ; un vrai
+    // silence de 8,5 à 9 s (fx/sources/hulk-2003-musique.py)
+    "hulk-2003": { piste: "fx/hulk-2003.mp3", boucle: [0.25, 16], ev: [] }
   };
   // le temps du récit : W = [[secondes à l'écran, temps du récit], ...]. On s'attarde là où il faut voir et lire,
   // les actions gardent leur élan. s.tc reste la tête de lecture ; s.to (et s.stc, lu par le son) est le temps du récit.
@@ -2719,7 +2722,10 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     "peacemaker-s2": film3d("peacemaker-s2", 29, 28.96, true),
     // Creature Commandos, « Rien à déclarer », 37 secondes en boucle sans couture : un poste-frontière du Pokolistan passe aux rayons X les
     // bagages d'une unité très spéciale. Six caisses, six catastrophes, un tampon. De la vraie 3D encrée et tramée comme une bande dessinée.
-    commandos: film3d("commandos", 37, 36.96, true)
+    commandos: film3d("commandos", 37, 36.96, true),
+    // Hulk (2003), « Gamma », 16 secondes en boucle sans couture : une cellule contaminée se divise à chaque battement de cœur, l'image se
+    // découpe en cases, une peau immense les avale, se contracte, éclate en désert ; le cratère et ses fissures redeviennent la cellule.
+    "hulk-2003": film3d("hulk-2003", 16, 15.96, true)
   };
 
   // Lien vers le profil d'une personne
