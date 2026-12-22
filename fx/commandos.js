@@ -1,6 +1,6 @@
 // Creature Commandos, 37 secondes en boucle, dessin 2D : la prison de Belle Reve, les cellules, quatre passés de monstres, la mission au Pokolistan, le rapport.
 // On ne voit jamais les Commandos : seulement ce qui les a faits, et ce qu'ils laissent derrière eux.
-import { TAU, cl, lin, ss, lerp, eo, ei, rebond, dec, fen, hs, bruit, film } from './dessin.js?v=1';
+import { TAU, cl, lin, ss, lerp, eo, ei, rebond, dec, fen, hs, bruit, film } from './dessin.js?v=2';
 const COUPES = [4, 9, 14, 19, 24, 29, 34];
 const VIO = '176,110,255', VER = '140,255,70', ROU = '255,60,50', BLE = '90,215,255', JAU = '255,205,70';
 

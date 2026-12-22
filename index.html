@@ -2659,7 +2659,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       frame: function (c, s, w, h, T) {
         var now = performance.now(), url = FX_SOUNDS[nom].piste, son = !soundOff(), plein = document.body.classList.contains("fx-view");
         if (FILM !== moi) { if (FILM) FILM.libere(); FILM = moi; }
-        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js?v=3").then(function (m) { return m.creer(); }).then(function (a) { if (ici === tour) A = a; }, function (e) { if (ici === tour) err = e; }); }
+        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js?v=4").then(function (m) { return m.creer(); }).then(function (a) { if (ici === tour) A = a; }, function (e) { if (ici === tour) err = e; }); }
         if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
         if (err) { fxStop(); return; }
         if (!s.go) {

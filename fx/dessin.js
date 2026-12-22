@@ -49,7 +49,7 @@ export function film(duree, dessine, temoins) {
   };
   return {
     canvas: cv, duree, taille(w, h) { w = Math.max(16, Math.round(w)); h = Math.max(16, Math.round(h)); if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; } }, image(t) { vers(c, D, W, H, t); },
-    // temps d'une image sur cet appareil, mesuré sur un calque à part
-    mesure() { const m = document.createElement('canvas'); m.width = W; m.height = H; const x = m.getContext('2d', { alpha: false }), E = new Crayon(x); let pire = 0; for (const t of temoins) { vers(x, E, W, H, t); x.getImageData(0, 0, 1, 1); const a = performance.now(); for (let i = 1; i < 4; i++) vers(x, E, W, H, t + i / 60); x.getImageData(0, 0, 1, 1); pire = Math.max(pire, (performance.now() - a) / 3); if (pire > 60) break; } return pire; }
+    // temps de tracé d'une image, sans relire les pixels (la relecture ferait quitter la carte graphique au calque) ; le reste se règle en route, selon la cadence réelle
+    mesure() { const m = document.createElement('canvas'); m.width = W; m.height = H; const x = m.getContext('2d', { alpha: false }), E = new Crayon(x); let pire = 0; for (const t of temoins) { vers(x, E, W, H, t); const a = performance.now(); for (let i = 1; i < 4; i++) vers(x, E, W, H, t + i / 60); pire = Math.max(pire, (performance.now() - a) / 3); } return pire; }
   };
 }
