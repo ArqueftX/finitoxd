@@ -2560,12 +2560,14 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     var s = PISTE.src, g = PISTE.g; if (!s) return; PISTE.src = PISTE.g = null;
     try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, SND.c.currentTime, fade || 0.12); s.stop(SND.c.currentTime + (fade || 0.12) * 6); } catch (e) {}
   }
-  function pistePlay(url, at) {
+  // bo = [début, durée] : la partie du fichier qui tourne en boucle (la musique déborde de chaque côté, donc sans couture)
+  function pistePlay(url, at, bo) {
     var c = SND.c, b = PISTE.buf[url]; pisteStop(0.02); if (!b || at >= b.duration - 0.05) return;
     var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0; s.connect(g); g.connect(c.destination);
-    PISTE.src = s; PISTE.g = g; PISTE.t0 = c.currentTime + 0.02 - at; PISTE.lv = -1; s.start(c.currentTime + 0.02, at);
+    if (bo) { s.loop = true; s.loopStart = bo[0]; s.loopEnd = bo[0] + bo[1]; }
+    PISTE.src = s; PISTE.g = g; PISTE.bo = bo || null; PISTE.t0 = c.currentTime + 0.02 - at; PISTE.lv = -1; s.start(c.currentTime + 0.02, (bo ? bo[0] : 0) + at);
   }
-  function pisteT() { return PISTE.src && SND.c.state === "running" ? SND.c.currentTime - PISTE.t0 - (SND.c.outputLatency || SND.c.baseLatency || 0) : null; }
+  function pisteT() { if (!PISTE.src || SND.c.state !== "running") return null; var x = SND.c.currentTime - PISTE.t0 - (SND.c.outputLatency || SND.c.baseLatency || 0); return PISTE.bo ? Math.max(0, x) % PISTE.bo[1] : x; }
   function sndEnd() {
     pisteStop();
     if (!SND.c || !SND.bus) { SND.th = null; return; }
@@ -2583,7 +2585,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (c.state !== "running" && SND.tn == null) return;
     if (D.piste) {
       if (!PISTE.buf[D.piste] || !st.go) return;   // l'image n'est pas prête : on attend pour partir ensemble
-      if (SND.prev < 0 || tc < SND.prev - 1) pistePlay(D.piste, tc);
+      if (SND.prev < 0 || (tc < SND.prev - 1 && !D.boucle)) pistePlay(D.piste, tc, D.boucle);
       if (PISTE.g && lv !== PISTE.lv) { PISTE.g.gain.setTargetAtTime(lv * 0.9, c.currentTime, PISTE.lv < 0 ? 0.004 : 0.35); PISTE.lv = lv; }
       SND.prev = tc; return;
     }
@@ -2617,6 +2619,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     // Peacemaker : glam metal original en Mi mineur à 120 BPM, entièrement synthétisé (fx/sources/peacemaker-musique.py : cordes à
     // modèle physique dans un ampli et un baffle simulés, batterie en couches, chœurs à formants, bruitages), puis enregistré en piste
     peacemaker: { piste: "fx/peacemaker.mp3", ev: [] },
+    "peacemaker-s2": { piste: "fx/peacemaker-s2.mp3", boucle: [0.25, 29], ev: [] },
     // Creature Commandos, 37 secondes en boucle : punk balkanique à 160 BPM (guitare saturée doublée gauche-droite, basse rebondissante,
     // batterie punk, accordéon, violon, cuivres, thérémine, enclume), calé sur l'image. Le bourdonnement électrique du début revient
     // à la fin : la boucle ne se voit pas et ne s'entend pas.
@@ -2779,39 +2782,48 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (t2) { c.font = "600 " + f2 + "px system-ui, sans-serif"; c.fillStyle = "rgba(255,255,255,0.88)"; c.fillText(t2, lx0 + fs * 0.47, ly0 + f2 * 1.35); }
     c.restore();
   }
+  // Films en 3D (Three.js, dossier fx/) : module et musique chargés seulement quand on ouvre la fiche ; l'image suit l'horloge de
+  // la musique ; la finesse s'adapte à l'appareil. Sans WebGL 2, la fiche s'affiche directement. Un seul film gardé en mémoire.
+  var FILM3D = null;
+  function film3d(nom, L, fin, boucle) {
+    var A = null, load = null, err = null, tour = 0, LV = [1, 0.82, 0.66, 0.52, 0.42], moi = { libere: function () { tour++; if (A) try { A.rd.forceContextLoss(); A.rd.dispose(); } catch (e) {} A = load = null; } };
+    return {
+      L: L, fin: fin,
+      init: function (s) { s.tc = 0; s.k = 0; s.avg = 1 / 60; s.cool = 2; s.n0 = 0; s.vu = 0; s.w0 = performance.now(); },
+      frame: function (c, s, w, h) {
+        var now = performance.now(), petit = Math.min(w, h) < 560, url = FX_SOUNDS[nom].piste, son = !soundOff();
+        if (FILM3D !== moi) { if (FILM3D) FILM3D.libere(); FILM3D = moi; }
+        if (!load) { var ici = tour; load = import("./fx/" + nom + ".js").then(function (m) { return m.creer({ qualite: petit ? 0.6 : 1 }); }).then(function (a) { if (ici === tour) A = a; else try { a.rd.forceContextLoss(); } catch (e) {} }, function (e) { if (ici === tour) err = e; }); }
+        if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
+        if (err) { fxStop(); return; }
+        if (!s.go) {
+          c.fillStyle = "#000"; c.fillRect(0, 0, w, h); s.tc = 0;
+          if (A && (!son || s.snd === 2 || now - s.w0 > 9000)) { s.go = 1; s.n0 = now; return; }
+          if (now - s.w0 > 500) { var r = 13, a = now / 260; c.lineWidth = 2; c.strokeStyle = "rgba(245,242,232,0.16)"; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 6.2832); c.stroke(); c.strokeStyle = "rgba(245,242,232,0.6)"; c.beginPath(); c.arc(w / 2, h / 2, r, a, a + 1.4); c.stroke(); }
+          return;
+        }
+        // horloge : le temps réel, ramené sur celui de la musique dès qu'elle joue
+        var dt = (now - s.n0) / 1000; s.n0 = now; if (dt > 0.6) dt = 0.016; s.tc += dt; s.vu += dt;
+        var m = pisteT(); if (m != null && SND.th === nom) { var e = m - s.tc; if (boucle) e -= Math.round(e / L) * L; if (Math.abs(e) > 0.09 && (boucle || m < L - 0.1)) s.tc = Math.max(0, m); else s.tc += e * 0.12; }
+        if (s.tc >= L) s.tc = boucle ? s.tc % L : 0;
+        // finesse de l'image adaptée à l'appareil
+        s.avg = s.avg * 0.95 + dt * 0.05; s.cool -= dt; if (s.cool < 0 && s.avg > 1 / 40 && s.k < LV.length - 1) { s.k++; s.cool = 1.2; s.avg = 1 / 60; }
+        var d = Math.min(window.devicePixelRatio || 1, petit ? 1.6 : 1.5) * LV[s.k]; if (!document.body.classList.contains("fx-view")) d *= 0.8; if (w * h * d * d > 3.7e6) d = Math.sqrt(3.7e6 / (w * h));
+        A.taille(w * d, h * d); A.image(s.tc); c.imageSmoothingQuality = "high"; c.drawImage(A.canvas, 0, 0, w, h);
+        // une boucle n'a pas de noir au départ : on ouvre en fondu, la première fois seulement
+        if (boucle && s.vu < 0.7) { c.fillStyle = "rgba(0,0,0," + (1 - s.vu / 0.7).toFixed(3) + ")"; c.fillRect(0, 0, w, h); }
+        // derrière la fiche, l'image s'assombrit pour laisser lire ; en plein écran, elle garde toute sa lumière
+        s.dim = (s.dim || 0) + ((document.body.classList.contains("fx-view") ? 0 : 0.70) - (s.dim || 0)) * Math.min(1, dt * 4); if (s.dim > 0.01) { c.fillStyle = "rgba(8,9,12," + s.dim.toFixed(3) + ")"; c.fillRect(0, 0, w, h); }
+      }
+    };
+  }
   var FX_THEMES = {
     // Peacemaker (série et saison 1), 52 secondes : un concert de glam metal au budget militaire pendant une invasion de papillons
-    // extraterrestres, une courte crise existentielle, un pétard. Tout est en 3D (Three.js, dossier fx/), chargé seulement quand on
-    // ouvre la fiche ; l'image suit l'horloge de la musique. Sans WebGL 2, la fiche s'affiche directement.
-    peacemaker: (function () {
-      var A = null, load = null, err = null, LV = [1, 0.82, 0.66, 0.52, 0.42];
-      return {
-        L: 52, fin: 51.94,
-        init: function (s) { s.tc = 0; s.k = 0; s.avg = 1 / 60; s.cool = 2; s.n0 = 0; s.w0 = performance.now(); },
-        frame: function (c, s, w, h) {
-          var now = performance.now(), petit = Math.min(w, h) < 560, url = FX_SOUNDS.peacemaker.piste, son = !soundOff();
-          if (!load) load = import("./fx/peacemaker.js").then(function (m) { return m.creer({ qualite: petit ? 0.6 : 1 }); }).then(function (a) { A = a; }, function (e) { err = e; });
-          if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
-          if (err) { fxStop(); return; }
-          if (!s.go) {
-            c.fillStyle = "#000"; c.fillRect(0, 0, w, h); s.tc = 0;
-            if (A && (!son || s.snd === 2 || now - s.w0 > 9000)) { s.go = 1; s.n0 = now; return; }
-            if (now - s.w0 > 500) { var r = 13, a = now / 260; c.lineWidth = 2; c.strokeStyle = "rgba(245,242,232,0.16)"; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 6.2832); c.stroke(); c.strokeStyle = "rgba(245,242,232,0.6)"; c.beginPath(); c.arc(w / 2, h / 2, r, a, a + 1.4); c.stroke(); }
-            return;
-          }
-          // horloge : le temps réel, ramené sur celui de la musique dès qu'elle joue
-          var dt = (now - s.n0) / 1000; s.n0 = now; if (dt > 0.6) dt = 0.016; s.tc += dt;
-          var m = pisteT(); if (m != null && SND.th === "peacemaker") { var e = m - s.tc; if (Math.abs(e) > 0.09 && m < 51.9) s.tc = Math.max(0, m); else s.tc += e * 0.12; }
-          if (s.tc >= 52) s.tc = 0;
-          // finesse de l'image adaptée à l'appareil
-          s.avg = s.avg * 0.95 + dt * 0.05; s.cool -= dt; if (s.cool < 0 && s.avg > 1 / 40 && s.k < LV.length - 1) { s.k++; s.cool = 1.2; s.avg = 1 / 60; }
-          var d = Math.min(window.devicePixelRatio || 1, petit ? 1.6 : 1.5) * LV[s.k]; if (!document.body.classList.contains("fx-view")) d *= 0.8; if (w * h * d * d > 3.7e6) d = Math.sqrt(3.7e6 / (w * h));
-          A.taille(w * d, h * d); A.image(s.tc); c.imageSmoothingQuality = "high"; c.drawImage(A.canvas, 0, 0, w, h);
-          // derrière la fiche, l'image s'assombrit pour laisser lire ; en plein écran, elle garde toute sa lumière
-          s.dim = (s.dim || 0) + ((document.body.classList.contains("fx-view") ? 0 : 0.70) - (s.dim || 0)) * Math.min(1, dt * 4); if (s.dim > 0.01) { c.fillStyle = "rgba(8,9,12," + s.dim.toFixed(3) + ")"; c.fillRect(0, 0, w, h); }
-        }
-      };
-    })(),
+    // extraterrestres, une courte crise existentielle, un pétard.
+    peacemaker: film3d("peacemaker", 52, 51.94),
+    // Peacemaker saison 2, 29 secondes en boucle sans couture, une seule prise : une chambre la nuit, une porte de placard, une
+    // infinité de mondes, la même chambre au soleil avec deux guitares au lieu d'une ; puis tout se brise, et on rentre seul.
+    "peacemaker-s2": film3d("peacemaker-s2", 29, 28.96, true),
     // Creature Commandos, en fond de fiche, 37 secondes en boucle : un dossier militaire vivant, hanté par les monstres qu'il contient.
     // Belle Reve sous un néon qui grésille ; la Créature (décharge violette, peau recousue, électrocardiogramme qui repart) ;
     // la radioactivité (contamination verte en shader, os en négatif, trèfle qui se désintègre) ; la machine de guerre en cases
