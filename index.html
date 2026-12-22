@@ -504,6 +504,10 @@ span.poster.empty { cursor: default; }
 .fiche-main { display: grid; gap: 22px; min-width: 0; }
 .fiche-main h2.ftitle { margin: 0; font-family: var(--display); font-weight: 900; font-size: clamp(34px, 5vw, 52px); line-height: 1; text-transform: uppercase; }
 .fvo { margin: 4px 0 0; color: var(--muted); font-style: italic; }
+.fvo.fseasonname { font-style: normal; font-family: var(--display); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: .03em; color: var(--acc, var(--finito)); }
+.fsnav { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.fsnav b { color: var(--text, #fff); }
+.fseason > header h3 .fs-go { font-size: 0.7em; opacity: .55; }
 .fsyn { margin: 0; font-size: 16.5px; line-height: 1.6; max-width: 68ch; white-space: pre-line; }
 .fnotes { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
 .fnote { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; min-width: 120px; }
@@ -1694,7 +1698,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         var title = p.item ? it.title : (it.seasonTitle || showOf(it));
         return '<article class="next-card with-poster to-rate" style="--acc:' + acc + '">' + posterHTML(it, "p-next", p.item ? null : "season") + '<div class="next-txt">' +
           '<span class="from">À noter' + (t ? ' · ' + esc(t.name) : '') + '</span>' +
-          '<h3>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(title) + '</a>' + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
+          '<h3>' + '<a class="flink" href="' + esc(p.item ? ficheHref(it) : seasonFicheHref(it)) + '">' + esc(title) + '</a>' + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
           '<p class="meta">Vu ensemble' + (it.seenAt ? ' le ' + esc(fmtDate(it.seenAt)) : '') + (it.seenBy ? ' · marqué par ' + personLink(it.seenBy) : '') + '</p>' +
           '<p class="others">' + (p.others.length ? p.others.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ') : (it.seenBy ? personLink(it.seenBy) + ' n\'a pas mis de note' : 'Pas encore de note')) + '</p>' +
           '<div class="choose"><button type="button" class="btn-seen together" data-act="rate-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Mettre ma note</button>' +
@@ -1948,7 +1952,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         }).join('');
         html += '<div class="tl-row" style="--acc:' + acc + '">' +
           tlDateHTML(r.date, seasonAvgOfRow(r)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
-          '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.seasonTitle || it.title) + '</a>' + '</strong>' +
+          '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(seasonFicheHref(it)) + '">' + esc(it.seasonTitle || it.title) + '</a>' + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
           (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
           '</span><span class="tl-act"></span></div>';
@@ -2067,6 +2071,9 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   // ---------- Fiche d'une œuvre : affiche, synopsis, notes, infos, épisodes ----------
   function ficheKey(it) { return isSeriesItem(it) ? "s:" + showOf(it) : "f:" + it.id; }
   function ficheHref(it) { return "#fiche-" + encodeURIComponent(ficheKey(it)); }
+  // Fiche d'une saison : « sn: » + clé de la saison (ex. sn:peacemaker-s1)
+  function seasonHref(key) { return "#fiche-" + encodeURIComponent("sn:" + key); }
+  function seasonFicheHref(it) { return it && it.season ? seasonHref(it.season) : ficheHref(it); }
   // Fiche d'une œuvre : l'essentiel en vue (repères, réalisation, casting, budget et recettes),
   // le reste replié dans « Fiche technique ». Marche pour toute fiche donnée sous la forme [libellé, valeur ou liste].
   function ficheParts(details) {
@@ -2176,20 +2183,25 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     return parts.length ? parts.join(' · ') : 'Pas encore vu';
   }
   function renderFiche(key) {
-    var series = key.indexOf("s:") === 0, name = key.slice(2), items, rep;
-    if (series) {
+    var series = key.indexOf("s:") === 0, seasonK = key.indexOf("sn:") === 0 ? key.slice(3) : null, name = key.slice(2), items, rep;
+    if (seasonK) {
+      series = true;
+      items = state.items.filter(function (i) { return i.kind === "serie" && i.season === seasonK; });
+      items.sort(function (a, b) { return String(a.airDate || "9").localeCompare(String(b.airDate || "9")) || state.items.indexOf(a) - state.items.indexOf(b); });
+      rep = items[0]; name = rep ? showOf(rep) : "";
+    } else if (series) {
       items = state.items.filter(function (i) { return i.kind === "serie" && showOf(i) === name; });
       items.sort(function (a, b) { return String(a.airDate || "9").localeCompare(String(b.airDate || "9")) || state.items.indexOf(a) - state.items.indexOf(b); });
       rep = items[0];
     } else { rep = itemById(name); items = rep ? [rep] : []; }
     if (!rep) { ficheAnim(null); $("main").innerHTML = '<div class="home"><section class="panel journal-page"><header class="panel-head"><a class="back" href="#accueil">← Accueil</a><h2>Œuvre introuvable</h2></header></section></div>'; return; }
     var tab = tabById(rep.tab), acc = safeColor(tab && tab.accent), canEdit = !state.readOnly && state.mode === "github";
-    var S = series ? (state.shows[name] || {}) : {};
+    var S = series ? (state.shows[name] || {}) : {}, SM = seasonK ? (state.seasonsMeta[seasonK] || {}) : null;
     var title = series ? name : rep.title, vo = series ? "" : (rep.vo && rep.vo !== rep.title ? rep.vo : "");
-    var level = series ? "show" : null, src = posterOf(rep, level);
+    var level = seasonK ? (seasonDone(rep) ? "season" : "show") : series ? "show" : null, src = posterOf(rep, level);
     var poster = src
-      ? '<button type="button" class="fposter" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="show"' : '') + ' aria-label="Voir ou changer l\'affiche"><img src="' + esc(src) + '" alt="Affiche de ' + esc(title) + '"></button>'
-      : (canEdit ? '<button type="button" class="fposter empty" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="show"' : '') + '>Ajouter une affiche</button>' : '');
+      ? '<button type="button" class="fposter" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="' + level + '"' : '') + ' aria-label="Voir ou changer l\'affiche"><img src="' + esc(src) + '" alt="Affiche de ' + esc(title) + '"></button>'
+      : (canEdit ? '<button type="button" class="fposter empty" data-act="poster-edit" data-id="' + esc(rep.id) + '"' + (level ? ' data-level="' + level + '"' : '') + '>Ajouter une affiche</button>' : '');
     var hint = src ? '<p class="fposter-hint">' + (canEdit ? 'Clique sur l\'affiche pour la changer (pour toi seul).' : 'Clique sur l\'affiche pour voir les autres.') + '</p>' : '';
 
     // Ma note, modifiable depuis la fiche (n'ouvre que la note : le journal et les dates ne bougent pas)
@@ -2211,10 +2223,10 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       var epNotes = [].concat.apply([], items.map(ratingsOf));
       if (seasonNotes.length) {
         var perS = notesOfPeople(seasonNotes);
-        notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(seasonNotes.map(function (r) { return r.value; }))) + '</b><span>Note de la série</span></div>' +
+        notesHTML = '<div class="fnote big"><b>★ ' + fmtRate(avgOf(seasonNotes.map(function (r) { return r.value; }))) + '</b><span>' + (seasonK ? 'Note de la saison' : 'Note de la série') + '</span></div>' +
           Object.keys(perS).map(function (n) { return '<div class="fnote"><b>★ ' + fmtRate(avgOf(perS[n])) + '</b><span>' + personLink(n) + '</span></div>'; }).join('');
       }
-      if (seasonNotes.length && canEdit) sub += '<p class="fsub">La note de la série est la moyenne des notes de saison : modifie une note de saison plus bas pour la changer.</p>';
+      if (seasonNotes.length && canEdit && !seasonK) sub += '<p class="fsub">La note de la série est la moyenne des notes de saison : modifie une note de saison plus bas pour la changer.</p>';
       if (epNotes.length) {
         var perE = notesOfPeople(epNotes);
         sub += '<p class="fsub">Moyenne des épisodes notés : ' + Object.keys(perE).map(function (n) {
@@ -2226,7 +2238,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         var list = byKey[k], fin = list.filter(function (i) { return i.seasonEnd; })[0], sr = fin ? ratingsFor(fin, "season") : [];
         var ssyn = seasonSyn(k), same = !ssyn || ssyn === showSyn(name);
         return '<section class="fseason"><header>' + (seasons.length > 1 && seasonDone(list[0]) ? posterHTML(list[0], "p-ovs", "season") : '') +
-          '<h3>' + esc(k.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(k, list[0])) + '</h3>' +
+          '<h3>' + (seasonK || k.indexOf("special:") === 0 ? esc(k.indexOf("special:") === 0 ? "Épisodes spéciaux" : seasonLabel(k, list[0])) : '<a class="flink" href="' + esc(seasonHref(k)) + '" title="Voir la fiche de la saison">' + esc(seasonLabel(k, list[0])) + ' <span class="fs-go">→</span></a>') + '</h3>' +
           (sr.length ? '<span class="r">Note de la saison : ' + ratesInline(sr) + '</span>' : '') + myRateBtn(fin, "season", "la saison") + '</header>' +
           (!same && seasons.length > 1 ? '<p class="syn-txt">' + esc(ssyn) + '</p>' : '') +
           '<div class="feps">' + list.map(function (i, n) {
@@ -2242,20 +2254,32 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       notesHTML += myRateBtn(rep, "item", "le film");
       sub = '<p class="fsub">' + esc(seenLine(rep)) + '</p>' + (canEdit ? ficheLogHTML(rep) : '');
     }
-    var syn = series ? (showSyn(name) || seasonSyn((items[0] || {}).season)) : rep.synopsis;
-    var fxTheme = series ? S.anim : rep.anim;
-    var details = series ? S.details : rep.details;
-    var meta = series ? (seasons.length + ' saison' + (seasons.length > 1 ? 's' : '') + ' · ' + seenEps + ' / ' + items.length + ' épisodes vus') : [rep.year, tab && tab.name].filter(Boolean).join(' · ');
+    var syn = seasonK ? (seasonSyn(seasonK) || showSyn(name)) : series ? (showSyn(name) || seasonSyn((items[0] || {}).season)) : rep.synopsis;
+    var fxTheme = seasonK ? (SM.anim || S.anim) : series ? S.anim : rep.anim;
+    var details = seasonK ? SM.details : series ? S.details : rep.details;
+    var yrs = items.map(function (i) { return String(i.airDate || i.year || "").slice(0, 4); }).filter(Boolean).sort();
+    var meta = seasonK ? (items.length + ' épisode' + (items.length > 1 ? 's' : '') + ' · ' + seenEps + ' / ' + items.length + ' vus' + (yrs.length ? ' · ' + yrs[0] + (yrs[yrs.length - 1] !== yrs[0] ? '–' + yrs[yrs.length - 1] : '') : ''))
+      : series ? (seasons.length + ' saison' + (seasons.length > 1 ? 's' : '') + ' · ' + seenEps + ' / ' + items.length + ' épisodes vus') : [rep.year, tab && tab.name].filter(Boolean).join(' · ');
+    // fiche d'une saison : le nom de la saison sous le titre, et les autres saisons de la série
+    var snav = '';
+    if (seasonK) {
+      vo = seasonLabel(seasonK, rep);
+      var sks = [], seenK = {};
+      state.items.filter(function (i) { return i.kind === "serie" && i.season && showOf(i) === name; })
+        .sort(function (a, b) { return String(a.airDate || "9").localeCompare(String(b.airDate || "9")); })
+        .forEach(function (i) { if (!seenK[i.season]) { seenK[i.season] = 1; sks.push(i); } });
+      if (sks.length > 1) snav = '<p class="fsnav">' + sks.map(function (i) { var lab = seasonLabel(i.season, i); return i.season === seasonK ? '<b>' + esc(lab) + '</b>' : '<a class="flink" href="' + esc(seasonHref(i.season)) + '">' + esc(lab) + '</a>'; }).join(' · ') + '</p>';
+    }
     $("main").innerHTML = '<div class="home"><section class="panel journal-page" style="--acc:' + acc + '">' +
-      '<header class="panel-head"><a class="back" href="' + (tab ? '#' + esc(tab.id) : '#accueil') + '">← ' + esc(tab ? tab.name : 'Accueil') + '</a>' +
-      '<span class="kicker">' + (series ? 'Série' : 'Film') + '</span>' +
+      '<header class="panel-head">' + (seasonK ? '<a class="back" href="#fiche-' + esc(encodeURIComponent("s:" + name)) + '">← ' + esc(name) + '</a>' : '<a class="back" href="' + (tab ? '#' + esc(tab.id) : '#accueil') + '">← ' + esc(tab ? tab.name : 'Accueil') + '</a>') +
+      '<span class="kicker">' + (seasonK ? 'Saison' : series ? 'Série' : 'Film') + '</span>' +
       (fxTheme && !reducedMotion() ? '<div class="fx-btns">' +
         (animOff() ? '' : '<button type="button" class="fx-toggle" data-act="fx-view" title="Masque la fiche pour regarder l\'animation (Échap pour revenir)">⤢ Voir l\'animation</button>') +
         '<button type="button" class="fx-toggle" data-act="fx-toggle" aria-pressed="' + !animOff() + '">' + (animOff() ? '✦ Activer l\'animation' : '✦ Couper l\'animation') + '</button>' +
         (!animOff() && FX_SOUNDS[fxTheme] ? '<button type="button" class="fx-toggle" data-act="snd-toggle" aria-pressed="' + !soundOff() + '">' + sndLabel() + '</button>' : '') + '</div>' : '') +
       '</header>' +
       '<div class="fiche"><div class="fiche-side">' + poster + hint + '</div><div class="fiche-main">' +
-      '<div><h2 class="ftitle">' + esc(title) + '</h2>' + (vo ? '<p class="fvo">' + esc(vo) + '</p>' : '') + '<p class="fvo" style="font-style:normal">' + esc(meta) + '</p>' + factsHTML(details) + '</div>' +
+      '<div><h2 class="ftitle">' + esc(title) + '</h2>' + (vo ? '<p class="fvo' + (seasonK ? ' fseasonname' : '') + '">' + esc(vo) + '</p>' : '') + '<p class="fvo" style="font-style:normal">' + esc(meta) + '</p>' + snav + factsHTML(details) + '</div>' +
       (syn ? '<p class="fsyn">' + esc(syn) + '</p>' : '') +
       (notesHTML ? '<div class="fnotes">' + notesHTML + '</div>' : '') + sub +
       infoHTML(details) +
@@ -2543,6 +2567,100 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (b === 0 && bar % (crashEvery || 4) === 0) A.crash(t, 0.2);
   }
   var FX_SOUNDS = {
+    // Peacemaker : une ballade glam sous la pluie, le cri d'Eagly ; l'envol avec les power chords ; la famille qui se tourne (le silence,
+    // les couverts, la note qui grince) et l'essaim ; le générique en glam rock (riff, batterie, claps, solo) ; à la ferme, le casque qui siffle
+    // et tombe dans les bois, le bang supersonique, le meuglement de la Vache, la torpille ; l'aube, les oiseaux ; le titre et les feux d'artifice
+    peacemaker: {
+      bpm: 132,
+      start: function (A) {
+        A.bed("rain", function () { return this.nbed({ f: 2600, rate: 0.9, send: 0.15 }); });
+        A.bed("drone", function () { return this.obed({ fr: [41.2, 41.5, 82.4], f: 220, send: 0.3 }); });
+        A.bed("wind", function () { return this.nbed({ ft: "bandpass", f: 600, q: 0.5, am: 0.2, send: 0.2 }); });
+        A.bed("rumble", function () { return this.nbed({ f: 120, rate: 0.5, send: 0.2 }); });
+      },
+      tick: function (A, tc, st, now, mem) {
+        var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        A.lvl("rain", tc < 8 ? 0.07 : tc < 8.6 ? 0.02 : 0, 0.3);
+        A.lvl("wind", tc >= 8 && tc < 16 ? 0.09 : 0, 0.3);
+        A.lvl("drone", (tc >= 16 && tc < 24.6 ? 0.06 : 0) + (tc >= 41.4 && tc < 45 ? 0.07 : 0), 0.4);
+        A.lvl("rumble", tc >= 41.4 && tc < 46.5 ? 0.3 * Math.exp(-(tc - 41.4) * 0.5) : 0, 0.2);
+        // les oiseaux de l'aube
+        if (tc >= 47 && tc < 53 && (!mem.bd || now > mem.bd)) { var f = 2600 + Math.random() * 1400; for (var i = 0; i < 2 + Math.floor(Math.random() * 3); i++) A.chirp(now + 0.02 + i * 0.09, f * (1 + i * 0.05), 0.025); mem.bd = now + 0.5 + Math.random() * 0.9; }
+        // la lampe qui grésille, chez les Papillons
+        if (tc > 19.6 && tc < 20.4 && Math.random() < 0.3) A.noise(now + 0.01, { v: 0.05, r: 0.02, f: 3000, ft: "highpass" });
+      },
+      ev: function () {
+        if (this._ev) return this._ev;
+        var cri = function (A, t, v) { v = v || 0.3; A.tone(t, 2300, { w: "sawtooth", v: v * 0.35, a: 0.02, d: 0.25, r: 0.4, f2: 1500, gl: 0.6, lp: 4200, q: 3, vib: 28, vd: 120, send: 0.45 }); A.tone(t + 0.03, 3100, { w: "triangle", v: v * 0.25, a: 0.02, d: 0.2, r: 0.35, f2: 2000, gl: 0.55, vib: 31, vd: 140, send: 0.45 }); A.noise(t, { v: v * 0.25, a: 0.02, d: 0.2, r: 0.3, f: 2800, ft: "bandpass", q: 4, send: 0.3 }); };
+        var flap = function (A, t, v) { A.noise(t, { v: v || 0.08, a: 0.04, r: 0.18, f: 500, f2: 200, ftt: 0.2, send: 0.1 }); };
+        var pop = function (A, t, v) { A.noise(t, { v: v || 0.25, r: 0.12, f: 1500, send: 0.4 }); A.tone(t, 90, { v: (v || 0.25) * 0.6, r: 0.3, f2: 45, gl: 0.25 }); for (var i = 0; i < 10; i++) A.noise(t + 0.15 + Math.random() * 0.7, { v: 0.03, r: 0.02, f: 5000, ft: "highpass", pan: Math.random() * 1.6 - 0.8 }); };
+        var E = [
+          [5.4, function (A, t) { flap(A, t, 0.06); flap(A, t + 0.35, 0.07); }],
+          [6.6, function (A, t) { cri(A, t, 0.3); flap(A, t + 0.1, 0.1); flap(A, t + 0.45, 0.1); }],
+          [9.0, function (A, t) { cri(A, t, 0.34); }],
+          [13.4, function (A, t) { cri(A, t, 0.22); }],
+          [16.4, function (A, t) { [3800, 4300, 3500].forEach(function (f, i) { A.tone(t + i * 0.5 + 0.2, f, { v: 0.012, r: 0.25, send: 0.3 }); }); }],
+          [17.6, function (A, t) { A.tone(t, A.mf(64), { w: "sawtooth", iv: [0, 1, 6, 11], v: 0.03, a: 0.005, d: 0.4, r: 1.2, lp: 2200, send: 0.5 }); A.tone(t, 41, { v: 0.2, r: 1.5, send: 0.3 }); }],
+          [20.2, function (A, t) { A.whoosh(t, 1.6, 0.2, true); for (var i = 0; i < 16; i++) A.bell(t + i * 0.11, [88, 91, 95, 93, 96, 100, 98][i % 7], 0.022); }],
+          [24.6, function (A, t) { [0, 1, 2, 3, 4, 5].forEach(function (i) { A.tom(t + i * 0.07, 200 - i * 18, 0.4, 0.3); }); }],
+          [25.0, function (A, t) { A.crash(t, 0.32); A.kick(t, 0.9); A.guitar(t, 40, 0.9, 0.13); A.bass(t, 40, 0.9, 0.22); }],
+          [36.2, function (A, t) { cri(A, t, 0.3); }],
+          [38.0, function (A, t) { A.tone(t, 1800, { w: "sine", v: 0.06, a: 0.02, d: 0.35, r: 0.1, f2: 500, gl: 0.45, send: 0.3 }); }],
+          [38.45, function (A, t) { A.thud(t, 0.35); A.noise(t, { v: 0.12, r: 0.4, f: 2500, ft: "bandpass", q: 0.8 }); A.tone(t + 0.3, A.mf(58), { w: "sawtooth", v: 0.05, a: 0.03, d: 0.25, r: 0.1, lp: 1100, q: 3, vib: 6, vd: 20 }); A.tone(t + 0.7, A.mf(56), { w: "sawtooth", v: 0.05, a: 0.03, d: 0.6, r: 0.3, f2: A.mf(53), gl: 0.7, lp: 1100, q: 3, vib: 6, vd: 25 }); }],
+          [40.2, function (A, t) { A.tone(t, 120, { w: "sawtooth", n: 3, dt: 14, v: 0.06, a: 1.1, d: 0.02, r: 0.05, f2: 520, gl: 1.15, lp: 900, lp2: 5000, lt: 1.15, send: 0.3 }); A.noise(t, { v: 0.1, a: 1.1, r: 0.05, f: 300, f2: 6000, ftt: 1.15, ft: "bandpass", q: 1.2 }); }],
+          [41.4, function (A, t) { A.boom(t, 1.6); A.noise(t, { v: 0.5, r: 0.08, f: 6000, ft: "highpass" }); A.crash(t, 0.35); A.braam(t + 0.05, A.mf(28), 2.4, 0.2); }],
+          [42.2, function (A, t) { A.tone(t, 92, { w: "sawtooth", n: 2, dt: 20, v: 0.16, a: 0.35, d: 1.2, r: 0.9, f2: 62, gl: 2.0, lp: 520, lp2: 300, lt: 2, q: 4, vib: 5, vd: 25, sh: 1, send: 0.5 }); A.noise(t, { v: 0.1, a: 0.4, d: 1, r: 0.8, f: 420, ft: "bandpass", q: 3, rate: 0.6, send: 0.4 }); }],
+          [44.0, function (A, t) { A.whoosh(t, 0.6, 0.3, true); A.tone(t, 300, { w: "sawtooth", n: 2, dt: 12, v: 0.06, a: 0.05, d: 0.45, r: 0.1, f2: 900, gl: 0.55, lp: 2500, sh: 1 }); }],
+          [44.6, function (A, t) { A.boom(t, 1.5); A.crash(t, 0.32); A.noise(t + 0.02, { v: 0.3, r: 0.6, f: 900, f2: 200, ftt: 0.5, send: 0.3 }); A.tone(t + 0.1, 70, { w: "sawtooth", n: 2, dt: 25, v: 0.12, a: 0.05, d: 0.4, r: 1.0, f2: 35, gl: 1.4, lp: 400, sh: 1, send: 0.4 }); }],
+          [45.2, function (A, t) { for (var i = 0; i < 12; i++) A.bell(t + i * 0.13, 96 - i * 2, 0.025); }],
+          [47.5, function (A, t) { cri(A, t, 0.18); }],
+          [49.4, function (A, t) { flap(A, t, 0.08); flap(A, t + 0.25, 0.08); flap(A, t + 0.5, 0.06); }],
+          [50.0, function (A, t) { A.thud(t, 0.12); A.tone(t + 0.15, 5200, { v: 0.015, a: 0.005, r: 0.08, f2: 6000, gl: 0.05 }); }],
+          [53.2, function (A, t) { for (var i = 0; i < 8; i++) A.snare(t + i * 0.085, 0.18 + i * 0.03); A.tom(t + 0.35, 160, 0.4); A.tom(t + 0.5, 120, 0.45); }],
+          [53.9, function (A, t) { A.crash(t, 0.4); A.boom(t, 0.9); A.guitar(t, 40, 2.4, 0.14); A.bass(t, 40, 2.4, 0.24); A.kick(t, 0.9); A.shing(t, 0.2); }],
+          [58.6, function (A, t) { A.crash(t, 0.4); A.kick(t, 0.9); A.guitar(t, 40, 3.5, 0.13); A.bass(t, 40, 3.5, 0.22); A.lead(t, 76, 3.2, 0.07); A.choir(t, [64, 68, 71, 76], 3.5, 0.025); }]
+        ];
+        [54.0, 54.4, 55.0, 56.0, 56.5, 57.4].forEach(function (z, k) { E.push([z, function (A, t) { pop(A, t, 0.18 + 0.05 * (k % 2)); }]); });
+        return (this._ev = E);
+      },
+      step: function (A, n, t, tc) {
+        var b = n & 15, bar = n >> 4, sp = 60 / 132 / 4;
+        var R1 = [[40, 2], 0, [40, 1, 1], [40, 1, 1], [43, 2], 0, [45, 1], [45, 1, 1], [40, 1, 1], [40, 1, 1], [47, 2], 0, [45, 2], 0, [43, 2], 0];
+        var R2 = [[40, 2], 0, [40, 1, 1], [40, 1, 1], [43, 2], 0, [45, 1], [45, 1, 1], [48, 3], 0, 0, [47, 1], [45, 2], 0, [43, 1], [42, 1]];
+        var LA = [[0, 76, 3], [3, 74, 1], [4, 76, 2], [6, 79, 2], [8, 81, 4], [12, 79, 2], [14, 76, 2]], LB = [[0, 74, 2], [2, 76, 2], [4, 74, 2], [6, 71, 2], [8, 69, 6], [14, 71, 2]];
+        var clap = function (v) { for (var k = 0; k < 3; k++) A.noise(t + k * 0.012, { v: v, r: 0.05, f: 1300, ft: "bandpass", q: 1.2, send: 0.25 }); };
+        var arp = function (chords, v) { var ch = chords[bar % chords.length]; if (b % 2 === 0) A.tone(t, A.mf(ch[(b >> 1) % 8]), { w: "triangle", v: v, a: 0.004, d: 0.05, r: 0.9, lp: 2400, send: 0.45 }); };
+        var EM = [52, 59, 64, 67, 71, 67, 64, 59], CM = [48, 55, 60, 64, 67, 64, 60, 55], DM = [50, 57, 62, 66, 69, 66, 62, 57], EMaj = [52, 59, 64, 68, 71, 68, 64, 59], AMaj = [57, 64, 69, 73, 76, 73, 69, 64];
+        if (tc < 8) { arp([EM, CM, DM, EM], 0.05); if (b === 0) A.pad(t, [40, 47, 52], 16 * sp, 0.022); return; }
+        if (tc < 16) {
+          var roots = [40, 36, 38, 40];
+          if (b === 0) { A.guitar(t, roots[bar % 4], 16 * sp, 0.09); A.bass(t, roots[bar % 4], 16 * sp, 0.18); if (bar % 2 === 0) A.crash(t, 0.18); }
+          if (b === 0 || b === 8) A.kick(t, 0.6); if (b === 4 || b === 12) A.snare(t, 0.32, 0.35);
+          if (b % 2 === 0) A.hat(t, 0.04);
+          if (bar % 4 === 3 && b >= 12) A.tom(t, 180 - (b - 12) * 25, 0.35);
+          var LF = bar % 2 ? [[0, 79, 6], [6, 76, 2], [8, 74, 4], [12, 71, 4]] : [[0, 71, 6], [6, 74, 2], [8, 76, 8]];
+          LF.forEach(function (q) { if (q[0] === b) A.lead(t, q[1], q[2] * sp, 0.07); });
+          return;
+        }
+        if (tc < 24.6) { if (b === 0 && tc > 20) A.pad(t, [40, 46, 52], 16 * sp, 0.02); return; }
+        if (tc < 25) return;
+        if (tc < 35) {
+          rock(A, b, bar, t, sp, bar % 2 ? R2 : R1, 4);
+          if (b === 4 || b === 12) clap(0.1);
+          (bar % 2 ? LB : LA).forEach(function (q) { if (q[0] === b) A.lead(t, q[1], q[2] * sp, 0.075); });
+          return;
+        }
+        if (tc < 41.4) {
+          if (tc < 40.2) { if (b % 4 === 0) A.guitar(t, 40, sp, 0.07, 1); if (b === 0 || b === 8) A.kick(t, 0.5); if (b === 12) A.snare(t, 0.25); if (b % 2 === 0) A.hat(t, 0.03); }
+          return;
+        }
+        if (tc < 44.0) { if (b === 0 || b === 8) { A.guitar(t, b === 0 ? 40 : 41, 6 * sp, 0.1); A.bass(t, b === 0 ? 40 : 41, 6 * sp, 0.2); A.kick(t, 0.8); } if (b === 4 || b === 12) A.snare(t, 0.4, 0.4); return; }
+        if (tc < 47) return;
+        if (tc < 53) { arp([EMaj, AMaj, EMaj, AMaj], 0.045); if (b === 0) A.pad(t, bar % 2 ? [45, 52, 57] : [40, 47, 52], 16 * sp, 0.02); return; }
+        if (tc < 53.9) return;
+        if (tc < 58.6) { rock(A, b, bar, t, sp, bar % 2 ? R2 : R1, 2); if (b === 4 || b === 12) clap(0.09); return; }
+      }
+    },
     // Lanterns : le jingle de la télé de 1996 ; la route (vent, grillons, la voiture) et la guitare glissée du néo-western ;
     // les projecteurs qui claquent, la radio de la police, l'anneau qui s'allume et balaie ; la lampe qui grésille, la créature ;
     // le vent en haut du silo, un train au loin ; l'anneau qui tombe, la chute, le cœur ; l'envol (tambours, chœur, thème) ;
@@ -7954,35 +8072,540 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         if (fo > 0.005) { c.fillStyle = "rgba(0,0,0," + fo + ")"; c.fillRect(0, 0, w, h); }
       }
     },
-    // Peacemaker : Eagly qui passe, et ses plumes
-    eagle: {
-      init: function (s, w, h) { s.f = []; for (var i = 0; i < 18; i++) s.f.push(this.mkF(w, h, true)); s.pass = 2; },
-      mkF: function (w, h, any) { return { x: rnd(0, w), y: any ? rnd(-h, h) : -20, v: rnd(16, 34), a: rnd(0, 6.28), sw: rnd(0, 6.28), s: rnd(0.7, 1.3) }; },
-      frame: function (c, s, w, h, t, dt) {
-        var self = this;
-        s.f.forEach(function (p, i) {
-          p.y += p.v * dt; p.a = Math.sin(t * 1.4 + p.sw) * 0.9;
-          if (p.y > h + 30) s.f[i] = self.mkF(w, h, false);
-          c.save(); c.translate(p.x + Math.sin(t * 1.4 + p.sw) * 26, p.y); c.rotate(p.a); c.scale(p.s, p.s);
-          c.fillStyle = "rgba(245,240,230,0.45)"; c.beginPath(); c.ellipse(0, 0, 4, 13, 0, 0, 6.28); c.fill();
-          c.strokeStyle = "rgba(200,190,175,0.6)"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -14); c.lineTo(0, 16); c.stroke();
-          c.restore();
+    // Peacemaker (la série, et sa saison 1) : Evergreen, la nuit, sous la pluie : le mobil-home étoilé de Chris Smith et Eagly sur le toit.
+    // Eagly s'envole au-dessus des sapins et des maisons ; derrière une fenêtre, une famille se tourne d'un coup, les yeux couleur d'ambre :
+    // les Papillons. Le générique, où tout le monde danse sans sourire. La ferme Coverdale : Eagly lâche le casque… dans les bois ;
+    // le casque « bang supersonique » fait sauter la grange, la Vache géante apparaît dessous, la torpille humaine l'achève.
+    // Au matin, Eagly rapporte un petit cadeau à Chris sur les marches du mobil-home. Et le titre, avec les feux d'artifice.
+    peacemaker: {
+      L: 67.6,
+      WARP: [[0, 0], [9.6, 8], [18.4, 16], [23.6, 20.6], [27.6, 25], [37.6, 35], [42.6, 39.6], [44.6, 41.4], [45.8, 42.0], [48.8, 44.6], [49.8, 45.0], [52.4, 47], [59.2, 53], [67.6, 60]],
+      BPM: 132,
+      mix: function () {
+        if (this._mx) return; this._mx = 1;
+        var Lt = FX_THEMES.lantern, self = this;
+        ["spr", "gl", "cl", "man", "lit", "stars", "moon", "blk", "P", "parts", "cloud"].forEach(function (k) { self[k] = Lt[k]; });
+      },
+      COL: { green: "70,255,130", amber: "255,170,50", gold: "255,205,110", white: "255,250,240", warm: "255,178,95", red: "255,60,50", blue: "80,130,255", cold: "190,215,255", pink: "255,90,200", cyan: "60,220,255", fire: "255,120,40", moon: "220,230,255" },
+      glow: function (s, col) {
+        var C = this.COL[col] || col;
+        return this.spr(s, "p" + col, [[0, "rgba(" + C + ",0.95)"], [0.22, "rgba(" + C + ",0.42)"], [1, "rgba(" + C + ",0)"]]);
+      },
+      init: function (s) { s.pw = 0; s.ph = 0; },
+      reset: function (s) { s.tc = 0; s.to = 0; s.stc = 0; s.rt = null; s.ev = {}; s.fx = []; s.flash = 0; s.fcol = "255,255,255"; s.shake = 0; s.bf = []; s.rain = []; s.fw = []; },
+      build: function (s, w, h) {
+        this.mix();
+        s.pw = w; s.ph = h; s.port = h > w * 1.15; s.m = Math.min(w, h);
+        var i, g = document.createElement("canvas"); g.width = g.height = 160;
+        var x = g.getContext("2d"), id = x.createImageData(160, 160);
+        for (i = 0; i < id.data.length; i += 4) { var v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+        x.putImageData(id, 0, 0); s.grain = g;
+        s.stars = []; for (i = 0; i < 150; i++) s.stars.push([Math.random(), Math.random(), rnd(0.6, 1.7), rnd(0, 6.28)]);
+        s.trees = [0, 1, 2].map(function (L) { var a = []; for (var j = 0; j < 40 + L * 10; j++) a.push([Math.random(), rnd(0.6, 1.25), rnd(0.75, 1.25)]); return a.sort(function (p, q) { return p[0] - q[0]; }); });
+        s.homes = []; for (i = 0; i < 22; i++) s.homes.push([i / 22 + rnd(-0.01, 0.01), rnd(0.7, 1.2), Math.random(), Math.random()]);
+        s.swarm = []; for (i = 0; i < 170; i++) s.swarm.push({ a: rnd(0, 6.28), r: rnd(0.02, 1), sp: rnd(0.4, 1.4), y: Math.random(), ph: rnd(0, 6.28), sz: rnd(0.6, 1.4), col: Math.random() < 0.75 ? "amber" : "pink" });
+        s.conf = []; for (i = 0; i < 90; i++) s.conf.push([Math.random(), Math.random(), rnd(0.5, 1.5), rnd(0, 6.28), ["#e23b3b", "#f4f1ea", "#3b62d8", "#f2c94c"][i % 4]]);
+      },
+      // ---- le pygargue (Eagly), de profil, tourné vers +x ; longueur du corps 1. o : fl (battement -1..1), fold (ailes repliées), tal (serres), hd (tête), carry (casque), prey (souris)
+      eagle: function (c, o) {
+        var fl = o.fl || 0, fold = o.fold || 0, tal = o.tal || 0, i;
+        var wing = function (far) {
+          var th = -fl * 1.3, sw = Math.sin(th), sg = sw < 0 ? -1 : 1, len = (0.16 + 0.9 * Math.abs(sw)) * (1 - 0.85 * fold);
+          var sx = 0.05 + (far ? 0.04 : 0), sy = -0.06 + (far ? -0.01 : 0), chord = 0.3 - 0.06 * Math.abs(sw);
+          var tx = sx - 0.12 - 0.16 * Math.abs(sw), ty = sy + sw * len, k;
+          c.fillStyle = far ? "#1b120b" : "#3a2818";
+          c.beginPath(); c.moveTo(sx + 0.1, sy);
+          c.quadraticCurveTo(sx + 0.06, sy + sw * len * 0.55, tx, ty);
+          for (k = 0; k < 5; k++) { var fx = tx - chord * 0.75 * k / 4, fy = ty - sw * 0.06 * (k / 4) * len; c.lineTo(fx + sg * 0.0 - 0.02, fy + sg * 0.07); c.lineTo(fx - 0.05, fy + sg * 0.01); }
+          c.quadraticCurveTo(sx - chord * 0.9, sy + sw * len * 0.45, sx - chord, sy + 0.03);
+          c.closePath(); c.fill();
+          if (!far) { c.strokeStyle = "rgba(170,130,90,0.35)"; c.lineWidth = 0.012; c.beginPath(); c.moveTo(sx + 0.1, sy); c.quadraticCurveTo(sx + 0.06, sy + sw * len * 0.55, tx, ty); c.stroke(); }
+        };
+        if (fold < 0.9) wing(true);
+        // la queue blanche
+        c.fillStyle = "#e9e4d8"; c.beginPath(); c.moveTo(-0.22, -0.03); c.lineTo(-0.6, -0.07 - 0.03 * fold); c.lineTo(-0.62, 0.02); c.lineTo(-0.58, 0.09); c.lineTo(-0.22, 0.04); c.closePath(); c.fill();
+        // les serres
+        if (tal > 0.02) {
+          c.strokeStyle = "#e0b23a"; c.lineWidth = 0.035; c.lineCap = "round";
+          c.beginPath(); c.moveTo(0.0, 0.08); c.lineTo(0.03, 0.08 + 0.17 * tal); c.moveTo(0.07, 0.08); c.lineTo(0.11, 0.08 + 0.16 * tal); c.stroke();
+          c.lineWidth = 0.018; c.beginPath(); [[0.03, 0.25], [0.11, 0.24]].forEach(function (f) { var fy = 0.08 + (f[1] - 0.08) * tal; c.moveTo(f[0] - 0.04, fy + 0.01); c.lineTo(f[0] + 0.05, fy + 0.01); }); c.stroke();
+        }
+        if (o.carry) { c.save(); c.translate(0.07, 0.2 + 0.12 * tal); this.helmet(c, 0.32); c.restore(); }
+        if (o.prey) { c.fillStyle = "#6b6460"; c.beginPath(); c.ellipse(0.08, 0.3, 0.06, 0.03, 0.3, 0, 6.2832); c.fill(); c.strokeStyle = "#6b6460"; c.lineWidth = 0.008; c.beginPath(); c.moveTo(0.02, 0.29); c.quadraticCurveTo(-0.05, 0.33, -0.08, 0.3); c.stroke(); }
+        // le corps
+        var g = c.createLinearGradient(0, -0.15, 0, 0.13); g.addColorStop(0, "#4a3422"); g.addColorStop(1, "#22170e");
+        c.fillStyle = g; c.beginPath(); c.ellipse(0.0, 0.0, 0.32, 0.13 + 0.02 * fold, 0, 0, 6.2832); c.fill();
+        if (fold > 0.1) { c.fillStyle = "#2c1e12"; c.beginPath(); c.ellipse(-0.06, -0.02, 0.33 * fold + 0.05, 0.11, -0.08, 0, 6.2832); c.fill(); c.strokeStyle = "rgba(150,110,70,0.35)"; c.lineWidth = 0.01; c.beginPath(); for (i = 0; i < 4; i++) { c.moveTo(-0.3 + i * 0.07, 0.03); c.lineTo(-0.36 + i * 0.07, 0.07); } c.stroke(); }
+        // la tête blanche et le bec jaune
+        c.save(); c.translate(0.26, -0.06); c.rotate(o.hd || 0);
+        c.fillStyle = "#f1ede3"; c.beginPath(); c.moveTo(-0.12, 0.08); c.quadraticCurveTo(-0.1, -0.08, 0.04, -0.09); c.quadraticCurveTo(0.16, -0.08, 0.15, 0.0); c.quadraticCurveTo(0.1, 0.06, -0.02, 0.1); c.closePath(); c.fill();
+        c.fillStyle = "#e7b53b"; c.beginPath(); c.moveTo(0.12, -0.04); c.quadraticCurveTo(0.22, -0.05, 0.25, 0.0); c.quadraticCurveTo(0.24, 0.045, 0.21, 0.04); c.quadraticCurveTo(0.21, 0.015, 0.13, 0.02); c.closePath(); c.fill();
+        c.fillStyle = "#1a1208"; c.beginPath(); c.arc(0.08, -0.035, 0.016, 0, 6.2832); c.fill();
+        c.strokeStyle = "rgba(120,100,70,0.6)"; c.lineWidth = 0.008; c.beginPath(); c.moveTo(0.05, -0.05); c.lineTo(0.11, -0.055); c.stroke();
+        c.restore();
+        if (fold < 0.9) wing(false);
+      },
+      // un casque en dôme (taille t)
+      helmet: function (c, t) {
+        var g = c.createLinearGradient(-t, -t, t, t); g.addColorStop(0, "#f4f6f8"); g.addColorStop(0.5, "#a9b1b8"); g.addColorStop(1, "#5d656c");
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, t * 0.5, Math.PI, 0); c.lineTo(t * 0.55, t * 0.08); c.lineTo(-t * 0.55, t * 0.08); c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.7)"; c.beginPath(); c.ellipse(-t * 0.18, -t * 0.28, t * 0.1, t * 0.05, -0.6, 0, 6.2832); c.fill();
+      },
+      // un papillon lumineux (r en pixels, ph : battement)
+      bfly: function (c, s, x, y, r, ph, col, a, ang) {
+        if (a <= 0.02) return;
+        var k = 0.15 + 0.85 * Math.abs(Math.cos(ph));
+        c.globalCompositeOperation = "lighter"; this.gl(c, s, col, x, y, r * 2.6, r * 2.6, 0.45 * a);
+        if (r < 2.5) { this.gl(c, s, "white", x, y, r * 1.2, r * 1.2, 0.7 * a); return; }
+        c.save(); c.translate(x, y); c.rotate(ang || 0); c.globalAlpha = a;
+        c.fillStyle = "rgba(" + this.COL[col] + ",0.85)";
+        c.beginPath(); c.ellipse(-r * 0.55 * k, -r * 0.35, r * 0.6 * k, r * 0.55, -0.5, 0, 6.2832); c.ellipse(r * 0.55 * k, -r * 0.35, r * 0.6 * k, r * 0.55, 0.5, 0, 6.2832); c.fill();
+        c.beginPath(); c.ellipse(-r * 0.4 * k, r * 0.35, r * 0.4 * k, r * 0.38, 0.4, 0, 6.2832); c.ellipse(r * 0.4 * k, r * 0.35, r * 0.4 * k, r * 0.38, -0.4, 0, 6.2832); c.fill();
+        c.fillStyle = "rgba(255,250,230,0.9)"; c.fillRect(-r * 0.06, -r * 0.5, r * 0.12, r);
+        c.restore(); c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+      },
+      // des rangées de sapins (couche L, décalage px), du bas de l'écran jusqu'à la base y0
+      pines: function (c, s, w, h, L, y0, ht, off, col) {
+        c.fillStyle = col; c.beginPath(); c.moveTo(-10, h + 5); c.lineTo(-10, y0);
+        s.trees[L].forEach(function (t) {
+          var x = ((t[0] * 1.4 * w - off) % (1.4 * w) + 1.4 * w) % (1.4 * w) - 0.2 * w, th = ht * t[1], tw = th * 0.3 * t[2], N = 6, k, f, yb, wb;
+          c.lineTo(x - tw * 0.1, y0);
+          for (k = 0; k < N; k++) { f = k / N; yb = y0 - th * (0.08 + 0.86 * f); wb = tw * (1 - f * 0.92); c.lineTo(x - wb, yb + th * 0.03); c.lineTo(x - wb * 0.42, yb - th * 0.06); }
+          c.lineTo(x, y0 - th);
+          for (k = N - 1; k >= 0; k--) { f = k / N; yb = y0 - th * (0.08 + 0.86 * f); wb = tw * (1 - f * 0.92); c.lineTo(x + wb * 0.42, yb - th * 0.06); c.lineTo(x + wb, yb + th * 0.03); }
+          c.lineTo(x + tw * 0.1, y0);
         });
-        // passage d'Eagly toutes les 14 s
-        var cyc = (t - s.pass) % 14;
-        if (t > s.pass && cyc < 5) {
-          var k = cyc / 5, x = -160 + k * (w + 320), y = h * 0.28 + Math.sin(k * 6.28) * 30, flap = Math.sin(t * 9);
-          c.save(); c.translate(x, y); c.scale(1.3, 1.3);
-          c.fillStyle = "rgba(40,30,25,0.55)";
-          c.beginPath(); c.moveTo(-10, 0);
-          c.quadraticCurveTo(-40, -20 - flap * 24, -78, -8 - flap * 30); c.quadraticCurveTo(-46, 4, -16, 8);
-          c.lineTo(16, 8); c.quadraticCurveTo(46, 4, 78, -8 - flap * 30); c.quadraticCurveTo(40, -20 - flap * 24, 10, 0); c.closePath(); c.fill();
-          c.beginPath(); c.ellipse(0, 4, 20, 8, 0, 0, 6.28); c.fill();
-          c.beginPath(); c.moveTo(-14, 8); c.lineTo(-30, 18); c.lineTo(-16, 12); c.fill();
-          c.fillStyle = "rgba(250,248,240,0.75)"; c.beginPath(); c.arc(22, 1, 7, 0, 6.28); c.fill();
-          c.fillStyle = "rgba(240,180,40,0.9)"; c.beginPath(); c.moveTo(28, 0); c.lineTo(36, 3); c.lineTo(28, 5); c.fill();
+        c.lineTo(w + 10, y0); c.lineTo(w + 10, h + 5); c.closePath(); c.fill();
+      },
+      // le mobil-home peint aux couleurs du drapeau (largeur W, base au sol en x0,y0) ; day : 0 nuit → 1 aube
+      trailer: function (c, s, x0, y0, W, day, T) {
+        var H = W * 0.24, i, top = y0 - H - W * 0.04, lerpC = function (a, b) { return "rgb(" + a.map(function (v, k) { return Math.round(v + (b[k] - v) * day); }).join(",") + ")"; };
+        c.fillStyle = "#0b0b0e"; for (i = 0; i < 6; i++) c.fillRect(x0 + W * (0.06 + i * 0.17), y0 - W * 0.045, W * 0.05, W * 0.045);
+        c.fillStyle = lerpC([18, 18, 22], [70, 64, 60]); c.fillRect(x0 + W * 0.02, y0 - W * 0.04, W * 0.96, W * 0.012);
+        c.save(); c.beginPath(); c.roundRect ? c.roundRect(x0, top, W, H, W * 0.02) : c.rect(x0, top, W, H); c.clip();
+        var red = lerpC([70, 22, 24], [190, 48, 44]), wht = lerpC([78, 76, 74], [235, 228, 214]), blu = lerpC([20, 26, 52], [44, 62, 128]);
+        for (i = 0; i < 7; i++) { c.fillStyle = i % 2 ? wht : red; c.fillRect(x0, top + i * H / 7, W, H / 7 + 1); }
+        c.fillStyle = blu; c.fillRect(x0, top, W * 0.3, H * 4 / 7);
+        c.fillStyle = lerpC([120, 120, 125], [250, 250, 248]);
+        for (var r = 0; r < 4; r++) for (var q = 0; q < 6; q++) { var sx = x0 + W * (0.025 + q * 0.046 + (r % 2) * 0.023), sy = top + H * (0.08 + r * 0.13), sr = W * 0.007; c.beginPath(); for (var p = 0; p < 10; p++) { var an = -Math.PI / 2 + p * Math.PI / 5, rr = p % 2 ? sr * 0.45 : sr; c.lineTo(sx + Math.cos(an) * rr, sy + Math.sin(an) * rr); } c.fill(); }
+        var sh = c.createLinearGradient(0, top, 0, top + H); sh.addColorStop(0, "rgba(255,255,255," + 0.08 * day + ")"); sh.addColorStop(1, "rgba(0,0,0," + (0.35 - 0.2 * day) + ")"); c.fillStyle = sh; c.fillRect(x0, top, W, H);
+        c.restore();
+        c.fillStyle = lerpC([14, 14, 16], [90, 86, 84]); c.fillRect(x0 - W * 0.005, top - W * 0.012, W * 1.01, W * 0.014);
+        // fenêtres et porte
+        var win = [[0.4, 0.2, 0.12], [0.6, 0.2, 0.1], [0.85, 0.2, 0.09]];
+        win.forEach(function (wn, k) { var wx = x0 + W * wn[0], wy = top + H * wn[1], ww = W * wn[2], wh = H * 0.42; c.fillStyle = day > 0.5 ? "rgba(60,70,90,0.9)" : "rgba(255,196,120," + (0.85 + 0.1 * Math.sin(T * 2 + k)) + ")"; c.fillRect(wx, wy, ww, wh); c.fillStyle = "rgba(0,0,0,0.35)"; c.fillRect(wx + ww * 0.48, wy, ww * 0.04, wh); });
+        var dx = x0 + W * 0.73, dw = W * 0.075, dy = top + H * 0.12;
+        c.fillStyle = lerpC([30, 28, 30], [110, 100, 95]); c.fillRect(dx, dy, dw, y0 - W * 0.045 - dy);
+        c.fillStyle = "#0e0d10"; c.fillRect(dx - dw * 0.2, y0 - W * 0.045, dw * 1.4, W * 0.015); c.fillRect(dx - dw * 0.35, y0 - W * 0.025, dw * 1.7, W * 0.025);
+        // l'antenne parabolique
+        c.strokeStyle = "#0c0c0f"; c.lineWidth = Math.max(1.5, W * 0.004); c.beginPath(); c.moveTo(x0 + W * 0.16, top - W * 0.012); c.lineTo(x0 + W * 0.17, top - W * 0.05); c.stroke();
+        c.fillStyle = "#121216"; c.beginPath(); c.ellipse(x0 + W * 0.17, top - W * 0.06, W * 0.025, W * 0.012, -0.5, 0, 6.2832); c.fill();
+        if (day < 0.6) { c.save(); c.globalCompositeOperation = "lighter"; var self = this; win.forEach(function (wn) { self.gl(c, s, "warm", x0 + W * (wn[0] + wn[2] / 2), top + H * 0.4, W * 0.12, W * 0.08, 0.35 * (1 - day)); }); this.gl(c, s, "warm", dx + dw * 1.3, dy - H * 0.05, W * 0.07, W * 0.07, 0.9 * (1 - day)); this.gl(c, s, "warm", dx + dw * 0.6, y0, W * 0.25, W * 0.05, 0.3 * (1 - day)); c.restore(); }
+        return { top: top, door: dx, dw: dw };
+      },
+      // un danseur vu de face (hauteur 1, pieds à l'origine). P : pose ; st : silhouette
+      dancer: function (c, P, st) {
+        var w = st.w || 1, hy = -0.5 + (P.bob || 0), hx = P.hx || 0, sy = hy - 0.32, i;
+        c.lineCap = "round"; c.lineJoin = "round";
+        var leg = function (sd, a, kn) { var kx = hx + sd * 0.055 + sd * Math.sin(a) * 0.25, ky = hy + Math.cos(a) * 0.25, fx = kx + sd * Math.sin(a - kn * 0.6) * 0.25 + (P.fs || 0) * sd * 0.03, fy = Math.min(0, ky + 0.25); c.beginPath(); c.moveTo(hx + sd * 0.055, hy); c.lineTo(kx + sd * kn * 0.04, ky); c.lineTo(fx, 0); c.lineTo(fx + sd * 0.05, 0); c.stroke(); };
+        c.lineWidth = 0.075 * w; leg(-1, P.lL || 0.05, P.kL || 0); leg(1, P.lR || 0.05, P.kR || 0);
+        var tw = 0.12 * w;
+        c.beginPath(); c.moveTo(hx - 0.085 * w, hy + 0.03); c.lineTo(hx - tw + (P.sh || 0) * 0.02, sy + 0.02 - (P.shL || 0) * 0.03); c.lineTo(hx + tw + (P.sh || 0) * 0.02, sy + 0.02 - (P.shR || 0) * 0.03); c.lineTo(hx + 0.085 * w, hy + 0.03); c.closePath(); c.fill();
+        if (st.skirt) { c.beginPath(); c.moveTo(hx - 0.09, hy - 0.02); c.lineTo(hx - 0.14, hy + 0.18); c.lineTo(hx + 0.14, hy + 0.18); c.lineTo(hx + 0.09, hy - 0.02); c.closePath(); c.fill(); }
+        var arm = function (sd, a, e, shy) { var bx = hx + sd * tw * 0.92, by = sy + 0.04 - shy * 0.03, ex = bx + sd * Math.sin(a) * 0.16, ey = by + Math.cos(a) * 0.16, hx2 = ex + sd * Math.sin(a + e) * 0.15, hy2 = ey + Math.cos(a + e) * 0.15; c.beginPath(); c.moveTo(bx, by); c.lineTo(ex, ey); c.lineTo(hx2, hy2); c.stroke(); c.beginPath(); c.arc(hx2, hy2, 0.028, 0, 6.2832); c.fill(); };
+        c.lineWidth = 0.055 * w; arm(-1, P.aL || 0.1, P.eL || 0, P.shL || 0); arm(1, P.aR || 0.1, P.eR || 0, P.shR || 0);
+        var hdx = hx + Math.sin(P.hd || 0) * 0.1, hdy = sy - 0.1;
+        c.lineWidth = 0.05; c.beginPath(); c.moveTo(hx, sy); c.lineTo(hdx, hdy + 0.02); c.stroke();
+        c.beginPath(); c.arc(hdx, hdy - 0.02, 0.065, 0, 6.2832); c.fill();
+        if (st.hair === "bun") { c.beginPath(); c.arc(hdx, hdy - 0.1, 0.035, 0, 6.2832); c.fill(); }
+        else if (st.hair === "curly") { for (i = 0; i < 7; i++) { var an = Math.PI + i * Math.PI / 6; c.beginPath(); c.arc(hdx + Math.cos(an) * 0.07, hdy - 0.02 + Math.sin(an) * 0.07, 0.032, 0, 6.2832); c.fill(); } }
+        else if (st.hair === "long") { c.fillRect(hdx - 0.07, hdy - 0.04, 0.14, 0.12); }
+        else if (st.hair === "hood") { c.beginPath(); c.moveTo(hdx - 0.08, hdy + 0.04); c.quadraticCurveTo(hdx - 0.09, hdy - 0.13, hdx, hdy - 0.12); c.quadraticCurveTo(hdx + 0.09, hdy - 0.13, hdx + 0.08, hdy + 0.04); c.fill(); }
+        else if (st.hair === "beard") { c.beginPath(); c.ellipse(hdx, hdy + 0.02, 0.06, 0.05, 0, 0, Math.PI); c.fill(); }
+      },
+      // la chorégraphie du générique : 8 temps, sur le temps de la musique
+      pose: function (beat, k) {
+        var K = [
+          { hx: 0.05, lL: 0.05, lR: 0.2, aL: 0.5, eL: 0.6, aR: 0.15, eR: 0.3, hd: 0.1, bob: 0 },
+          { hx: 0.0, lL: 0.1, lR: 0.1, aL: 0.2, eL: 0.2, aR: 0.2, eR: 0.2, hd: 0, bob: 0.02 },
+          { hx: -0.05, lL: 0.2, lR: 0.05, aL: 0.15, eL: 0.3, aR: 0.5, eR: 0.6, hd: -0.1, bob: 0 },
+          { hx: 0.0, lL: 0.1, lR: 0.1, aL: 0.2, eL: 0.2, aR: 0.2, eR: 0.2, hd: 0, bob: 0.02 },
+          { hx: 0.0, lL: 0.22, lR: 0.22, aL: 2.6, eL: 0.1, aR: 2.6, eR: 0.1, hd: 0, bob: -0.03 },
+          { hx: 0.0, lL: 0.15, lR: 0.15, aL: 1.57, eL: -1.5, aR: 1.57, eR: -1.5, hd: 0.05, bob: 0.01 },
+          { hx: 0.03, lL: 0.1, lR: 0.28, aL: 0.6, eL: -2.2, aR: 2.2, eR: 0.05, hd: 0.2, bob: 0 },
+          { hx: 0.0, lL: 0.12, lR: 0.12, aL: 0.4, eL: 1.2, aR: 0.4, eR: 1.2, hd: -0.05, bob: 0.03, shL: 1, shR: 0 }
+        ];
+        var b = Math.floor(beat) % 8, f = beat - Math.floor(beat), A = K[b], B = K[(b + 1) % 8], e = f < 0.6 ? 0 : (f - 0.6) / 0.4, P = {};
+        e = e * e * (3 - 2 * e);
+        for (var q in A) P[q] = A[q] + ((B[q] || 0) - A[q]) * e;
+        if (b === 7) { P.shL = Math.abs(Math.sin(f * Math.PI * 4)); P.shR = 1 - P.shL; }
+        P.bob += -0.015 * Math.abs(Math.sin(f * Math.PI));
+        if (k) { P.hd += k.hd || 0; if (k.late) { var b2 = Math.floor(beat - 0.25) % 8; if (b2 !== b) P.aR = (K[(b2 + 8) % 8].aR); } }
+        return P;
+      },
+
+      // ================= Evergreen, la nuit : le mobil-home et Eagly =================
+      sHome: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i;
+        var z = 1 + 0.07 * eio(u / 7.5), pan = -m * 0.03 * eio(u / 7.5);
+        c.save(); c.translate(w / 2 + pan, h * 0.6); c.scale(z, z); c.translate(-w / 2, -h * 0.6);
+        var hz = h * (s.port ? 0.66 : 0.68);
+        var g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#04060d"); g.addColorStop(0.7, "#0d1530"); g.addColorStop(1, "#1c2647");
+        c.fillStyle = g; c.fillRect(-w, -h, w * 3, h * 3);
+        this.stars(c, s, w, hz * 0.6, T, 0.35);
+        this.moon(c, s, w * (s.port ? 0.75 : 0.8), h * 0.16, m * 0.05, false);
+        var cs = this.cloud(s, 0); c.globalAlpha = 0.7; for (i = 0; i < 7; i++) { var cx = ((i * 0.19 + T * 0.006) % 1.3 - 0.15) * w; c.drawImage(cs, cx - w * 0.2, h * (0.05 + 0.06 * (i % 3)), w * 0.4, h * 0.14); } c.globalAlpha = 1;
+        this.pines(c, s, w, h, 0, hz - m * 0.02, m * 0.3, 0, "#0c1324");
+        c.fillStyle = "rgba(60,75,110,0.18)"; c.fillRect(-w, hz - m * 0.08, w * 3, m * 0.1);
+        this.pines(c, s, w, h, 1, hz + m * 0.03, m * 0.42, w * 0.3, "#070b16");
+        g = c.createLinearGradient(0, hz, 0, h); g.addColorStop(0, "#0a0d14"); g.addColorStop(1, "#040507"); c.fillStyle = g; c.fillRect(-w, hz + m * 0.03, w * 3, h);
+        // le mobil-home
+        var TW = s.port ? w * 0.95 : Math.min(w * 0.6, h * 0.95), tx = s.port ? w * 0.03 : w * 0.24, ty = hz + m * (s.port ? 0.2 : 0.17);
+        var tr = this.trailer(c, s, tx, ty, TW, 0, T);
+        // la chaise de jardin et le grill
+        c.fillStyle = "#07080b"; c.save(); c.translate(tx + TW * 1.02, ty); var cw = TW * 0.06;
+        c.fillRect(0, -cw * 0.8, cw, cw * 0.12); c.fillRect(cw * 0.85, -cw * 1.5, cw * 0.12, cw * 1.5); c.fillRect(0, -cw * 0.8, cw * 0.1, cw * 0.8); c.restore();
+        // Eagly sur le toit : il tourne la tête, déploie les ailes et s'envole
+        var ex = tx + TW * 0.1, ey = tr.top - TW * 0.012, es = TW * (s.port ? 0.22 : 0.17), take = cl((u - 5.6) / 1.6), spread = eio((u - 4.6) / 0.9);
+        var hd = Math.sin(Math.max(0, u - 1.8) * 2.2) * 0.35 * cl((u - 1.8) / 0.5) * (1 - cl((u - 4.2) / 0.4));
+        if (take < 1) {
+          c.save(); c.translate(ex + take * take * w * 0.5, ey - take * h * 0.55 - es * 0.25); c.rotate(lerp(-1.15, -0.35, eio(take * 1.5)) + 0.0); c.scale(es, es);
+          this.eagle(c, { fold: 1 - spread, fl: spread > 0.05 ? Math.sin(u * 9) * spread : 0, tal: 1 - take, hd: hd + 0.9 * (1 - take) * (1 - spread) * 0.0 });
           c.restore();
         }
+        // la pluie
+        c.strokeStyle = "rgba(170,190,230,0.25)"; c.lineWidth = 1; c.beginPath();
+        for (i = 0; i < 120; i++) { var rx = ((i * 0.618 + T * 0.04) % 1) * w * 1.2 - w * 0.1, ry = ((i * 0.377 + T * 1.3) % 1) * h; c.moveTo(rx, ry); c.lineTo(rx - m * 0.006, ry + m * 0.03); }
+        c.stroke();
+        c.restore();
+        this.blk(c, w, h, cl((u - 7.5) / 0.5) * 0.85);
+      },
+
+      // ================= le vol d'Eagly au-dessus des sapins, puis des maisons =================
+      sFly: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i;
+        var hz = h * 0.7, off = u * m * 0.9, sub = eio((u - 4.2) / 1.6);
+        var g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#03050c"); g.addColorStop(0.6, "#0b1430"); g.addColorStop(1, "#1d2a52");
+        c.fillStyle = g; c.fillRect(0, 0, w, h);
+        this.stars(c, s, w, hz * 0.8, T, 0.8);
+        var mr = m * 0.11, mx = w * (s.port ? 0.6 : 0.68) - u * m * 0.01, my = h * (s.port ? 0.22 : 0.28);
+        this.moon(c, s, mx, my, mr, false);
+        var cs = this.cloud(s, 1); c.globalAlpha = 0.18; for (i = 0; i < 6; i++) { var cx = (((i * 0.23) - u * 0.03) % 1.3 + 1.3) % 1.3 * w - w * 0.15; c.drawImage(cs, cx - w * 0.2, h * (0.1 + 0.07 * (i % 3)), w * 0.4, h * 0.1); } c.globalAlpha = 1;
+        // la forêt qui défile, puis les toits d'Evergreen
+        this.pines(c, s, w, h, 0, hz, m * 0.22, off * 0.25, "#0c1426");
+        this.pines(c, s, w, h, 1, hz + m * 0.12, m * 0.3, off * 0.6, "#070c18");
+        if (sub > 0) {
+          c.save(); c.globalAlpha = sub;
+          var by = h * 0.98 - sub * m * 0.05;
+          s.homes.forEach(function (H, k) {
+            var x = ((H[0] * 1.6 * w - off * 1.1) % (1.6 * w) + 1.6 * w) % (1.6 * w) - 0.3 * w, hw = m * 0.16 * H[1], hh = hw * 0.55;
+            c.fillStyle = "#06080e"; c.beginPath(); c.moveTo(x, by); c.lineTo(x, by - hh); c.lineTo(x + hw / 2, by - hh - hw * 0.3); c.lineTo(x + hw, by - hh); c.lineTo(x + hw, by); c.closePath(); c.fill();
+            if (H[2] > 0.35) { c.fillStyle = H[3] > 0.8 ? "rgba(255,170,60,0.95)" : "rgba(255,205,140,0.85)"; c.fillRect(x + hw * 0.2, by - hh * 0.7, hw * 0.18, hh * 0.3); if (H[2] > 0.6) c.fillRect(x + hw * 0.6, by - hh * 0.7, hw * 0.18, hh * 0.3); }
+          });
+          c.restore();
+        } else this.pines(c, s, w, h, 2, h * 1.02, m * 0.5, off * 1.1, "#03050a");
+        // Eagly, de profil, qui bat des ailes puis plane
+        var glide = cl((u - 2.4) / 0.6) * (1 - cl((u - 5.2) / 0.5)), fl = Math.sin(u * 7.5) * (1 - glide) + 0.35 * glide, es = m * (s.port ? 0.42 : 0.36);
+        var ex = w * (s.port ? 0.48 : 0.44) + Math.sin(u * 0.9) * m * 0.03, ey = h * 0.45 + Math.sin(u * 7.5 + 1) * m * 0.012 * (1 - glide) + sub * m * 0.08 + eio((u - 6.6) / 1.4) * h * 0.4;
+        c.save(); c.translate(ex, ey); c.rotate(-0.08 + 0.2 * eio((u - 6.4) / 1.2)); c.scale(es, es);
+        c.save(); c.translate(0.012, -0.012); c.globalAlpha = 0.6; c.fillStyle = "rgb(190,210,255)"; c.restore();
+        this.eagle(c, { fl: fl, fold: 0, tal: 0, hd: -0.05 });
+        c.restore();
+        c.save(); c.globalCompositeOperation = "lighter"; this.gl(c, s, "moon", ex - es * 0.1, ey - es * 0.15, es * 0.7, es * 0.4, 0.12); c.restore();
+        this.blk(c, w, h, (1 - cl(u / 0.4)) * 0.7 + cl((u - 7.5) / 0.5));
+      },
+
+      // ================= les Papillons : la famille derrière la fenêtre, puis l'essaim =================
+      sButter: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i, j;
+        var out = eio((u - 5.0) / 2.2);
+        c.fillStyle = "#020306"; c.fillRect(0, 0, w, h);
+        // à l'intérieur (taille de la fenêtre : 1 → plein écran)
+        var z = lerp(1.0, 0.22, out), cx = w / 2, cy = h * lerp(0.5, 0.62, out);
+        var WW = (s.port ? w * 0.94 : Math.min(w * 0.8, h * 1.25)) * z, WH = WW * (s.port ? 0.9 : 0.62);
+        var x0 = cx - WW / 2, y0 = cy - WH / 2;
+        // la maison autour de la fenêtre (en reculant)
+        if (out > 0.01) {
+          var g0 = c.createLinearGradient(0, 0, 0, h); g0.addColorStop(0, "#03050c"); g0.addColorStop(1, "#0d1426"); c.fillStyle = g0; c.fillRect(0, 0, w, h);
+          this.stars(c, s, w, h * 0.5, T, 0.7 * out);
+          c.fillStyle = "#0a0b10"; c.beginPath(); c.moveTo(cx - WW * 1.6, h); c.lineTo(cx - WW * 1.6, y0 - WH * 0.5); c.lineTo(cx, y0 - WH * 1.6); c.lineTo(cx + WW * 1.6, y0 - WH * 0.5); c.lineTo(cx + WW * 1.6, h); c.closePath(); c.fill();
+          c.fillStyle = "rgba(255,190,110,0.75)"; c.fillRect(cx - WW * 1.3, y0 + WH * 0.1, WW * 0.4, WH * 0.6); c.fillRect(cx + WW * 0.9, y0 + WH * 0.1, WW * 0.4, WH * 0.6);
+          c.fillStyle = "#06070a"; c.fillRect(0, cy + WH * 1.4, w, h);
+          // d'autres maisons du quartier, avec leurs fenêtres couleur d'ambre
+          for (i = 0; i < 6; i++) { var hx = (i < 3 ? i * 0.12 : 0.64 + (i - 3) * 0.12) * w, hw = w * 0.1, hy = cy + WH * 1.4; c.fillStyle = "#07080d"; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx, hy - hw * 0.55); c.lineTo(hx + hw / 2, hy - hw * 0.85); c.lineTo(hx + hw, hy - hw * 0.55); c.lineTo(hx + hw, hy); c.fill(); c.fillStyle = "rgba(255,160,40," + (0.6 + 0.3 * Math.sin(T * 3 + i)) * out + ")"; c.fillRect(hx + hw * 0.3, hy - hw * 0.4, hw * 0.2, hw * 0.15); }
+        }
+        c.save(); c.beginPath(); c.rect(x0, y0, WW, WH); c.clip();
+        var g = c.createLinearGradient(0, y0, 0, y0 + WH); g.addColorStop(0, "#3a2c20"); g.addColorStop(1, "#1d150f"); c.fillStyle = g; c.fillRect(x0, y0, WW, WH);
+        c.fillStyle = "rgba(0,0,0,0.25)"; for (i = 1; i < 6; i++) c.fillRect(x0 + WW * i / 6, y0, WW * 0.006, WH * 0.62);
+        var flick = u > 3.6 && u < 4.4 ? (Math.sin(T * 47) > 0 ? 1 : 0.3) : 1, lampL = u < 4.4 ? flick : 0.5;
+        // la suspension et sa lumière
+        var lx = x0 + WW * 0.5, ly = y0 + WH * 0.18;
+        c.strokeStyle = "#0b0908"; c.lineWidth = 2; c.beginPath(); c.moveTo(lx, y0); c.lineTo(lx, ly); c.stroke();
+        c.fillStyle = "#2a2018"; c.beginPath(); c.moveTo(lx - WW * 0.05, ly + WH * 0.06); c.lineTo(lx + WW * 0.05, ly + WH * 0.06); c.lineTo(lx + WW * 0.02, ly); c.lineTo(lx - WW * 0.02, ly); c.closePath(); c.fill();
+        // la table, les verres de liquide ambré, la famille
+        var tY = y0 + WH * 0.7;
+        var turn = eio((u - 1.6) / 0.5), stare = cl((u - 2.2) / 0.4);
+        var fam = [[0.22, 1.0, 1], [0.4, 0.78, 0], [0.6, 0.72, 0], [0.78, 1.04, 1]];
+        fam.forEach(function (F, k) {
+          var fx = x0 + WW * F[0], fh = WH * 0.55 * F[1], t2 = eio((u - 1.4 - k * 0.12) / 0.45), hx = fx + (k < 2 ? 1 : -1) * fh * 0.06 * (1 - t2);
+          c.fillStyle = "#120d0a";
+          c.beginPath(); c.moveTo(fx - fh * 0.2, tY + 2); c.quadraticCurveTo(fx - fh * 0.22, tY - fh * 0.5, fx - fh * 0.08, tY - fh * 0.55); c.lineTo(fx + fh * 0.08, tY - fh * 0.55); c.quadraticCurveTo(fx + fh * 0.22, tY - fh * 0.5, fx + fh * 0.2, tY + 2); c.fill();
+          c.beginPath(); c.arc(hx, tY - fh * 0.7, fh * 0.13, 0, 6.2832); c.fill();
+          if (F[2]) { c.beginPath(); c.arc(hx, tY - fh * 0.76, fh * 0.12, Math.PI, 6.2832); c.fill(); }
+          if (stare > 0) { c.save(); c.globalCompositeOperation = "lighter"; [-1, 1].forEach(function (sd) { self.gl(c, s, "amber", hx + sd * fh * 0.045, tY - fh * 0.71, fh * 0.05, fh * 0.03, stare * (0.8 + 0.2 * Math.sin(T * 9 + k))); }); c.restore(); }
+        });
+        c.fillStyle = "#2a1c12"; c.fillRect(x0 + WW * 0.08, tY, WW * 0.84, WH * 0.05); c.fillStyle = "#140d08"; c.fillRect(x0 + WW * 0.1, tY + WH * 0.05, WW * 0.03, WH * 0.3); c.fillRect(x0 + WW * 0.87, tY + WH * 0.05, WW * 0.03, WH * 0.3);
+        c.save(); c.globalCompositeOperation = "lighter";
+        [0.24, 0.42, 0.58, 0.76].forEach(function (gx, k) { var x = x0 + WW * gx, y = tY - WH * 0.045; c.fillStyle = "rgba(255,160,40,0.85)"; c.fillRect(x - WW * 0.012, y, WW * 0.024, WH * 0.045); self.gl(c, s, "amber", x, y + WH * 0.02, WW * 0.05, WW * 0.05, 0.55 + 0.15 * Math.sin(T * 3 + k)); });
+        c.restore();
+        // la lumière : sombre partout sauf sous la lampe
+        var dk = c.createRadialGradient(lx, tY - WH * 0.15, WW * 0.06, lx, tY - WH * 0.15, WW * 0.65);
+        dk.addColorStop(0, "rgba(0,0,0," + (1 - lampL) * 0.8 + ")"); dk.addColorStop(1, "rgba(0,0,0," + (0.75 + 0.2 * (1 - lampL)) + ")");
+        c.fillStyle = dk; c.fillRect(x0, y0, WW, WH);
+        c.save(); c.globalCompositeOperation = "lighter"; this.gl(c, s, "warm", lx, ly + WH * 0.08, WW * 0.4, WH * 0.4, 0.3 * lampL); c.restore();
+        c.restore();
+        // le cadre de la fenêtre, les rideaux, la buée
+        c.strokeStyle = "#16120e"; c.lineWidth = Math.max(4, WW * 0.02); c.strokeRect(x0, y0, WW, WH);
+        c.beginPath(); c.moveTo(x0 + WW / 2, y0); c.lineTo(x0 + WW / 2, y0 + WH); c.moveTo(x0, y0 + WH / 2); c.lineTo(x0 + WW, y0 + WH / 2); c.lineWidth = Math.max(2, WW * 0.008); c.stroke();
+        c.fillStyle = "rgba(60,30,30,0.85)"; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + WW * 0.12, y0 + WH * 0.5, x0 + WW * 0.04, y0 + WH); c.lineTo(x0, y0 + WH); c.fill(); c.beginPath(); c.moveTo(x0 + WW, y0); c.quadraticCurveTo(x0 + WW * 0.88, y0 + WH * 0.5, x0 + WW * 0.96, y0 + WH); c.lineTo(x0 + WW, y0 + WH); c.fill();
+        // l'essaim : il sort des têtes, traverse la vitre et monte dans la nuit
+        var rel = cl((u - 4.2) / 4.5);
+        if (u > 4.2) {
+          c.save();
+          s.swarm.forEach(function (B, k) {
+            var t0 = (k / s.swarm.length) * 1.8, e = u - 4.2 - t0; if (e < 0) return;
+            var src = fam[k % 4], sx2 = x0 + WW * src[0], sy2 = y0 + WH * 0.7 - WH * 0.55 * src[1] * 0.7;
+            var up = e * (0.25 + 0.2 * B.sp), x = sx2 + Math.sin(B.a + e * 1.6 * B.sp) * m * 0.25 * Math.min(1, e) * (0.4 + B.r) + (B.r - 0.5) * m * 0.6 * Math.min(1, e * 0.5), y = sy2 - up * h * 0.55 * (0.8 + B.y * 0.6);
+            var a = Math.min(1, e * 3) * (1 - cl((y - (-h * 0.2)) / -h)) ;
+            self.bfly(c, s, x, y, m * 0.012 * B.sz * lerp(1.2, 0.6, out), T * 14 * B.sp + B.ph, B.col, a, Math.sin(e * 3 + B.ph) * 0.5);
+          });
+          c.restore();
+        }
+        this.blk(c, w, h, (1 - cl(u / 0.4)) + cl((u - 8.5) / 0.5));
+      },
+
+      // ================= le générique : tout le monde danse, sans sourire =================
+      sDance: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i;
+        var beat = Math.max(0, s.tc - 0.05) * this.BPM / 60, bf = beat - Math.floor(beat), hit = Math.exp(-bf * 6);
+        c.fillStyle = "#050307"; c.fillRect(0, 0, w, h);
+        var floorY = h * (s.port ? 0.7 : 0.76), close = u > 4.6 && u < 7.4 ? 1 : 0;
+        var DH0 = m * 0.42, zoom = close ? 1.65 : 1 + 0.06 * eio(u / 10), fcy = close ? floorY - DH0 * 0.45 : floorY;
+        c.save(); c.translate(w / 2, close ? h * 0.52 : fcy); c.scale(zoom, zoom); c.translate(-w / 2, -fcy);
+        // le fond de scène et les projecteurs qui balaient
+        var bg = c.createLinearGradient(0, 0, 0, floorY); bg.addColorStop(0, "#0b0612"); bg.addColorStop(1, "#1a0d22"); c.fillStyle = bg; c.fillRect(-w, -h, w * 3, floorY + h);
+        var cols = ["pink", "cyan", "gold", "pink", "cyan"];
+        c.save(); c.globalCompositeOperation = "lighter";
+        for (i = 0; i < 5; i++) {
+          var bx = w * (0.1 + i * 0.2), ang = Math.sin(T * 0.9 + i * 1.3 + Math.floor(beat / 2) * 0.6) * 0.45, len = h * 1.1, wdt = 0.12;
+          var lg = c.createLinearGradient(bx, -h * 0.05, bx + Math.sin(ang) * len, len); lg.addColorStop(0, "rgba(" + self.COL[cols[i]] + "," + (0.26 + 0.12 * hit) + ")"); lg.addColorStop(1, "rgba(" + self.COL[cols[i]] + ",0)");
+          c.fillStyle = lg; c.beginPath(); c.moveTo(bx, -h * 0.05); c.lineTo(bx + Math.sin(ang - wdt) * len, Math.cos(ang - wdt) * len); c.lineTo(bx + Math.sin(ang + wdt) * len, Math.cos(ang + wdt) * len); c.closePath(); c.fill();
+          self.gl(c, s, cols[i], bx, -h * 0.02, m * 0.08, m * 0.08, 0.9);
+        }
+        c.restore();
+        // le sol brillant
+        var fg = c.createLinearGradient(0, floorY, 0, h); fg.addColorStop(0, "#1b1020"); fg.addColorStop(1, "#070409"); c.fillStyle = fg; c.fillRect(-w, floorY, w * 3, h * 2);
+        c.save(); c.globalCompositeOperation = "lighter"; for (i = 0; i < 5; i++) self.gl(c, s, cols[i], w * (0.1 + i * 0.2) + Math.sin(T * 0.9 + i * 1.3) * w * 0.12, floorY + h * 0.06, w * 0.15, h * 0.03, 0.4 + 0.3 * hit); c.restore();
+        // les danseurs
+        var D = [
+          { x: 0.5, hgt: 1.0, st: { w: 1.25, hair: "short" }, rim: "60,220,255" },
+          { x: 0.36, hgt: 0.9, st: { w: 1.05, hair: "curly" }, rim: "255,90,200" },
+          { x: 0.64, hgt: 0.92, st: { w: 0.95, hair: "bun" }, rim: "255,205,110" },
+          { x: 0.22, hgt: 0.95, st: { w: 1.0, hair: "hood" }, rim: "60,220,255", late: 1 },
+          { x: 0.78, hgt: 1.02, st: { w: 1.05, hair: "bald" }, rim: "255,90,200" },
+          { x: 0.09, hgt: 0.86, st: { w: 1.15, hair: "beard" }, rim: "255,205,110" },
+          { x: 0.91, hgt: 0.92, st: { w: 1.0, hair: "long" }, rim: "60,220,255" }
+        ];
+        var DH = m * 0.42, spread = s.port ? 1.04 : 1;
+        D.sort(function (a, b) { return Math.abs(b.x - 0.5) - Math.abs(a.x - 0.5); });
+        D.forEach(function (d) {
+          var x = w / 2 + (d.x - 0.5) * w * 0.86 * spread, dh = DH * d.hgt * (d.x === 0.5 ? 1.08 : 1), P = self.pose(beat, d);
+          c.save(); c.translate(x, floorY + dh * 0.62); c.scale(dh, -dh * 0.35); c.globalAlpha = 0.18; c.fillStyle = c.strokeStyle = "rgb(" + d.rim + ")"; self.dancer(c, P, d.st); c.restore();
+          self.lit(c, x, floorY, dh, 1, d.rim, 0.95, -1.6, -1.6, "#0a0710", function (cc) { self.dancer(cc, P, d.st); });
+        });
+        // Eagly sur son perchoir, qui hoche la tête en rythme
+        var ex = w / 2 + 0.47 * w * spread * 0.86 + (s.port ? -w * 0.62 : 0), ey = floorY - DH * 0.55, es = DH * 0.5;
+        if (!s.port) {
+          c.fillStyle = "#0e0a12"; c.fillRect(ex - es * 0.02, ey, es * 0.04, floorY - ey); c.fillRect(ex - es * 0.2, ey - es * 0.02, es * 0.4, es * 0.04);
+          c.save(); c.translate(ex, ey - es * 0.28); c.rotate(-1.15); c.scale(es, es); this.eagle(c, { fold: 1, tal: 1, hd: 0.25 * Math.sin(beat * Math.PI) }); c.restore();
+        }
+        c.restore();
+        this.blk(c, w, h, (1 - cl(u / 0.25)) + cl((u - 9.7) / 0.3));
+      },
+
+      // ================= la ferme Coverdale : la grange, le casque perdu, le bang, la Vache, la torpille =================
+      sBarn: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i;
+        var boom = u > 6.4, bu = u - 6.4, rev = cl(bu / 1.2), tor = u - 9.0, hitT = u - 9.6, dead = cl((hitT) / 1.6);
+        var zz = 1 + 0.12 * eio((u - 6.6) / 2.4), bcx = w * 0.5, bcy = h * 0.72;
+        c.save(); c.translate(bcx, bcy); c.scale(zz, zz); c.translate(-bcx, -bcy);
+        var hz = h * 0.66, dawn = cl((u - 11) / 1.5);
+        var g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "rgb(" + Math.round(lerp(4, 40, dawn)) + "," + Math.round(lerp(6, 32, dawn)) + "," + Math.round(lerp(14, 60, dawn)) + ")"); g.addColorStop(1, "rgb(" + Math.round(lerp(26, 160, dawn)) + "," + Math.round(lerp(30, 90, dawn)) + "," + Math.round(lerp(52, 90, dawn)) + ")");
+        c.fillStyle = g; c.fillRect(-w, -h, w * 3, h * 3);
+        this.stars(c, s, w, hz * 0.7, T, 0.6 * (1 - dawn));
+        this.moon(c, s, w * 0.16, h * 0.18, m * 0.045, true);
+        this.pines(c, s, w, h, 0, hz, m * 0.26, w * 0.5, "#0a1020");
+        g = c.createLinearGradient(0, hz, 0, h); g.addColorStop(0, "#0e120f"); g.addColorStop(1, "#050605"); c.fillStyle = g; c.fillRect(-w, hz, w * 3, h);
+        // la grange
+        var BW = s.port ? w * 0.62 : Math.min(w * 0.3, h * 0.48), bx = w * 0.5, by = h * 0.8, BH = BW * 0.62, RH = BW * 0.42;
+        var amber = boom ? 1 : 0.55 + 0.15 * Math.sin(T * 3);
+        // la fosse et la Vache, sous la grange (après le bang)
+        if (boom) {
+          c.save(); c.globalCompositeOperation = "lighter";
+          this.gl(c, s, "amber", bx, by - BH * 0.2, BW * (1.5 + 0.5 * rev) * (1 - 0.6 * dead), BW * (1.0 + 0.3 * rev) * (1 - 0.6 * dead), (0.9 - 0.7 * dead));
+          c.restore();
+          var cowS = BW * 1.45 * (1 + 0.02 * Math.sin(T * 1.7)) * (1 - 0.15 * dead), cy0 = by + BW * 0.1 - rev * BW * 0.15 + dead * BW * 0.25;
+          c.save(); c.beginPath(); c.rect(bx - BW * 2, 0, BW * 4, by + BW * 0.02); c.clip();
+          c.translate(bx - cowS * 0.05, cy0); c.scale(cowS, cowS);
+          c.fillStyle = "rgba(14,8,4," + (0.95 - 0.4 * dead) + ")";
+          c.beginPath(); c.ellipse(0, -0.28, 0.42, 0.2, 0, 0, 6.2832); c.fill();
+          c.fillRect(-0.36, -0.3, 0.07, 0.42); c.fillRect(-0.2, -0.3, 0.07, 0.42); c.fillRect(0.18, -0.3, 0.07, 0.42); c.fillRect(0.3, -0.3, 0.07, 0.42);
+          c.beginPath(); c.moveTo(0.36, -0.36); c.quadraticCurveTo(0.5, -0.5, 0.62, -0.42); c.quadraticCurveTo(0.68, -0.3, 0.6, -0.24); c.quadraticCurveTo(0.48, -0.22, 0.36, -0.2); c.fill();
+          c.beginPath(); c.ellipse(0.5, -0.5, 0.06, 0.02, -0.5, 0, 6.2832); c.fill(); c.beginPath(); c.moveTo(0.55, -0.48); c.quadraticCurveTo(0.6, -0.58, 0.66, -0.56); c.lineTo(0.58, -0.47); c.fill();
+          c.beginPath(); c.moveTo(-0.42, -0.34); c.quadraticCurveTo(-0.52, -0.2, -0.48, -0.05); c.lineWidth = 0.025; c.strokeStyle = c.fillStyle; c.stroke();
+          c.restore();
+          c.save(); c.globalCompositeOperation = "lighter"; this.gl(c, s, "gold", bx - cowS * 0.05 + 0.6 * cowS, cy0 - 0.38 * cowS, cowS * 0.03, cowS * 0.03, 1 - dead); c.restore();
+        }
+        // la grange : avant le bang elle est entière ; après, elle vole en morceaux
+        var bt = boom ? eio(bu / 0.9) : 0;
+        var piece = function (dx, dy, rot, fn) { c.save(); c.translate(bx + dx * bt * BW, by + dy * bt * BW + bt * bt * BW * 0.6 * (dy < 0 ? 0.2 : 1)); c.rotate(rot * bt); c.globalAlpha = 1 - cl((bu - 0.8) / 0.6); fn(); c.restore(); };
+        if (!boom || bu < 1.4) {
+          var wallC = "#3e1410", wallD = "#2a0d0a", roofC = "#1a1214";
+          piece(-0.9, 0.1, -0.6, function () { c.fillStyle = wallC; c.fillRect(-BW / 2, -BH, BW / 2, BH); c.strokeStyle = "rgba(0,0,0,0.35)"; c.lineWidth = 1; c.beginPath(); for (var k = 1; k < 8; k++) { c.moveTo(-BW / 2 + k * BW / 16, -BH); c.lineTo(-BW / 2 + k * BW / 16, 0); } c.stroke(); });
+          piece(0.9, 0.1, 0.6, function () { c.fillStyle = wallC; c.fillRect(0, -BH, BW / 2, BH); c.strokeStyle = "rgba(0,0,0,0.35)"; c.lineWidth = 1; c.beginPath(); for (var k = 1; k < 8; k++) { c.moveTo(k * BW / 16, -BH); c.lineTo(k * BW / 16, 0); } c.stroke(); });
+          piece(-0.7, -1.6, -1.2, function () { c.fillStyle = roofC; c.beginPath(); c.moveTo(-BW * 0.56, -BH); c.lineTo(-BW * 0.38, -BH - RH * 0.62); c.lineTo(0, -BH - RH); c.lineTo(0, -BH); c.closePath(); c.fill(); });
+          piece(0.7, -1.6, 1.2, function () { c.fillStyle = roofC; c.beginPath(); c.moveTo(BW * 0.56, -BH); c.lineTo(BW * 0.38, -BH - RH * 0.62); c.lineTo(0, -BH - RH); c.lineTo(0, -BH); c.closePath(); c.fill(); });
+          piece(0, -0.4, 0.3, function () {
+            c.fillStyle = wallD; c.fillRect(-BW * 0.22, -BH * 0.72, BW * 0.44, BH * 0.72);
+            c.strokeStyle = "#5a2a1e"; c.lineWidth = Math.max(1.5, BW * 0.012); c.strokeRect(-BW * 0.22, -BH * 0.72, BW * 0.22, BH * 0.72); c.strokeRect(0, -BH * 0.72, BW * 0.22, BH * 0.72);
+            c.beginPath(); c.moveTo(-BW * 0.22, -BH * 0.72); c.lineTo(0, 0); c.moveTo(0, -BH * 0.72); c.lineTo(-BW * 0.22, 0); c.moveTo(0, -BH * 0.72); c.lineTo(BW * 0.22, 0); c.moveTo(BW * 0.22, -BH * 0.72); c.lineTo(0, 0); c.stroke();
+            c.fillStyle = wallD; c.fillRect(-BW * 0.08, -BH - RH * 0.55, BW * 0.16, RH * 0.35);
+            c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = "rgba(255,170,50," + 0.8 * amber + ")"; c.fillRect(-BW * 0.004, -BH * 0.72, BW * 0.008, BH * 0.72); c.fillRect(-BW * 0.22, -BH * 0.01, BW * 0.44, BH * 0.012); c.fillRect(-BW * 0.07, -BH - RH * 0.5, BW * 0.14, RH * 0.04); self.gl(c, s, "amber", 0, -BH * 0.3, BW * 0.4, BH * 0.3, 0.35 * amber); c.restore();
+          });
+        }
+        // les gardes-papillons autour de la grange (des yeux ambrés dans la nuit)
+        if (u < 6.4) { [[-0.85, 0], [0.75, 0], [1.2, 0.05]].forEach(function (G, k) { var gx = bx + G[0] * BW + Math.sin(T * 0.5 + k) * BW * 0.05, gh = BW * 0.36; self.lit(c, gx, by + G[1] * BW, gh, k % 2 ? 1 : -1, "190,210,255", 0.5, 1, -1, "#060708", function (cc) { self.man(cc, { wk: 0.4, ph: T * 3 + k, aR: 0.9, eR: 1.2, aL: 0.2, eL: 0.3 }); }); c.save(); c.globalCompositeOperation = "lighter"; self.gl(c, s, "amber", gx + (k % 2 ? 1 : -1) * gh * 0.03, by + G[1] * BW - gh * 0.93, gh * 0.07, gh * 0.035, 0.95); c.restore(); }); }
+        // Eagly passe avec le casque… et le lâche dans les bois
+        var ef = cl((u - 0.9) / 3.0);
+        if (ef > 0 && ef < 1) {
+          var ex = lerp(-w * 0.1, w * 1.15, ef), ey = h * 0.28 + Math.sin(ef * 3.14) * -h * 0.05, es = m * 0.16, drop = 0.72;
+          c.save(); c.translate(ex, ey); c.scale(es, es); this.eagle(c, { fl: Math.sin(u * 8), carry: ef < drop, tal: ef < drop ? 0.6 : 0.2 }); c.restore();
+          if (ef > drop) { var df = (ef - drop) * 3.0, hx = lerp(-w * 0.1, w * 1.15, drop) + df * m * 0.25, hy = ey + df * df * h * 0.35; if (hy < hz + m * 0.02) { c.save(); c.translate(hx, hy); c.rotate(df * 4); this.helmet(c, es * 0.32); c.restore(); } }
+        }
+        if (u > 3.4 && !s.ev.plop) { s.ev.plop = 1; for (i = 0; i < 14; i++) this.P(s, { t: "l", x: w * 1.02 + rnd(-1, 1) * m * 0.03, y: hz - m * 0.04, vx: rnd(-1, 1) * m * 0.2, vy: -rnd(0.2, 0.6) * m * 0.5, ay: m * 0.8, r: rnd(2, 4) * (m / 800), a: rnd(0, 6), va: rnd(-8, 8), l: 0, L: rnd(0.6, 1.1), col: "#2d3a24" }); }
+        // le bang supersonique
+        if (boom && !s.ev.boom) { s.ev.boom = 1; s.flash = 0.9; s.fcol = "255,240,220"; s.shake = 1.4; for (i = 0; i < 40; i++) { var a3 = rnd(-3.0, -0.1), v3 = rnd(0.3, 1.2) * m; this.P(s, { t: "p", x: bx + rnd(-0.4, 0.4) * BW, y: by - BH * rnd(0.3, 1.2), vx: Math.cos(a3) * v3, vy: Math.sin(a3) * v3, ay: m * 1.2, dr: 0.5, r: rnd(4, 12) * (m / 800), a: rnd(0, 6), va: rnd(-8, 8), l: 0, L: rnd(1.2, 2.4), col: Math.random() < 0.5 ? "#4a1712" : "#1d1416" }); } }
+        if (boom && bu < 0.8) { c.save(); c.strokeStyle = "rgba(255,245,230," + (0.8 - bu) + ")"; c.lineWidth = m * 0.02 * (1 - bu); c.beginPath(); c.ellipse(bx, by - BH * 0.5, bu * m * 1.6, bu * m * 0.7, 0, 0, 6.2832); c.stroke(); c.restore(); }
+        // les papillons autour de la Vache
+        if (boom) { c.save(); s.swarm.forEach(function (B, k) { if (k % 2) return; var r = BW * (0.4 + B.r * 1.1), an = B.a + T * 0.6 * B.sp * (k % 4 ? 1 : -1), x = bx + Math.cos(an) * r, y = by - BH * 0.6 + Math.sin(an) * r * 0.4 - B.y * BW * 0.5; var fall = dead > 0 ? dead * dead * h * 0.6 * (0.5 + B.y) : 0; self.bfly(c, s, x, y + fall, m * 0.009 * B.sz, T * 14 * B.sp + B.ph, B.col, rev * (1 - dead * 0.9), 0); }); c.restore(); }
+        // la torpille humaine : un trait blanc qui part des bois et frappe la Vache
+        if (tor > 0 && hitT < 0) {
+          var tf = eio(tor / 0.6), tx = lerp(-w * 0.05, bx + BW * 0.6, tf), ty = lerp(hz + m * 0.05, by - BW * 0.35, tf);
+          c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = "rgba(255,240,220,0.8)"; c.lineWidth = m * 0.012; c.lineCap = "round"; c.beginPath(); c.moveTo(lerp(-w * 0.05, tx, 0.4), lerp(hz + m * 0.05, ty, 0.4)); c.lineTo(tx, ty); c.stroke(); this.gl(c, s, "white", tx, ty, m * 0.05, m * 0.05, 1); this.gl(c, s, "fire", tx, ty, m * 0.1, m * 0.1, 0.8); c.restore();
+          if (Math.random() < 0.9) this.P(s, { t: "g", col: "white", x: tx, y: ty, vx: rnd(-20, 20), vy: rnd(-20, 20), r: rnd(4, 9) * (m / 800), l: 0, L: 0.5, al: 0.4 });
+        }
+        if (hitT > 0 && !s.ev.hit) { s.ev.hit = 1; s.flash = 1.1; s.fcol = "255,190,90"; s.shake = 1.6; for (i = 0; i < 80; i++) { var a4 = rnd(0, 6.28), v4 = rnd(0.2, 1.4) * m; this.P(s, { t: "g", col: Math.random() < 0.7 ? "amber" : "gold", x: bx + BW * 0.5, y: by - BW * 0.35, vx: Math.cos(a4) * v4, vy: Math.sin(a4) * v4 - m * 0.3, ay: m * 0.9, dr: 0.8, r: rnd(3, 9) * (m / 800), l: 0, L: rnd(0.8, 2.0) }); } }
+        this.parts(c, s, X.dt);
+        c.restore();
+        this.blk(c, w, h, (1 - cl(u / 0.4)) + cl((u - 11.5) / 0.5));
+      },
+
+      // ================= au matin : Chris sur les marches, Eagly rapporte un cadeau =================
+      sDawn: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i;
+        var hz = h * (s.port ? 0.62 : 0.66);
+        var g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, "#2a3560"); g.addColorStop(0.55, "#b06a7a"); g.addColorStop(1, "#f4b07a");
+        c.fillStyle = g; c.fillRect(0, 0, w, h);
+        c.save(); c.globalCompositeOperation = "lighter"; this.gl(c, s, "gold", w * 0.72, hz, w * 0.5, h * 0.25, 0.6); c.restore();
+        this.pines(c, s, w, h, 0, hz, m * 0.3, w * 0.1, "#3a2c44");
+        c.fillStyle = "rgba(255,200,170,0.12)"; c.fillRect(0, hz - m * 0.06, w, m * 0.08);
+        this.pines(c, s, w, h, 1, hz + m * 0.04, m * 0.4, w * 0.4, "#1f1a2a");
+        g = c.createLinearGradient(0, hz, 0, h); g.addColorStop(0, "#2a2a2a"); g.addColorStop(1, "#141414"); c.fillStyle = g; c.fillRect(0, hz + m * 0.04, w, h);
+        var TW = s.port ? w * 0.95 : Math.min(w * 0.6, h * 0.95), tx = s.port ? w * 0.03 : w * 0.18, ty = hz + m * (s.port ? 0.2 : 0.17);
+        var tr = this.trailer(c, s, tx, ty, TW, 0.85, T);
+        // Chris, assis sur les marches
+        var cx = tr.door + tr.dw * 0.5, ch = TW * 0.2, look = eio((u - 3.2) / 0.6);
+        this.lit(c, cx, ty, ch, 1, "255,200,150", 0.8, 1.6, -1, "#141018", function (cc) { self.man(cc, { sit: 1, big: 1, aR: 1.0, eR: 0.9, aL: 0.9, eL: 1.0, hd: 0.15 + 0.35 * look, lean: 0.12 + 0.1 * look }); });
+        // Eagly arrive, se pose devant lui et dépose une souris
+        var ef = eio(u / 2.6), es = TW * 0.12;
+        var ex = lerp(w * 1.1, cx + ch * 0.75, ef), ey = lerp(h * 0.2, ty - es * 0.3, ef);
+        var landed = u > 2.6, drop = u > 3.0;
+        c.save(); c.translate(ex, ey); c.rotate(landed ? -1.0 : -0.2 + 0.5 * ef); c.scale(-es, es);
+        this.eagle(c, { fl: landed ? 0 : Math.sin(u * 8) * (1 - ef * 0.5), fold: landed ? 1 : 0, tal: landed ? 1 : ef, prey: !drop, hd: landed ? 0.2 * Math.sin(u * 2) : 0 });
+        c.restore();
+        if (drop) { c.fillStyle = "#5a524c"; c.beginPath(); c.ellipse(cx + ch * 0.45, ty - es * 0.03, es * 0.08, es * 0.04, 0, 0, 6.2832); c.fill(); c.strokeStyle = "#5a524c"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx + ch * 0.38, ty - es * 0.02); c.quadraticCurveTo(cx + ch * 0.3, ty, cx + ch * 0.26, ty - es * 0.04); c.stroke(); }
+        this.blk(c, w, h, (1 - cl(u / 0.5)) + cl((u - 5.5) / 0.5));
+      },
+
+      // ================= le titre, et les feux d'artifice =================
+      sTitle: function (c, s, w, h, X, u) {
+        var self = this, cl = this.cl, eio = X.eio, lerp = X.lerp, T = X.T, m = s.m, i;
+        c.fillStyle = "#06050a"; c.fillRect(0, 0, w, h);
+        var slam = u > 0.9, su = u - 0.9;
+        c.save(); c.globalCompositeOperation = "lighter";
+        for (i = 0; i < 6; i++) { var bx = w * (i / 5), ang = Math.sin(T * 1.1 + i) * 0.5; var lg = c.createLinearGradient(bx, h, bx + Math.sin(ang) * h, 0); var cc = ["pink", "cyan", "gold"][i % 3]; lg.addColorStop(0, "rgba(" + this.COL[cc] + "," + (slam ? 0.22 : 0.08) + ")"); lg.addColorStop(1, "rgba(" + this.COL[cc] + ",0)"); c.fillStyle = lg; c.beginPath(); c.moveTo(bx, h * 1.02); c.lineTo(bx + Math.sin(ang - 0.08) * h * 1.3, h - Math.cos(ang - 0.08) * h * 1.3); c.lineTo(bx + Math.sin(ang + 0.08) * h * 1.3, h - Math.cos(ang + 0.08) * h * 1.3); c.closePath(); c.fill(); }
+        c.restore();
+        // les fontaines d'étincelles
+        if (slam) for (i = 0; i < 6; i++) { var sx = i % 2 ? w * 0.88 : w * 0.12; this.P(s, { t: "g", col: Math.random() < 0.5 ? "gold" : "white", x: sx + rnd(-1, 1) * m * 0.01, y: h * 0.98, vx: rnd(-0.15, 0.15) * m, vy: -rnd(0.8, 1.3) * m, ay: m * 1.1, dr: 0.3, r: rnd(2, 4) * (m / 800), l: 0, L: rnd(0.8, 1.4) }); }
+        // les feux d'artifice
+        [[1.0, 0.25, 0.25, "pink"], [1.4, 0.75, 0.22, "cyan"], [2.0, 0.5, 0.15, "gold"], [3.0, 0.2, 0.3, "cyan"], [3.5, 0.8, 0.28, "pink"], [4.4, 0.4, 0.18, "gold"]].forEach(function (F, k) {
+          if (u > F[0] && !s.ev["fw" + k]) { s.ev["fw" + k] = 1; for (var q = 0; q < 64; q++) { var a = q / 64 * 6.2832, v = m * rnd(0.5, 0.62); self.P(s, { t: "g", col: F[3], x: w * F[1], y: h * F[2], vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: m * 0.25, dr: 1.3, r: rnd(4, 7) * (m / 800), l: 0, L: rnd(1.3, 2.0) }); } self.P(s, { t: "g", col: "white", x: w * F[1], y: h * F[2], vx: 0, vy: 0, r: m * 0.08, l: 0, L: 0.35 }); }
+        });
+        this.parts(c, s, X.dt);
+        // les confettis
+        if (slam) { s.conf.forEach(function (q) { var y = ((q[1] + su * 0.12 * q[2]) % 1.1) * h - h * 0.05, x = q[0] * w + Math.sin(su * 2 + q[3]) * m * 0.02; c.save(); c.translate(x, y); c.rotate(su * 3 * q[2] + q[3]); c.fillStyle = q[4]; c.globalAlpha = cl(su * 2); c.fillRect(-m * 0.006, -m * 0.003, m * 0.012, m * 0.006 * Math.abs(Math.cos(su * 5 + q[3]))); c.restore(); }); }
+        // Eagly qui traverse l'écran
+        var ef = cl((u - 1.8) / 2.6);
+        if (ef > 0 && ef < 1) { c.save(); c.translate(lerp(-w * 0.15, w * 1.15, ef), h * (0.3 - 0.1 * Math.sin(ef * 3.14))); c.scale(m * 0.14, m * 0.14); this.eagle(c, { fl: Math.sin(u * 8) }); c.restore(); }
+        // le titre en chrome, qui s'abat
+        if (slam) {
+          var word = "PEACEMAKER", fs = Math.round(Math.min(w * (s.port ? 0.105 : 0.095), h * 0.16)), sc = 1 + 1.6 * Math.pow(1 - cl(su / 0.25), 3), ty = h * 0.5;
+          c.save(); c.translate(w / 2, ty); c.scale(sc, sc); c.font = "900 italic " + fs + "px system-ui, 'Arial Black', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+          var tw = c.measureText(word).width;
+          var gg = c.createLinearGradient(0, -fs * 0.5, 0, fs * 0.5); gg.addColorStop(0, "#ffffff"); gg.addColorStop(0.45, "#b9c3cf"); gg.addColorStop(0.5, "#4a5868"); gg.addColorStop(0.62, "#dfe6ee"); gg.addColorStop(1, "#7d8da0");
+          c.shadowColor = "rgba(255,70,70,0.9)"; c.shadowBlur = fs * 0.25; c.lineWidth = fs * 0.09; c.strokeStyle = "#2a3d8a"; c.strokeText(word, 0, 0);
+          c.shadowColor = "rgba(0,0,0,0)"; c.fillStyle = gg; c.fillText(word, 0, 0);
+          var sh = ((su * 0.6) % 1.6) - 0.3; c.save(); c.beginPath(); c.rect(-tw / 2 + tw * sh - fs * 0.3, -fs, fs * 0.25, fs * 2); c.clip(); c.fillStyle = "rgba(255,255,255,0.75)"; c.fillText(word, 0, 0); c.restore();
+          c.fillStyle = "#e8423f"; c.fillRect(-tw / 2, fs * 0.62, tw, fs * 0.06); c.fillStyle = "#f4f1ea"; c.fillRect(-tw / 2, fs * 0.7, tw, fs * 0.04); c.fillStyle = "#2a3d8a"; c.fillRect(-tw / 2, fs * 0.76, tw, fs * 0.06);
+          c.fillStyle = "#f4f1ea"; [-1, 1].forEach(function (sd) { var sx = sd * (tw / 2 + fs * 0.45), sr = fs * 0.28; c.beginPath(); for (var p = 0; p < 10; p++) { var an = -Math.PI / 2 + p * Math.PI / 5, rr = p % 2 ? sr * 0.42 : sr; c.lineTo(sx + Math.cos(an) * rr, Math.sin(an) * rr); } c.fill(); });
+          c.restore();
+          if (!s.ev.slam) { s.ev.slam = 1; s.flash = 0.5; s.fcol = "255,255,255"; s.shake = 1.1; }
+        }
+      },
+
+      frame: function (c, s, w, h, T, dt) {
+        var self = this, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        var eio = function (v) { v = cl(v); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+        var lerp = function (a, b, k) { return a + (b - a) * k; };
+        if (s.pw !== w || s.ph !== h || !s.grain) { this.build(s, w, h); this.reset(s); }
+        var rdt = dt; s.tc += dt;
+        if (s.tc > this.L) this.reset(s);
+        var tc = fxWarp(this.WARP, s, dt, rdt);
+        s.shake = Math.max(0, s.shake - rdt * 1.8); s.flash = Math.max(0, s.flash - rdt * 1.6);
+        var full = document.body.classList.contains("fx-view");
+        var X = { T: T, dt: rdt, full: full, eio: eio, lerp: lerp };
+        var sc = tc < 8 ? 0 : tc < 16 ? 1 : tc < 25 ? 2 : tc < 35 ? 3 : tc < 47 ? 4 : tc < 53 ? 5 : 6;
+        if (s.scn !== sc) { s.scn = sc; s.fx = []; }
+        c.save();
+        if (s.shake > 0.01) c.translate(rnd(-8, 8) * s.shake, rnd(-6, 6) * s.shake);
+        if (sc === 0) this.sHome(c, s, w, h, X, tc);
+        else if (sc === 1) this.sFly(c, s, w, h, X, tc - 8);
+        else if (sc === 2) this.sButter(c, s, w, h, X, tc - 16);
+        else if (sc === 3) this.sDance(c, s, w, h, X, tc - 25);
+        else if (sc === 4) this.sBarn(c, s, w, h, X, tc - 35);
+        else if (sc === 5) this.sDawn(c, s, w, h, X, tc - 47);
+        else this.sTitle(c, s, w, h, X, tc - 53);
+        c.restore();
+        var gs = 1.6, ox = Math.random() * 160 * gs, oy = Math.random() * 160 * gs;
+        c.save(); c.globalAlpha = 0.04; for (var gx = -ox; gx < w; gx += 160 * gs) for (var gy = -oy; gy < h; gy += 160 * gs) c.drawImage(s.grain, gx, gy, 160 * gs, 160 * gs); c.restore();
+        var vg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.78); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.45)");
+        c.fillStyle = vg; c.fillRect(0, 0, w, h);
+        if (s.flash > 0.01) { c.fillStyle = "rgba(" + s.fcol + "," + Math.min(1, s.flash) * (full ? 0.8 : 0.4) + ")"; c.fillRect(0, 0, w, h); }
+        if (!s.port) { var bh = Math.min(h * 0.1, Math.max(0, (h - w / 1.85) / 2)); if (bh > 0.5) { c.fillStyle = "#000"; c.fillRect(0, 0, w, bh); c.fillRect(0, h - bh, w, bh); } }
+        var TAG = [[0.6, 5.8, "EVERGREEN, WASHINGTON", "LE MOBIL-HOME DE CHRIS SMITH"], [9.0, 13.6, "EAGLY", "LE MEILLEUR AMI DE PEACEMAKER"], [16.6, 20.6, "PROJET PAPILLON", "DES EXTRATERRESTRES DANS DES CORPS HUMAINS"], [25.8, 29.8, "LE GÉNÉRIQUE", "ON DANSE, MAIS SANS SOURIRE"], [35.6, 39.8, "LA FERME COVERDALE", "LA VACHE QUI NOURRIT LES PAPILLONS"]];
+        TAG.forEach(function (t) { fxTag(c, s, w, h, cl((tc - t[0]) / 0.25) * cl((t[1] - tc) / 0.25), t[2], t[3], "#e8423f"); });
+        var fo = Math.max(1 - s.tc / 0.8, cl((s.tc - this.L + 0.9) / 0.9));
+        if (fo > 0.005) { c.fillStyle = "rgba(0,0,0," + fo + ")"; c.fillRect(0, 0, w, h); }
       }
     },
     // Dune : Deuxième Partie, en quatre actes. Giedi Prime en infrarouge : soleil noir, foule blanche, Feyd-Rautha dans

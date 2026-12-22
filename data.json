@@ -10622,7 +10622,7 @@
           ]
         ]
       ],
-      "anim": "eagle"
+      "anim": "peacemaker"
     },
     "Creature Commandos": {
       "synopsis": "Les aventures de combattants comprenant un chef humain, un loup-garou, un vampire, le monstre de Frankenstein et une gorgone.",
@@ -11003,7 +11003,88 @@
       "poster": "posters/peacemaker-2-officielle.jpg",
       "posters": [
         "posters/peacemaker-2-officielle.jpg"
-      ]
+      ],
+      "details": [
+        [
+          "Genre",
+          [
+            "Action",
+            "Comédie noire",
+            "Drame",
+            "Super-héros"
+          ]
+        ],
+        [
+          "Showrunner",
+          "James Gunn"
+        ],
+        [
+          "Scénario",
+          "James Gunn (les huit épisodes)"
+        ],
+        [
+          "Réalisation",
+          [
+            "James Gunn",
+            "Jody Hill",
+            "Rosemary Rodriguez",
+            "Brad Anderson"
+          ]
+        ],
+        [
+          "Réalisation par épisode",
+          [
+            "James Gunn : épisodes 1, 2, 3, 6 et 8",
+            "Jody Hill : épisode 4",
+            "Rosemary Rodriguez : épisode 5",
+            "Brad Anderson : épisode 7"
+          ]
+        ],
+        [
+          "Avec",
+          [
+            "John Cena (Chris Smith / Peacemaker)",
+            "Danielle Brooks (Leota Adebayo)",
+            "Freddie Stroma (Adrian Chase / Vigilante)",
+            "Chukwudi Iwuji (Clemson Murn)",
+            "Jennifer Holland (Emilia Harcourt)",
+            "Steve Agee (John Economos)",
+            "Robert Patrick (Auggie Smith / White Dragon)"
+          ]
+        ],
+        [
+          "Voix d'Eagly",
+          "Dee Bradley Baker"
+        ],
+        [
+          "Musique",
+          [
+            "Clint Mansell",
+            "Kevin Kiner"
+          ]
+        ],
+        [
+          "Générique de début",
+          "« Do Ya Wanna Taste It » de Wig Wam"
+        ],
+        [
+          "Épisodes",
+          "8"
+        ],
+        [
+          "Tournage",
+          "Du 15 janvier au 11 juillet 2021, à Vancouver (Canada)"
+        ],
+        [
+          "Diffusion",
+          "HBO Max, du 13 janvier au 17 février 2022"
+        ],
+        [
+          "Lié à",
+          "The Suicide Squad"
+        ]
+      ],
+      "anim": "peacemaker"
     },
     "peacemaker-s2": {
       "synopsis": "Peacemaker découvre une réalité alternative dans laquelle la vie semble enfin correspondre à ses rêves les plus profonds. Mais cette découverte le confronte aussi à son passé traumatique, l'obligeant à reprendre le contrôle de son avenir.",
