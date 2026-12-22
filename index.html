@@ -2278,7 +2278,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       sub = '<p class="fsub">' + esc(seenLine(rep)) + '</p>' + (canEdit ? ficheLogHTML(rep) : '');
     }
     var syn = seasonK ? (seasonSyn(seasonK) || showSyn(name)) : series ? (showSyn(name) || seasonSyn((items[0] || {}).season)) : rep.synopsis;
-    var fxTheme = seasonK ? (SM.anim || S.anim) : series ? S.anim : rep.anim;
+    var fxTheme = seasonK ? (SM.anim != null ? SM.anim : S.anim) : series ? S.anim : rep.anim;   // anim: "" sur une saison = pas d'animation
     var details = seasonK ? SM.details : series ? S.details : rep.details;
     var yrs = items.map(function (i) { return String(i.airDate || i.year || "").slice(0, 4); }).filter(Boolean).sort();
     var meta = seasonK ? (items.length + ' épisode' + (items.length > 1 ? 's' : '') + ' · ' + seenEps + ' / ' + items.length + ' vus' + (yrs.length ? ' · ' + yrs[0] + (yrs[yrs.length - 1] !== yrs[0] ? '–' + yrs[yrs.length - 1] : '') : ''))
@@ -2397,7 +2397,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       if (FX.intro) {
         // fin du premier tour : juste avant le fondu de la boucle (L ou len), au retour à zéro, ou après 8 s pour les animations sans fin
         var tcn = FX.st && typeof FX.st.tc === "number" ? FX.st.tc : null, Lc = TH.L || (FX.st && FX.st.len) || 0, end = false;
-        if (tcn !== null) { if (Lc && tcn >= Lc - 1.2) end = true; if (lastTc !== null && tcn < lastTc - 1) end = true; lastTc = tcn; }
+        if (tcn !== null) { if (Lc && tcn >= (TH.fin || Lc - 1.2)) end = true; if (lastTc !== null && tcn < lastTc - 1) end = true; lastTc = tcn; }
         else if ((now - FX.t0) / 1000 > 8) end = true;
         if (end) fxView(false);
       }
@@ -2549,7 +2549,25 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     SND.bus = bus; SND.dry = dry; SND.rv = rv; SND.beds = {};
     SND.th = theme; SND.D = D; SND.prev = -1; SND.step = 0; SND.next = 0; SND.done = {}; SND.lv = -1; SND.mem = {};
   }
+  // piste musicale : chargée une fois, lancée à l'instant voulu ; pistT() donne l'heure de la musique, sur laquelle l'image se cale
+  var PISTE = { buf: {}, load: {}, src: null, g: null, t0: 0 };
+  function pisteLoad(url) {
+    if (PISTE.load[url]) return PISTE.load[url];
+    var c = sndInit(); if (!c) return Promise.reject(new Error("audio absent"));
+    return (PISTE.load[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error("piste " + r.status); return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, ko) { c.decodeAudioData(b, ok, ko); }); }).then(function (b) { PISTE.buf[url] = b; return b; }, function (e) { delete PISTE.load[url]; throw e; }));
+  }
+  function pisteStop(fade) {
+    var s = PISTE.src, g = PISTE.g; if (!s) return; PISTE.src = PISTE.g = null;
+    try { g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, SND.c.currentTime, fade || 0.12); s.stop(SND.c.currentTime + (fade || 0.12) * 6); } catch (e) {}
+  }
+  function pistePlay(url, at) {
+    var c = SND.c, b = PISTE.buf[url]; pisteStop(0.02); if (!b || at >= b.duration - 0.05) return;
+    var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0; s.connect(g); g.connect(c.destination);
+    PISTE.src = s; PISTE.g = g; PISTE.t0 = c.currentTime + 0.02 - at; PISTE.lv = -1; s.start(c.currentTime + 0.02, at);
+  }
+  function pisteT() { return PISTE.src && SND.c.state === "running" ? SND.c.currentTime - PISTE.t0 - (SND.c.outputLatency || SND.c.baseLatency || 0) : null; }
   function sndEnd() {
+    pisteStop();
     if (!SND.c || !SND.bus) { SND.th = null; return; }
     var b = SND.bus, beds = SND.beds;
     b.gain.setTargetAtTime(0, sndNow(), 0.12);
@@ -2563,6 +2581,12 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     var lv = soundOff() ? 0 : document.body.classList.contains("fx-view") ? 1 : 0.3;
     if (lv !== SND.lv) { SND.m.gain.setTargetAtTime(lv, now, 0.35); SND.lv = lv; }
     if (c.state !== "running" && SND.tn == null) return;
+    if (D.piste) {
+      if (!PISTE.buf[D.piste] || !st.go) return;   // l'image n'est pas prête : on attend pour partir ensemble
+      if (SND.prev < 0 || tc < SND.prev - 1) pistePlay(D.piste, tc);
+      if (PISTE.g && lv !== PISTE.lv) { PISTE.g.gain.setTargetAtTime(lv * 0.9, c.currentTime, PISTE.lv < 0 ? 0.004 : 0.35); PISTE.lv = lv; }
+      SND.prev = tc; return;
+    }
     if (SND.prev < 0 || tc < SND.prev - 1) { SND.done = {}; SND.step = 0; SND.next = now + 0.05; SND.mem = {}; if (D.start) D.start(AU, st); }
     var evs = typeof D.ev === "function" ? D.ev(st) : D.ev;
     for (var i = 0; i < evs.length; i++) if (tc >= evs[i][0] && !SND.done[i]) { SND.done[i] = 1; if (tc - evs[i][0] < 0.5) evs[i][1](AU, now + 0.01, st); }
@@ -2590,6 +2614,9 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (b === 0 && bar % (crashEvery || 4) === 0) A.crash(t, 0.2);
   }
   var FX_SOUNDS = {
+    // Peacemaker : glam metal original en Mi mineur à 120 BPM, entièrement synthétisé (fx/sources/peacemaker-musique.py : cordes à
+    // modèle physique dans un ampli et un baffle simulés, batterie en couches, chœurs à formants, bruitages), puis enregistré en piste
+    peacemaker: { piste: "fx/peacemaker.mp3", ev: [] },
     // Creature Commandos, 37 secondes en boucle : punk balkanique à 160 BPM (guitare saturée doublée gauche-droite, basse rebondissante,
     // batterie punk, accordéon, violon, cuivres, thérémine, enclume), calé sur l'image. Le bourdonnement électrique du début revient
     // à la fin : la boucle ne se voit pas et ne s'entend pas.
@@ -2753,6 +2780,38 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     c.restore();
   }
   var FX_THEMES = {
+    // Peacemaker (série et saison 1), 52 secondes : un concert de glam metal au budget militaire pendant une invasion de papillons
+    // extraterrestres, une courte crise existentielle, un pétard. Tout est en 3D (Three.js, dossier fx/), chargé seulement quand on
+    // ouvre la fiche ; l'image suit l'horloge de la musique. Sans WebGL 2, la fiche s'affiche directement.
+    peacemaker: (function () {
+      var A = null, load = null, err = null, LV = [1, 0.82, 0.66, 0.52, 0.42];
+      return {
+        L: 52, fin: 51.94,
+        init: function (s) { s.tc = 0; s.k = 0; s.avg = 1 / 60; s.cool = 2; s.n0 = 0; s.w0 = performance.now(); },
+        frame: function (c, s, w, h) {
+          var now = performance.now(), petit = Math.min(w, h) < 560, url = FX_SOUNDS.peacemaker.piste, son = !soundOff();
+          if (!load) load = import("./fx/peacemaker.js").then(function (m) { return m.creer({ qualite: petit ? 0.6 : 1 }); }).then(function (a) { A = a; }, function (e) { err = e; });
+          if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
+          if (err) { fxStop(); return; }
+          if (!s.go) {
+            c.fillStyle = "#000"; c.fillRect(0, 0, w, h); s.tc = 0;
+            if (A && (!son || s.snd === 2 || now - s.w0 > 9000)) { s.go = 1; s.n0 = now; return; }
+            if (now - s.w0 > 500) { var r = 13, a = now / 260; c.lineWidth = 2; c.strokeStyle = "rgba(245,242,232,0.16)"; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 6.2832); c.stroke(); c.strokeStyle = "rgba(245,242,232,0.6)"; c.beginPath(); c.arc(w / 2, h / 2, r, a, a + 1.4); c.stroke(); }
+            return;
+          }
+          // horloge : le temps réel, ramené sur celui de la musique dès qu'elle joue
+          var dt = (now - s.n0) / 1000; s.n0 = now; if (dt > 0.6) dt = 0.016; s.tc += dt;
+          var m = pisteT(); if (m != null && SND.th === "peacemaker") { var e = m - s.tc; if (Math.abs(e) > 0.09 && m < 51.9) s.tc = Math.max(0, m); else s.tc += e * 0.12; }
+          if (s.tc >= 52) s.tc = 0;
+          // finesse de l'image adaptée à l'appareil
+          s.avg = s.avg * 0.95 + dt * 0.05; s.cool -= dt; if (s.cool < 0 && s.avg > 1 / 40 && s.k < LV.length - 1) { s.k++; s.cool = 1.2; s.avg = 1 / 60; }
+          var d = Math.min(window.devicePixelRatio || 1, petit ? 1.6 : 1.5) * LV[s.k]; if (!document.body.classList.contains("fx-view")) d *= 0.8; if (w * h * d * d > 3.7e6) d = Math.sqrt(3.7e6 / (w * h));
+          A.taille(w * d, h * d); A.image(s.tc); c.imageSmoothingQuality = "high"; c.drawImage(A.canvas, 0, 0, w, h);
+          // derrière la fiche, l'image s'assombrit pour laisser lire ; en plein écran, elle garde toute sa lumière
+          s.dim = (s.dim || 0) + ((document.body.classList.contains("fx-view") ? 0 : 0.70) - (s.dim || 0)) * Math.min(1, dt * 4); if (s.dim > 0.01) { c.fillStyle = "rgba(8,9,12," + s.dim.toFixed(3) + ")"; c.fillRect(0, 0, w, h); }
+        }
+      };
+    })(),
     // Creature Commandos, en fond de fiche, 37 secondes en boucle : un dossier militaire vivant, hanté par les monstres qu'il contient.
     // Belle Reve sous un néon qui grésille ; la Créature (décharge violette, peau recousue, électrocardiogramme qui repart) ;
     // la radioactivité (contamination verte en shader, os en négatif, trèfle qui se désintègre) ; la machine de guerre en cases

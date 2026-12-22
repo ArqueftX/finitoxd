@@ -10614,7 +10614,8 @@
             "Séries de l'univers DC (DCU)"
           ]
         ]
-      ]
+      ],
+      "anim": "peacemaker"
     },
     "Creature Commandos": {
       "synopsis": "Amanda Waller monte une équipe secrète avec les monstres détenus à Belle Reve, menée par Rick Flag Sr. : la Fiancée, le docteur Phosphorus, Nina Mazursky, G.I. Robot et Weasel. Leur mission : protéger la princesse Ilana Rostovic, dont le petit pays du Pokolistan est attaqué par la sorcière Circé. Pendant ce temps, Eric Frankenstein n'a pas renoncé à sa Fiancée.",
@@ -11120,7 +11121,8 @@
       ],
       "posterBy": {
         "ArqueftX": "posters/peacemaker-2-fanart-peace-sign.jpg"
-      }
+      },
+      "anim": "peacemaker"
     },
     "peacemaker-s2": {
       "synopsis": "Peacemaker découvre une réalité alternative dans laquelle la vie semble enfin correspondre à ses rêves les plus profonds. Mais cette découverte le confronte aussi à son passé traumatique, l'obligeant à reprendre le contrôle de son avenir.",
@@ -11215,7 +11217,8 @@
       ],
       "posterBy": {
         "ArqueftX": "posters/peacemaker-saison-2-mxyk382b.jpg"
-      }
+      },
+      "anim": ""
     },
     "creature-commandos": {},
     "lanterns-s1": {},
