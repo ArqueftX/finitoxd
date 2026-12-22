@@ -10618,11 +10618,16 @@
       "anim": "peacemaker"
     },
     "Creature Commandos": {
-      "synopsis": "Les aventures de combattants comprenant un chef humain, un loup-garou, un vampire, le monstre de Frankenstein et une gorgone.",
+      "synopsis": "Amanda Waller monte une équipe secrète avec les monstres détenus à Belle Reve, menée par Rick Flag Sr. : la Fiancée, le docteur Phosphorus, Nina Mazursky, G.I. Robot et Weasel. Leur mission : protéger la princesse Ilana Rostovic, dont le petit pays du Pokolistan est attaqué par la sorcière Circé. Pendant ce temps, Eric Frankenstein n'a pas renoncé à sa Fiancée.",
       "details": [
         [
           "Genre",
-          "Super-héros, animation"
+          [
+            "Animation",
+            "Action",
+            "Comédie noire",
+            "Super-héros"
+          ]
         ],
         [
           "Créée par",
@@ -10638,17 +10643,44 @@
         ],
         [
           "Scénario",
-          "James Gunn"
+          "James Gunn (les sept épisodes)"
+        ],
+        [
+          "Réalisation",
+          [
+            "Matt Peters",
+            "Sam Liu"
+          ]
+        ],
+        [
+          "Réalisation par épisode",
+          [
+            "Matt Peters : épisodes 1, 3, 5 et 7",
+            "Sam Liu : épisodes 2, 4 et 6"
+          ]
+        ],
+        [
+          "Supervision de la réalisation",
+          "Yves « Balak » Bigerel"
         ],
         [
           "Voix originales",
           [
-            "Indira Varma",
-            "Sean Gunn",
-            "Alan Tudyk",
-            "Zoë Chao",
-            "David Harbour",
-            "Frank Grillo"
+            "Frank Grillo (Rick Flag Sr.)",
+            "Indira Varma (The Bride)",
+            "Alan Tudyk (Doctor Phosphorus)",
+            "Zoë Chao (Nina Mazursky)",
+            "Sean Gunn (G.I. Robot et Weasel)",
+            "David Harbour (Eric Frankenstein)"
+          ]
+        ],
+        [
+          "Rôles récurrents",
+          [
+            "Maria Bakalova (la princesse Ilana Rostovic)",
+            "Anya Chalotra (Circé)",
+            "Viola Davis (Amanda Waller)",
+            "Steve Agee (John Economos)"
           ]
         ],
         [
@@ -10663,11 +10695,10 @@
           "« Moliendo Café » de Fanfare Ciocărlia"
         ],
         [
-          "Générique de fin",
+          "Studios d'animation",
           [
-            "« Juodaan Viinaa » de Korpiklaani (épisode 1)",
-            "« Ompa til du dør » de Kaizers Orchestra (épisode 2)",
-            "« The Feeling You Bring » de Mount Righteous (épisode 3)"
+            "Bobbypills (préproduction)",
+            "Studio IAM"
           ]
         ],
         [
@@ -10685,6 +10716,10 @@
         [
           "Épisodes",
           "7"
+        ],
+        [
+          "Durée des épisodes",
+          "22 à 28 minutes"
         ],
         [
           "Producteurs exécutifs",
@@ -10707,10 +10742,6 @@
           ]
         ],
         [
-          "Durée des épisodes",
-          "22 à 28 minutes"
-        ],
-        [
           "Sociétés de production",
           [
             "Troll Court Entertainment",
@@ -10722,11 +10753,23 @@
         ],
         [
           "Diffusion",
-          "HBO Max, depuis le 5 décembre 2024"
+          "Max, du 5 décembre 2024 au 9 janvier 2025"
+        ],
+        [
+          "Saison 2",
+          "Commandée par Max le 23 décembre 2024, attendue après Man of Tomorrow (2027)"
         ],
         [
           "Univers",
-          "Séries de l'univers DC (DCU)"
+          "DCU, chapitre 1 « Dieux et Monstres » (sa toute première œuvre)"
+        ],
+        [
+          "Lié à",
+          [
+            "The Suicide Squad",
+            "Peacemaker",
+            "Superman (2025)"
+          ]
         ]
       ],
       "poster": "posters/creature-commandos.jpg",
@@ -10739,7 +10782,8 @@
         "posters/creature-commandos-fiancee.jpg",
         "posters/creature-commandos-frankenstein.jpg",
         "posters/creature-commandos-you-wanted-monsters.jpg"
-      ]
+      ],
+      "anim": "commandos"
     },
     "Lanterns": {
       "synopsis": "Deux flics intergalactiques, la nouvelle recrue John Stewart et le légendaire Hal Jordan, sont confrontés à un sombre mystère sur Terre alors qu’ils enquêtent sur un meurtre au fin fond de l’Amérique.",
