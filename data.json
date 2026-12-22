@@ -1616,8 +1616,7 @@
       ],
       "posterBy": {
         "ArqueftX": "posters/hulk-2003-minimal.jpg"
-      },
-      "anim": "hulk"
+      }
     },
     {
       "id": "punisher-2004",
@@ -2201,7 +2200,6 @@
           "at": "2026-12-12T07:56:00.000Z"
         }
       ],
-      "anim": "dune1",
       "posterBy": {
         "ArqueftX": "posters/dune-2021-leto.jpg"
       }
@@ -2314,7 +2312,6 @@
           "715,2 millions de dollars"
         ]
       ],
-      "anim": "dune2",
       "poster": "posters/dune-2.jpg",
       "seenBy": "ArqueftX",
       "together": true,
@@ -10016,8 +10013,7 @@
           "Box-office",
           "168,7 millions de dollars"
         ]
-      ],
-      "anim": "squad"
+      ]
     },
     {
       "id": "iron-man-2008",
@@ -10163,8 +10159,7 @@
           "value": 3.5,
           "at": "2026-12-07T20:04:00.000Z"
         }
-      ],
-      "anim": "ironman"
+      ]
     },
     {
       "id": "the-incredible-hulk-2008",
@@ -10309,8 +10304,7 @@
           "value": 3,
           "at": "2026-12-09T22:53:07.241Z"
         }
-      ],
-      "anim": "heart"
+      ]
     },
     {
       "id": "iron-man-2-2010",
@@ -10448,8 +10442,7 @@
           "value": 2.5,
           "at": "2026-12-09T23:12:00.000Z"
         }
-      ],
-      "anim": "ironman2"
+      ]
     }
   ],
   "shows": {
@@ -10621,8 +10614,7 @@
             "Séries de l'univers DC (DCU)"
           ]
         ]
-      ],
-      "anim": "peacemaker"
+      ]
     },
     "Creature Commandos": {
       "synopsis": "Les aventures de combattants comprenant un chef humain, un loup-garou, un vampire, le monstre de Frankenstein et une gorgone.",
@@ -10746,8 +10738,7 @@
         "posters/creature-commandos-fiancee.jpg",
         "posters/creature-commandos-frankenstein.jpg",
         "posters/creature-commandos-you-wanted-monsters.jpg"
-      ],
-      "anim": "commandos"
+      ]
     },
     "Lanterns": {
       "synopsis": "Deux flics intergalactiques, la nouvelle recrue John Stewart et le légendaire Hal Jordan, sont confrontés à un sombre mystère sur Terre alors qu’ils enquêtent sur un meurtre au fin fond de l’Amérique.",
@@ -10885,8 +10876,7 @@
         "posters/lanterns-2-hal-uniforme.jpg",
         "posters/lanterns-2-fanart-07cheshirecat.jpg"
       ],
-      "poster": "posters/lanterns-2-are-you-afraid.jpg",
-      "anim": "lantern"
+      "poster": "posters/lanterns-2-are-you-afraid.jpg"
     },
     "The Penguin": {
       "synopsis": "Gotham, juste après The Batman. Carmine Falcone est mort et la ville est inondée : Oz Cobb, gangster méprisé surnommé le Pingouin, tente de prendre le contrôle de la pègre, face à Sofia Falcone qui sort d'Arkham."
@@ -11083,8 +11073,7 @@
           "Lié à",
           "The Suicide Squad"
         ]
-      ],
-      "anim": "peacemaker"
+      ]
     },
     "peacemaker-s2": {
       "synopsis": "Peacemaker découvre une réalité alternative dans laquelle la vie semble enfin correspondre à ses rêves les plus profonds. Mais cette découverte le confronte aussi à son passé traumatique, l'obligeant à reprendre le contrôle de son avenir.",
