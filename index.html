@@ -2632,7 +2632,9 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     commandos: { piste: "fx/commandos.mp3", boucle: [0.25, 37], ev: [] },
     // Hulk (2003), 16 secondes en boucle, ré hijaz : contrebasses, violoncelles, trombones, tambours, flûte, cœur, souffle, roche ; un vrai
     // silence de 8,5 à 9 s (fx/sources/hulk-2003-musique.py)
-    "hulk-2003": { piste: "fx/hulk-2003.mp3", boucle: [0.25, 16], ev: [] }
+    "hulk-2003": { piste: "fx/hulk-2003.mp3", boucle: [0.25, 16], ev: [] },
+    // Iron Man (2008), « Ce qui frappait bat encore » : 38 s, 19 mesures à 120 BPM, un coup toutes les 2 s du marteau au battement de cœur.
+    "iron-man-2008": { piste: "fx/iron-man-2008.mp3", boucle: [0.25, 38], ev: [] }
   };
   // le temps du récit : W = [[secondes à l'écran, temps du récit], ...]. On s'attarde là où il faut voir et lire,
   // les actions gardent leur élan. s.tc reste la tête de lecture ; s.to (et s.stc, lu par le son) est le temps du récit.
@@ -2725,7 +2727,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     commandos: film3d("commandos", 37, 36.96, true),
     // Hulk (2003), « Gamma », 16 secondes en boucle sans couture : une cellule contaminée se divise à chaque battement de cœur, l'image se
     // découpe en cases, une peau immense les avale, se contracte, éclate en désert ; le cratère et ses fissures redeviennent la cellule.
-    "hulk-2003": film3d("hulk-2003", 16, 15.96, true)
+    "hulk-2003": film3d("hulk-2003", 16, 15.96, true),
+    "iron-man-2008": film3d("iron-man-2008", 38, 37.96, true)
   };
 
   // Lien vers le profil d'une personne
