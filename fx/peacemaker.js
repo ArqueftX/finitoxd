@@ -1,7 +1,7 @@
 // Peacemaker (série et saison 1), 52 secondes : un concert de glam metal au budget militaire, une invasion de papillons
 // extraterrestres, une courte crise existentielle, et un pétard. Aucun texte, aucun personnage : objets, lumière, musique.
 // Tout est fonction du temps t (secondes de la musique) : on peut se placer n'importe où, l'image et le son restent calés.
-import { THREE, cl, ss, lin, lerp, eo, eox, eio, rng, hs, n1, last, pulse, spring, C, noiseTex, brushTex, featherTex, wingTex, grilleTex, panelTex, flagTex, ctex, merge, M4, strut, starShape, starPts, extr, rrect, inst, SH, beams, smoke, Sparks, confetti, cloth, wingMat, wingGeo, Swarm, Mirror, Post, envMap, sansGPU, chrono } from './outils3d.js';
+import { THREE, cl, ss, lin, lerp, eo, eox, eio, rng, hs, n1, last, pulse, spring, C, noiseTex, brushTex, featherTex, wingTex, grilleTex, panelTex, flagTex, ctex, merge, M4, strut, starShape, starPts, extr, rrect, inst, SH, beams, smoke, Sparks, confetti, cloth, wingMat, wingGeo, Swarm, Mirror, Post, envMap, sansGPU, chrono } from './outils3d.js?v=2';
 
 export const DUREE = 52;
 const RED = '#C8102E', BLUE = '#1748B5', IVORY = '#F5F2E8', PINK = '#FF287F', GREEN = '#A6FF42';

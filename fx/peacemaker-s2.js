@@ -1,7 +1,7 @@
 // Peacemaker saison 2, « The Other Side », 29 secondes en boucle : une seule prise, sans coupe. Une chambre la nuit, une porte de
 // placard, une infinité de mondes, et la même chambre au soleil avec deux guitares au lieu d'une. Puis elle se brise, et on rentre seul.
 // Aucun texte, aucun personnage. Tout est fonction du temps t (secondes de la musique), périodique sur 29 s.
-import { THREE, cl, ss, lin, lerp, eo, eox, eio, rng, hs, n1, last, pulse, spring, C, noiseTex, brushTex, grilleTex, panelTex, ctex, merge, M4, strut, extr, rrect, inst, SH, beams, Mirror, Post, envMap, sansGPU, chrono } from './outils3d.js';
+import { THREE, cl, ss, lin, lerp, eo, eox, eio, rng, hs, n1, last, pulse, spring, C, noiseTex, brushTex, grilleTex, panelTex, ctex, merge, M4, strut, extr, rrect, inst, SH, beams, Mirror, Post, envMap, sansGPU, chrono } from './outils3d.js?v=2';
 
 export const DUREE = 29;
 const RED = '#C8102E', BLUE = '#1748B5', CYAN = '#59d8ff', GOLD = '#ffb45a', ZB = -51.4, ZW = -46, TAU = Math.PI * 2;

@@ -2790,6 +2790,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   // Films en 3D (Three.js, dossier fx/) : module et musique chargés seulement quand on ouvre la fiche ; l'image suit l'horloge de
   // la musique. La 3D s'affiche directement (aucune recopie). Avant de lancer, on chronomètre l'appareil pour choisir un niveau
   // de 0 (tout) à 5 (l'essentiel) ; il peut encore baisser en route. Sans carte graphique, la fiche s'affiche directement.
+  // (?v= : à augmenter à chaque changement des fichiers fx/, ici et dans leur import de outils3d.js)
   var FILM3D = null;
   function film3d(nom, L, fin, boucle) {
     var A = null, load = null, err = null, tour = 0, niv = null, LV = [1, 0.88, 0.76, 0.64, 0.52, 0.42], forcer = /[?&]fx=1/.test(location.search);
@@ -2808,7 +2809,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       frame: function (c, s, w, h, T) {
         var now = performance.now(), petit = Math.min(w, h) < 560, url = FX_SOUNDS[nom].piste, son = !soundOff(), plein = document.body.classList.contains("fx-view");
         if (FILM3D !== moi) { if (FILM3D) FILM3D.libere(); FILM3D = moi; }
-        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js").then(function (m) { return m.creer({ qualite: petit ? 0.6 : 1, forcer: forcer }); }).then(function (a) { if (ici === tour) A = a; else try { a.rd.forceContextLoss(); } catch (e) {} }, function (e) { if (ici === tour) err = e; }); }
+        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js?v=2").then(function (m) { return m.creer({ qualite: petit ? 0.6 : 1, forcer: forcer }); }).then(function (a) { if (ici === tour) A = a; else try { a.rd.forceContextLoss(); } catch (e) {} }, function (e) { if (ici === tour) err = e; }); }
         if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
         if (err) {
           fxStop();
