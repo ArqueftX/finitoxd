@@ -1,7 +1,7 @@
 // Peacemaker (série et saison 1), 52 secondes : un concert de glam metal au budget militaire, une invasion de papillons
 // extraterrestres, une courte crise existentielle, et un pétard. Aucun texte, aucun personnage : objets, lumière, musique.
 // Tout est fonction du temps t (secondes de la musique) : on peut se placer n'importe où, l'image et le son restent calés.
-import { THREE, cl, ss, lin, lerp, eo, eox, eio, rng, hs, n1, last, pulse, spring, C, noiseTex, brushTex, featherTex, wingTex, grilleTex, panelTex, flagTex, ctex, merge, M4, strut, starShape, starPts, extr, rrect, inst, SH, beams, smoke, Sparks, confetti, cloth, wingMat, wingGeo, Swarm, Mirror, Post, envMap } from './outils3d.js';
+import { THREE, cl, ss, lin, lerp, eo, eox, eio, rng, hs, n1, last, pulse, spring, C, noiseTex, brushTex, featherTex, wingTex, grilleTex, panelTex, flagTex, ctex, merge, M4, strut, starShape, starPts, extr, rrect, inst, SH, beams, smoke, Sparks, confetti, cloth, wingMat, wingGeo, Swarm, Mirror, Post, envMap, sansGPU, chrono } from './outils3d.js';
 
 export const DUREE = 52;
 const RED = '#C8102E', BLUE = '#1748B5', IVORY = '#F5F2E8', PINK = '#FF287F', GREEN = '#A6FF42';
@@ -286,12 +286,12 @@ const SHOTS = [
 // ================================================================ assemblage
 export async function creer(o = {}) {
   const q = o.qualite == null ? 1 : o.qualite, cv = document.createElement('canvas'), rd = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: !!o.test });
-  if (!rd.capabilities.isWebGL2 && rd.capabilities.isWebGL2 !== undefined) throw new Error('WebGL 2 absent');
+  if (!rd.capabilities.isWebGL2 && rd.capabilities.isWebGL2 !== undefined) throw new Error('WebGL 2 absent'); if (!o.forcer && !o.test && sansGPU(rd)) { rd.dispose(); rd.forceContextLoss(); throw new Error('sans carte graphique'); }
   rd.autoClear = true; rd.toneMapping = THREE.NoToneMapping; rd.outputColorSpace = THREE.LinearSRGBColorSpace; rd.setPixelRatio(1); const pause = () => new Promise(r => setTimeout(r, 0));
   const G = { uN: { value: noiseTex() }, uT: { value: 0 }, uAsp: { value: 1 } }, tx = { noise: G.uN.value, brush: brushTex(), feather: featherTex(), wing: wingTex(q > .7 ? 1024 : 512), grille: grilleTex(), panel: panelTex(), flag: flagTex() }; await pause();
   const env = { show: envMap(rd, [[-9, 3, 4, 5, 12, RED, 9], [9, 3, 4, 5, 12, '#2a62ff', 11], [0, 10, 2, 14, 1.6, '#fff', 14], [0, 9, -7, 12, 1.0, '#ffe8c8', 9], [-4, 6, 9, .8, 9, '#fff', 8], [5, 5, 9, .8, 9, '#fff', 8], [-7, 1, -8, 3, 3, PINK, 5], [0, -8, 3, 14, 4, '#15203c', 1]]), vide: envMap(rd, [[-8, 2, 3, 4, 13, RED, 8], [8, 2, 3, 4, 13, '#2a62ff', 9], [0, 9, 1, 9, 2, '#fff2dc', 13], [-3, 4, 9, 1, 9, '#fff', 9], [4, -3, 8, .7, 9, '#ffe0b0', 9], [0, -9, 0, 10, 2, '#ffb060', 3]]), nuit: envMap(rd, [[-8, 7, -10, 3, 3, '#a8c0ff', 9], [0, 10, 0, 18, 18, '#0c1830', 1.6], [5, 0, 7, 4, 1.5, '#ff7a2a', 4]], 0x03060c) };
   await pause(); const st = stageSet(G, env, tx, q); await pause(); const vd = voidSet(G, env, tx, q); await pause(); const fo = forestSet(G, env, tx, q); await pause(); const SETS = [st, vd, fo], cam = new THREE.PerspectiveCamera(50, 1, .08, 260), post = new Post(rd, G, q > .7 ? 4 : 0);
-  const state = { W: 0, H: 0 }, taille = (W, H) => { W = Math.max(16, Math.round(W)); H = Math.max(16, Math.round(H)); if (W === state.W && H === state.H) return; state.W = W; state.H = H; rd.setSize(W, H, false); post.size(W, H); st.mir.size(W * .58, H * .58, W, H); G.uAsp.value = W / H; };
+  const state = { W: 0, H: 0, n: 0 }, taille = (W, H, n = state.n) => { W = Math.max(16, Math.round(W)); H = Math.max(16, Math.round(H)); if (W === state.W && H === state.H && n === state.n) return; state.W = W; state.H = H; state.n = n; post.niveau(n, q > .7); rd.setSize(W, H, false); post.size(W, H); const km = [.58, .48, .40, .33, .28, .24][n]; st.mir.size(W * km, H * km, W, H); G.uAsp.value = W / H; };
   const P = V(), T = V();
   function camera(t) {
     const asp = G.uAsp.value; let sh, p, c, hw, hh; if (t >= 40.3 && t < 44.05) { const u = dive(t), a = axis(u), b = axis(Math.min(1.05, u + .10)), k = ss(40.3, 41.2, t), v = SHOTS[12]; sh = { s: 2 }; const w = .55 * Math.sin(t * 2.1); p = [lerp(v.p[3][0], a[0] + w, k), lerp(v.p[3][1], a[1], k), lerp(v.p[3][2], a[2] + 4, k)]; c = [lerp(v.c[3][0], b[0], k), lerp(v.c[3][1], b[1], k), lerp(v.c[3][2], b[2], k)]; cam.fov = lerp(cl(Math.atan(Math.max(12, 11 / asp * .75) / 46) * 114.6, 30, 82), 84, k); sh.fo = 8; }
@@ -320,5 +320,5 @@ export async function creer(o = {}) {
   // toutes les matières sont compilées d'avance, pour ne jamais accrocher en route
   taille(o.w || 320, o.h || 180); for (const [s, t] of [[st, 45], [vd, 20], [fo, 41]]) { s.up(t); cam.updateMatrixWorld(); if (rd.compileAsync && !o.test) await rd.compileAsync(s.S, cam).catch(() => {}); await pause(); }
   if (!o.test) for (const t of [2, 5, 12, 20, 22.5, 26.8, 34, 39, 42, 45, 50.9]) { image(t); await pause(); }
-  return { canvas: cv, taille, image, rd, duree: DUREE, ...(o.test ? { SETS, post, cam } : {}) };
+  return { canvas: cv, taille, image, rd, duree: DUREE, mesure: () => chrono(rd, image, [6, 30, 46]), ...(o.test ? { SETS, post, cam } : {}) };
 }
