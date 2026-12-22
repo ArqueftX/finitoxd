@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-21",
+  "exportedAt": "2026-12-22",
   "tabs": [
     {
       "id": "films-du-mois",
@@ -11167,7 +11167,10 @@
           "Superman (2025)"
         ]
       ],
-      "anim": "peacemaker2"
+      "anim": "peacemaker2",
+      "posterBy": {
+        "ArqueftX": "posters/peacemaker-saison-2-mxyk382b.jpg"
+      }
     },
     "creature-commandos": {},
     "lanterns-s1": {},
