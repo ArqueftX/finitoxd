@@ -2358,6 +2358,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   }
   function fxStop() {
     sndEnd();
+    // un film garde sa mémoire 20 secondes, au cas où on rouvre la même fiche, puis la rend
+    clearTimeout(FX.lib); FX.lib = setTimeout(function () { if (FILM && !(FX.theme && FX_THEMES[FX.theme] && FX_THEMES[FX.theme].film === FILM)) { FILM.libere(); FILM = null; } }, 20000);
     if (FX.raf) cancelAnimationFrame(FX.raf);
     FX.raf = 0; FX.theme = null; FX.st = null;
     if (FX.cv && FX.cv.parentNode) FX.cv.parentNode.removeChild(FX.cv);
@@ -2620,7 +2622,10 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (e) { A.guitar(t, e[0], e[1] * sp, 0.1, e[2]); A.bass(t, e[0], e[1] * sp, 0.2); }
     if (b === 0 && bar % (crashEvery || 4) === 0) A.crash(t, 0.2);
   }
-  var FX_SOUNDS = {};
+  var FX_SOUNDS = {
+    // fanfare punk des Balkans, originale, calculée par fx/sources/commandos-musique.py
+    commandos: { piste: "fx/commandos.mp3", boucle: [0.25, 37], ev: [] }
+  };
   // le temps du récit : W = [[secondes à l'écran, temps du récit], ...]. On s'attarde là où il faut voir et lire,
   // les actions gardent leur élan. s.tc reste la tête de lecture ; s.to (et s.stc, lu par le son) est le temps du récit.
   function fxWarp(W, s, dt, rdt) {
@@ -2637,7 +2642,63 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (t2) { c.font = "600 " + f2 + "px system-ui, sans-serif"; c.fillStyle = "rgba(255,255,255,0.88)"; c.fillText(t2, lx0 + fs * 0.47, ly0 + f2 * 1.35); }
     c.restore();
   }
-  var FX_THEMES = {};
+  // Films dessinés en 2D (dossier fx/) : module et musique chargés seulement quand on ouvre la fiche ; l'image suit l'horloge de la
+  // musique. Avant de lancer, on chronomètre l'appareil pour choisir la finesse, de 0 (tout) à 5 ; elle peut encore baisser en route.
+  // (?v= : à augmenter à chaque changement des fichiers fx/, ici et dans leur import de dessin.js)
+  var FILM = null;
+  function film2d(nom, L, fin, boucle) {
+    var A = null, load = null, err = null, tour = 0, niv = null, LV = [1, 0.88, 0.76, 0.64, 0.52, 0.42];
+    var moi = { libere: function () { tour++; if (A) A.canvas.remove(); A = load = null; } };
+    function finesse(k, w, h, plein) {
+      var d = Math.min(window.devicePixelRatio || 1, Math.min(w, h) < 560 ? 1.6 : 1.5) * LV[k] * (plein ? 1 : 0.7);
+      return w * h * d * d > 3.7e6 ? Math.sqrt(3.7e6 / (w * h)) : d;
+    }
+    return {
+      L: L, fin: fin, film: moi,
+      init: function (s) { s.tc = 0; s.k = 0; s.avg = 1 / 60; s.cool = 1.5; s.n0 = 0; s.w0 = performance.now(); s.bas = []; },
+      frame: function (c, s, w, h, T) {
+        var now = performance.now(), url = FX_SOUNDS[nom].piste, son = !soundOff(), plein = document.body.classList.contains("fx-view");
+        if (FILM !== moi) { if (FILM) FILM.libere(); FILM = moi; }
+        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js?v=3").then(function (m) { return m.creer(); }).then(function (a) { if (ici === tour) A = a; }, function (e) { if (ici === tour) err = e; }); }
+        if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
+        if (err) { fxStop(); return; }
+        if (!s.go) {
+          c.fillStyle = "#000"; c.fillRect(0, 0, w, h); s.tc = 0;
+          if (A && (!son || s.snd === 2 || now - s.w0 > 9000)) {
+            // réglage sur l'appareil : le premier niveau dont les moments les plus lourds tiennent largement dans une image
+            if (niv === null) { var ms = 0; for (niv = 0; niv < LV.length; niv++) { var q = finesse(niv, w, h, true); A.taille(w * q, h * q, niv); ms = A.mesure(); if (ms < 9.5) break; } if (niv === LV.length) { niv--; if (ms > 60) { err = new Error("trop juste"); return; } } }
+            s.k = niv; s.go = 1; s.n0 = T;
+            var v = document.createElement("div"); v.className = "fx-voile" + (boucle ? " noir" : ""); A.canvas.className = "fx-layer fx-film-cv"; A.canvas.setAttribute("aria-hidden", "true");
+            FX.cv.insertAdjacentElement("afterend", A.canvas); A.canvas.insertAdjacentElement("afterend", v); FX.film = true; document.body.classList.add("fx-film"); FX.cv.style.display = "none"; FX.cv.width = FX.cv.height = 1;
+            s.voile = v; var g = finesse(s.k, w, h, plein); A.taille(w * g, h * g, s.k); A.image(0); return;
+          }
+          if (now - s.w0 > 500) { var r = 13, a = now / 260; c.lineWidth = 2; c.strokeStyle = "rgba(245,242,232,0.16)"; c.beginPath(); c.arc(w / 2, h / 2, r, 0, 6.2832); c.stroke(); c.strokeStyle = "rgba(245,242,232,0.6)"; c.beginPath(); c.arc(w / 2, h / 2, r, a, a + 1.4); c.stroke(); }
+          return;
+        }
+        // cadence : inutile de dépasser 150 images par seconde ; derrière la fiche, on laisse de la place au défilement
+        var dt = T - s.n0; if (dt < (plein ? 1 / 150 : s.k >= 2 ? 1 / 34 : 1 / 68)) return;
+        // une boucle n'a pas de noir au départ : on ouvre en fondu, la première fois seulement
+        if (s.voile) { s.voile.classList.remove("noir"); s.voile = null; }
+        // horloge : celle de l'écran, ramenée en douceur sur celle de la musique (jamais d'à-coup visible)
+        s.n0 = T; var vrai = dt; if (dt > 0.6) dt = 0.016; s.tc += dt;
+        var m = pisteT(); if (m != null && SND.th === nom) { var e = m - s.tc; if (boucle) e -= Math.round(e / L) * L; if (Math.abs(e) > 0.12 && (boucle || m < L - 0.1)) s.tc = Math.max(0, m); else s.tc += e * Math.min(1, dt * 0.9); }
+        if (s.tc >= L) s.tc = boucle ? s.tc % L : 0; if (s.tc < 0) s.tc = 0;
+        // si l'appareil ne suit pas, on allège d'un cran ; si alléger ne change rien (écran lent, autre programme), on revient en arrière
+        if (plein) {
+          s.avg = s.avg * 0.94 + Math.min(vrai, 0.25) * 0.06; s.cool -= dt;
+          if (s.cool < 0 && !s.fige && s.avg > 1 / 47) {
+            var B = s.bas, n = B.length; if (n >= 2 && s.avg > B[n - 2] * 0.92) { s.k -= 2; s.fige = 1; } else if (s.k < LV.length - 1) { B.push(s.avg); s.k++; } else s.fige = 1;
+            niv = s.k; s.cool = 1; s.avg = 1 / 60;
+          }
+        }
+        var d = finesse(s.k, w, h, plein); A.taille(w * d, h * d, s.k); A.image(s.tc);
+      }
+    };
+  }
+  var FX_THEMES = {
+    // Creature Commandos, 37 secondes en boucle : Belle Reve, les cellules, quatre passés de monstres, la mission au Pokolistan, le rapport
+    commandos: film2d("commandos", 37, 36.96, true)
+  };
 
   // Lien vers le profil d'une personne
   function personLink(n) { return '<a class="plink" href="#profil-' + esc(encodeURIComponent(n)) + '">' + esc(n) + '</a>'; }
