@@ -2358,8 +2358,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   }
   function fxStop() {
     sndEnd();
-    // un film garde sa mémoire 20 secondes, au cas où on rouvre la même fiche, puis la rend
-    clearTimeout(FX.lib); FX.lib = setTimeout(function () { if (FILM && !(FX.theme && FX_THEMES[FX.theme] && FX_THEMES[FX.theme].film === FILM)) { FILM.libere(); FILM = null; } }, 20000);
+    // un film 3D garde sa carte graphique 20 secondes, au cas où on rouvre la même fiche, puis la rend
+    clearTimeout(FX.lib); FX.lib = setTimeout(function () { if (FILM3D && !(FX.theme && FX_THEMES[FX.theme] && FX_THEMES[FX.theme].film === FILM3D)) { FILM3D.libere(); FILM3D = null; } }, 20000);
     if (FX.raf) cancelAnimationFrame(FX.raf);
     FX.raf = 0; FX.theme = null; FX.st = null;
     if (FX.cv && FX.cv.parentNode) FX.cv.parentNode.removeChild(FX.cv);
@@ -2623,8 +2623,18 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (b === 0 && bar % (crashEvery || 4) === 0) A.crash(t, 0.2);
   }
   var FX_SOUNDS = {
-    // fanfare punk des Balkans, originale, calculée par fx/sources/commandos-musique.py
-    commandos: { piste: "fx/commandos.mp3", boucle: [0.25, 37], ev: [] }
+    // Peacemaker : glam metal original en Mi mineur à 120 BPM, entièrement synthétisé (fx/sources/peacemaker-musique.py : cordes à
+    // modèle physique dans un ampli et un baffle simulés, batterie en couches, chœurs à formants, bruitages), puis enregistré en piste
+    peacemaker: { piste: "fx/peacemaker.mp3", ev: [] },
+    "peacemaker-s2": { piste: "fx/peacemaker-s2.mp3", boucle: [0.25, 29], ev: [] },
+    // Creature Commandos, 37 secondes en boucle, ré mineur harmonique à 120 à la noire : accordéon, violon, cuivres, guitares saturées,
+    // caisse claire de marche, thérémine et tous les bruitages, calculés de la même façon (fx/sources/commandos-musique.py)
+    commandos: { piste: "fx/commandos.mp3", boucle: [0.25, 37], ev: [] },
+    // Hulk (2003), 16 secondes en boucle, ré hijaz : contrebasses, violoncelles, trombones, tambours, flûte, cœur, souffle, roche ; un vrai
+    // silence de 8,5 à 9 s (fx/sources/hulk-2003-musique.py)
+    "hulk-2003": { piste: "fx/hulk-2003.mp3", boucle: [0.25, 16], ev: [] },
+    // Iron Man (2008), « Ce qui frappait bat encore » : 38 s, 19 mesures à 120 BPM, un coup toutes les 2 s du marteau au battement de cœur.
+    "iron-man-2008": { piste: "fx/iron-man-2008.mp3", boucle: [0.25, 38], ev: [] }
   };
   // le temps du récit : W = [[secondes à l'écran, temps du récit], ...]. On s'attarde là où il faut voir et lire,
   // les actions gardent leur élan. s.tc reste la tête de lecture ; s.to (et s.stc, lu par le son) est le temps du récit.
@@ -2642,31 +2652,41 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     if (t2) { c.font = "600 " + f2 + "px system-ui, sans-serif"; c.fillStyle = "rgba(255,255,255,0.88)"; c.fillText(t2, lx0 + fs * 0.47, ly0 + f2 * 1.35); }
     c.restore();
   }
-  // Films dessinés en 2D (dossier fx/) : module et musique chargés seulement quand on ouvre la fiche ; l'image suit l'horloge de la
-  // musique. Avant de lancer, on chronomètre l'appareil pour choisir la finesse, de 0 (tout) à 5 ; elle peut encore baisser en route.
-  // (?v= : à augmenter à chaque changement des fichiers fx/, ici et dans leur import de dessin.js)
-  var FILM = null;
-  function film2d(nom, L, fin, boucle) {
-    var A = null, load = null, err = null, tour = 0, niv = null, LV = [1, 0.88, 0.76, 0.64, 0.52, 0.42];
-    var moi = { libere: function () { tour++; if (A) A.canvas.remove(); A = load = null; } };
+  // Films en 3D (Three.js, dossier fx/) : module et musique chargés seulement quand on ouvre la fiche ; l'image suit l'horloge de
+  // la musique. La 3D s'affiche directement (aucune recopie). Avant de lancer, on chronomètre l'appareil pour choisir un niveau
+  // de 0 (tout) à 5 (l'essentiel) ; il peut encore baisser en route. Sans carte graphique, la fiche s'affiche directement.
+  // (?v= : à augmenter à chaque changement des fichiers fx/, ici et dans leur import de outils3d.js)
+  var FILM3D = null;
+  function film3d(nom, L, fin, boucle) {
+    var A = null, load = null, err = null, tour = 0, niv = null, LV = [1, 0.88, 0.76, 0.64, 0.52, 0.42], forcer = /[?&]fx=1/.test(location.search);
+    var moi = { libere: function () { tour++; if (A) try { A.canvas.remove(); A.rd.dispose(); A.rd.forceContextLoss(); } catch (e) {} A = load = null; } };
     function finesse(k, w, h, plein) {
       var d = Math.min(window.devicePixelRatio || 1, Math.min(w, h) < 560 ? 1.6 : 1.5) * LV[k] * (plein ? 1 : 0.7);
       return w * h * d * d > 3.7e6 ? Math.sqrt(3.7e6 / (w * h)) : d;
+    }
+    function excuse(m) {
+      var b = document.querySelector(".fx-btns"); if (!b || document.querySelector(".fx-note")) return;
+      var p = document.createElement("p"); p.className = "note fx-note"; p.textContent = m; b.insertAdjacentElement("afterend", p);
     }
     return {
       L: L, fin: fin, film: moi,
       init: function (s) { s.tc = 0; s.k = 0; s.avg = 1 / 60; s.cool = 1.5; s.n0 = 0; s.w0 = performance.now(); s.bas = []; },
       frame: function (c, s, w, h, T) {
-        var now = performance.now(), url = FX_SOUNDS[nom].piste, son = !soundOff(), plein = document.body.classList.contains("fx-view");
-        if (FILM !== moi) { if (FILM) FILM.libere(); FILM = moi; }
-        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js?v=4").then(function (m) { return m.creer(); }).then(function (a) { if (ici === tour) A = a; }, function (e) { if (ici === tour) err = e; }); }
+        var now = performance.now(), petit = Math.min(w, h) < 560, url = FX_SOUNDS[nom].piste, son = !soundOff(), plein = document.body.classList.contains("fx-view");
+        if (FILM3D !== moi) { if (FILM3D) FILM3D.libere(); FILM3D = moi; }
+        if (!load && !err) { var ici = tour; load = import("./fx/" + nom + ".js?v=2").then(function (m) { return m.creer({ qualite: petit ? 0.6 : 1, forcer: forcer }); }).then(function (a) { if (ici === tour) A = a; else try { a.rd.forceContextLoss(); } catch (e) {} }, function (e) { if (ici === tour) err = e; }); }
         if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
-        if (err) { fxStop(); return; }
+        if (err) {
+          fxStop();
+          if (/sans carte graphique/.test(err.message)) excuse("L'animation 3D n'est pas lancée : ton navigateur n'utilise pas la carte graphique. Dans Chrome : Paramètres, Système, « Utiliser l'accélération graphique si disponible », puis Relancer.");
+          else if (/trop juste/.test(err.message)) excuse("L'animation 3D n'est pas lancée : elle ramerait sur cet appareil.");
+          return;
+        }
         if (!s.go) {
           c.fillStyle = "#000"; c.fillRect(0, 0, w, h); s.tc = 0;
           if (A && (!son || s.snd === 2 || now - s.w0 > 9000)) {
             // réglage sur l'appareil : le premier niveau dont les moments les plus lourds tiennent largement dans une image
-            if (niv === null) { var ms = 0; for (niv = 0; niv < LV.length; niv++) { var q = finesse(niv, w, h, true); A.taille(w * q, h * q, niv); ms = A.mesure(); if (ms < 9.5) break; } if (niv === LV.length) { niv--; if (ms > 60) { err = new Error("trop juste"); return; } } }
+            if (niv === null) { var ms = 0; for (niv = 0; niv < LV.length; niv++) { var q = finesse(niv, w, h, true); A.taille(w * q, h * q, niv); ms = forcer ? 0 : A.mesure(); if (ms < 9.5) break; } if (niv === LV.length) { niv--; if (ms > 60) { err = new Error("trop juste"); return; } } }
             s.k = niv; s.go = 1; s.n0 = T;
             var v = document.createElement("div"); v.className = "fx-voile" + (boucle ? " noir" : ""); A.canvas.className = "fx-layer fx-film-cv"; A.canvas.setAttribute("aria-hidden", "true");
             FX.cv.insertAdjacentElement("afterend", A.canvas); A.canvas.insertAdjacentElement("afterend", v); FX.film = true; document.body.classList.add("fx-film"); FX.cv.style.display = "none"; FX.cv.width = FX.cv.height = 1;
@@ -2696,8 +2716,19 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     };
   }
   var FX_THEMES = {
-    // Creature Commandos, 37 secondes en boucle : Belle Reve, les cellules, quatre passés de monstres, la mission au Pokolistan, le rapport
-    commandos: film2d("commandos", 37, 36.96, true)
+    // Peacemaker (série et saison 1), 52 secondes : un concert de glam metal au budget militaire pendant une invasion de papillons
+    // extraterrestres, une courte crise existentielle, un pétard.
+    peacemaker: film3d("peacemaker", 52, 51.94),
+    // Peacemaker saison 2, 29 secondes en boucle sans couture, une seule prise : une chambre la nuit, une porte de placard, une
+    // infinité de mondes, la même chambre au soleil avec deux guitares au lieu d'une ; puis tout se brise, et on rentre seul.
+    "peacemaker-s2": film3d("peacemaker-s2", 29, 28.96, true),
+    // Creature Commandos, « Rien à déclarer », 37 secondes en boucle sans couture : un poste-frontière du Pokolistan passe aux rayons X les
+    // bagages d'une unité très spéciale. Six caisses, six catastrophes, un tampon. De la vraie 3D encrée et tramée comme une bande dessinée.
+    commandos: film3d("commandos", 37, 36.96, true),
+    // Hulk (2003), « Gamma », 16 secondes en boucle sans couture : une cellule contaminée se divise à chaque battement de cœur, l'image se
+    // découpe en cases, une peau immense les avale, se contracte, éclate en désert ; le cratère et ses fissures redeviennent la cellule.
+    "hulk-2003": film3d("hulk-2003", 16, 15.96, true),
+    "iron-man-2008": film3d("iron-man-2008", 38, 37.96, true)
   };
 
   // Lien vers le profil d'une personne
