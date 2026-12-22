@@ -2813,7 +2813,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         if (son && !s.snd) { s.snd = 1; pisteLoad(url).then(function () { s.snd = 2; }, function () { s.snd = 2; }); }
         if (err) {
           fxStop();
-          if (/sans carte graphique/.test(err.message)) excuse("L'animation 3D n'est pas lancée : ton navigateur n'utilise pas la carte graphique. Active « l'accélération matérielle » dans ses réglages, puis relance-le.");
+          if (/sans carte graphique/.test(err.message)) excuse("L'animation 3D n'est pas lancée : ton navigateur n'utilise pas la carte graphique. Dans Chrome : Paramètres, Système, « Utiliser l'accélération graphique si disponible », puis Relancer.");
           else if (/trop juste/.test(err.message)) excuse("L'animation 3D n'est pas lancée : elle ramerait sur cet appareil.");
           return;
         }
