@@ -458,6 +458,8 @@ span.poster.empty { cursor: default; }
 .home-block h2 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 26px; letter-spacing: .02em; text-transform: uppercase; }
 .home-block header span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+/* Derniers ajouts : les cinq sur une seule rangée quand l'écran est assez large */
+@media (min-width: 1240px) { .next-grid.recent-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .recent-grid .next-card.with-poster { flex-direction: column; } .recent-grid .p-next { width: 96px; } }
 .next-card.with-poster { display: flex; gap: 14px; align-items: flex-start; }
 .next-txt { display: grid; gap: 6px; align-content: start; min-width: 0; flex: 1; }
 .next-card {
@@ -1699,90 +1701,88 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       '</article>';
   }
 
-  function renderHome() {
-    var tabs = tabsSorted();
-    var html = '<div class="home">';
-
-    // Prochaines séances : le premier titre non vu de chaque onglet.
-    // Un onglet où tout est vu n'apparaît pas ici.
-    var nexts = [], anyItem = false;
-    tabs.forEach(function (t) {
-      var all = orderedItems(t);
-      if (!all.length) return;
-      anyItem = true;
-      var nx = nextItemOf(t, all);
-      if (nx) nexts.push({ tab: t, item: nx, all: all });
+  // Derniers ajouts : films, et pour les séries, ce qui a été ajouté d'un coup — une série entière, ou une nouvelle saison.
+  // Les titres sans date d'ajout (les tout premiers) passent en dernier.
+  function recentAdds(n) {
+    var units = [], seasons = {}, sOrder = [];
+    state.items.forEach(function (it, idx) {
+      if (it.kind !== "serie") { units.push({ type: "film", it: it, list: [it], at: it.addedAt || "", idx: idx }); return; }
+      var k = seasonKeyOf(it);
+      if (!seasons[k]) { seasons[k] = { key: k, show: showOf(it), list: [], idx: idx }; sOrder.push(k); }
+      seasons[k].list.push(it);
     });
+    var byShow = {};
+    sOrder.forEach(function (k) {
+      var S = seasons[k], ats = S.list.map(function (i) { return i.addedAt || ""; }).filter(Boolean).sort();
+      S.at = ats[0] || "";
+      (byShow[S.show] = byShow[S.show] || []).push(S);
+    });
+    Object.keys(byShow).forEach(function (sh) {
+      var all = byShow[sh], batches = {}, bOrder = [];
+      all.forEach(function (S) { var b = S.at.slice(0, 16); if (!batches[b]) { batches[b] = []; bOrder.push(b); } batches[b].push(S); });
+      bOrder.forEach(function (b) {
+        var L = batches[b], list = [];
+        L.forEach(function (S) { list = list.concat(S.list); });
+        units.push({ type: L.length === all.length ? "serie" : L.length === 1 ? "saison" : "saisons", it: L[0].list[0], list: list, seasons: L, at: L[0].at, idx: L[0].idx, show: sh });
+      });
+    });
+    units.sort(function (x, y) { return x.at === y.at ? x.idx - y.idx : !x.at ? 1 : !y.at ? -1 : x.at < y.at ? 1 : -1; });
+    return units.slice(0, n);
+  }
+  function leDate(v) { var f = fmtDate(v); return f ? (/^en /.test(f) ? ' ' : ' le ') + esc(f) : ''; }
+  function recentCardHTML(u) {
+    var it = u.it, ser = u.type !== "film", nS = u.seasons ? u.seasons.length : 0, title = ser ? u.show : it.title, href = ficheHref(it), kind, level = ser ? "show" : null;
+    if (u.type === "film") kind = "Film";
+    else if (u.type === "serie") kind = "Série" + (nS > 1 ? " · " + nS + " saisons" : "");
+    else if (u.type === "saison") { href = seasonHref(u.seasons[0].key); kind = "Nouvelle saison · " + seasonLabel(u.seasons[0].key, it); level = "season"; }
+    else kind = nS + " nouvelles saisons";
+    var ys = u.list.map(function (i) { return String(i.airDate || i.year || "").slice(0, 4); }).filter(function (y) { return /^\d{4}$/.test(y); }).sort();
+    var yr = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? "–" + ys[ys.length - 1] : "") : "";
+    var meta = [yr, it.by].filter(Boolean).map(esc).join(" · ");
+    var seenN = u.list.filter(function (i) { return i.seen; }).length, ms = !ser && mySolo(it), st;
+    if (!ser) st = it.seen ? 'Vu ensemble' + leDate(it.seenAt) : ms ? 'Vu en solo' + leDate(ms.date) : 'Pas encore vu';
+    else st = seenN === u.list.length ? (u.type === "serie" ? 'Vue ensemble' : 'Vue' + (nS > 1 ? 's' : '') + ' ensemble') : seenN + ' / ' + u.list.length + ' épisode' + (u.list.length > 1 ? 's vus' : ' vu') + ' ensemble';
+    var added = u.at ? (u.type === "film" ? 'Ajouté' : u.type === "serie" ? 'Ajoutée' : 'Ajoutée' + (nS > 1 ? 's' : '')) + leDate(u.at) + (it.addedBy ? ' par ' + personLink(it.addedBy) : '') : '';
+    return '<article class="next-card with-poster recent" style="--acc:var(--finito)">' + posterHTML(it, "p-next", level) + '<div class="next-txt">' +
+      '<span class="from">' + esc(kind) + '</span>' +
+      '<h3><a class="flink" href="' + esc(href) + '">' + esc(title) + '</a></h3>' +
+      (meta ? '<p class="meta">' + meta + '</p>' : '') +
+      (!ser ? voHTML(it) : '') +
+      '<p class="who">' + st + '</p>' +
+      (added ? '<p class="who">' + added + '</p>' : '') +
+      '</div></article>';
+  }
+  function renderHome() {
+    var html = '<div class="home">';
+    // À noter : ce qu'on a vu ensemble et que la personne connectée n'a pas encore noté
     var pend = pendingRatings();
-    html += '<section class="home-block"><header><h2>Prochaines séances</h2><span>une par catégorie' + (pend.length ? ' · ' + pend.length + ' à noter' : '') + '</span></header>';
     if (pend.length) {
+      html += '<section class="home-block"><header><h2>À noter</h2><span>' + pend.length + ' en attente</span></header>';
       html += '<div class="next-grid">' + pend.map(function (p) {
-        var it = p.it, t = tabById(it.tab), acc = safeColor(t && t.accent);
+        var it = p.it;
         var title = p.item ? it.title : (it.seasonTitle || showOf(it));
-        return '<article class="next-card with-poster to-rate" style="--acc:' + acc + '">' + posterHTML(it, "p-next", p.item ? null : "season") + '<div class="next-txt">' +
-          '<span class="from">À noter' + (t ? ' · ' + esc(t.name) : '') + '</span>' +
+        return '<article class="next-card with-poster to-rate" style="--acc:var(--finito)">' + posterHTML(it, "p-next", p.item ? null : "season") + '<div class="next-txt">' +
+          '<span class="from">À noter</span>' +
           '<h3>' + '<a class="flink" href="' + esc(p.item ? ficheHref(it) : seasonFicheHref(it)) + '">' + esc(title) + '</a>' + (p.item ? '' : ' <span class="meta">· saison entière</span>') + '</h3>' +
           '<p class="meta">Vu ensemble' + (it.seenAt ? ' le ' + esc(fmtDate(it.seenAt)) : '') + (it.seenBy ? ' · marqué par ' + personLink(it.seenBy) : '') + '</p>' +
           '<p class="others">' + (p.others.length ? p.others.map(function (r) { return personLink(r.by) + ' <span class="s">★ ' + fmtRate(r.value) + '</span>'; }).join(' · ') : (it.seenBy ? personLink(it.seenBy) + ' n\'a pas mis de note' : 'Pas encore de note')) + '</p>' +
           '<div class="choose"><button type="button" class="btn-seen together" data-act="rate-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Mettre ma note</button>' +
           '<button type="button" class="btn-seen" data-act="skip-pending" data-id="' + esc(it.id) + '" data-item="' + (p.item ? 1 : 0) + '" data-season="' + (p.season ? 1 : 0) + '">Passer</button></div>' +
           '</div></article>';
-      }).join('') + '</div>';
+      }).join('') + '</div></section>';
     }
-    if (!nexts.length) {
-      html += '<div class="empty">' + (anyItem ? 'Tout est vu. Ajoute un film ou une série pour la prochaine séance.' : 'Ajoute un film ou une série pour commencer.') + '</div>';
-    } else {
-      html += '<div class="next-grid">';
-      nexts.forEach(function (n) {
-        var acc = safeColor(n.tab.accent);
-        if (!n.item) {
-          html += '<article class="next-card done" style="--acc:' + acc + '">' +
-            '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + '</button>' +
-            '<h3>Tout est vu</h3><p>' + (countUnits(n.all).total > 1 ? 'Les ' + countUnits(n.all).total + ' titres sont terminés.' : 'Le seul titre est terminé.') + '</p></article>';
-          return;
-        }
-        var it = n.item;
-        var meta = [it.kind === "serie" ? "Série" : "Film", it.year, it.by].filter(Boolean).map(esc).join(" · ");
-        var N = it.kind === "serie" && !it.airDate ? epCount(it) : 0;
-        if (N > 1) {
-          // Saison suivie épisode par épisode : on propose directement l'épisode suivant
-          var me = getName(), nx = nextEp(it, me) || 1;
-          var sec2 = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
-          html += '<article class="next-card with-poster" style="--acc:' + acc + '">' + posterHTML(it, "p-next") + '<div class="next-txt">' +
-            '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec2 ? ' · ' + esc(sec2.name) : '') + '</button>' +
-            '<h3>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + ' · ép. ' + nx + '</h3>' +
-            '<p class="meta">' + meta + '</p>' +
-            (epTitle(it, nx) ? '<p class="next-ep"><b>' + esc(epTitle(it, nx)) + '</b>' + (it.epTitles[nx - 1].vo ? ' <span class="ep-next-title">(' + esc(it.epTitles[nx - 1].vo) + ')</span>' : '') + '</p>' : '') +
-            '<p class="next-ep">Épisode <b>' + nx + '</b> sur ' + N + (epsDoneFor(it, me) ? ' · ' + epsDoneFor(it, me) + ' déjà vu' + (epsDoneFor(it, me) > 1 ? 's' : '') : '') + '</p>' +
-            (state.readOnly ? '' : '<div class="choose">' +
-              '<button type="button" class="btn-seen together" data-act="next-ep" data-mode="ensemble" data-n="' + nx + '" data-id="' + esc(it.id) + '">Ép. ' + nx + ' vu ensemble</button>' +
-              '<button type="button" class="btn-seen" data-act="next-ep" data-mode="solo" data-n="' + nx + '" data-id="' + esc(it.id) + '">En solo</button></div>') +
-            '</div></article>';
-          return;
-        }
-        var sec = (Array.isArray(n.tab.sections) ? n.tab.sections : []).filter(function (s) { return s.id === it.section; })[0];
-        html += '<article class="next-card with-poster" style="--acc:' + acc + '">' + posterHTML(it, "p-next") + '<div class="next-txt">' +
-          '<button type="button" class="from" data-tab="' + esc(n.tab.id) + '">' + esc(n.tab.name) + (sec ? ' · ' + esc(sec.name) : '') + '</button>' +
-          '<h3>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + '</h3>' +
-          '<p class="meta">' + meta + '</p>' +
-          voHTML(it) +
-          (it.note ? '<p class="note">' + esc(it.note) + '</p>' : '') +
-          (it.kind === "serie" && epCount(it) && epsDoneFor(it, getName()) ? '<p class="who">Prochain épisode : <b>' + nextEp(it, getName()) + ' / ' + epCount(it) + '</b></p>' : '') +
-          (soloOf(it).length ? '<p class="who">Vu en solo par ' + soloOf(it).map(function (x) { return personLink(x.by) + (x.rewatch ? ' (revu)' : ''); }).join(', ') + '</p>' : '') +
-          (state.readOnly ? '' : it.kind === "serie"
-            // Épisode : les deux choix tout de suite, comme pour les séries suivies épisode par épisode
-            ? '<div class="choose"><button type="button" class="btn-seen together" data-act="seen-together" data-id="' + esc(it.id) + '">Vu ensemble</button>' +
-              (mySolo(it) ? '' : '<button type="button" class="btn-seen" data-act="seen-solo" data-id="' + esc(it.id) + '">En solo</button>') + '</div>'
-            : seenButtonHTML(it)) +
-          '</div></article>';
-      });
-      html += '</div>';
-    }
+    // Derniers ajouts sur le site
+    var rec = recentAdds(5);
+    html += '<section class="home-block"><header><h2>Derniers ajouts</h2><span>films, séries et saisons</span></header>';
+    html += rec.length ? '<div class="next-grid recent-grid">' + rec.map(recentCardHTML).join('') + '</div>' : '<div class="empty">Rien sur le site pour l\'instant. Cherche un film ou une série en haut pour l\'ajouter.</div>';
     html += '</section>';
 
     var J = journalRows();
-    html += journalHTML("Journal des visionnages", "Films, saisons et séries terminées", J.main, "m:", "journal");
-    html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", J.eps, "e:", "journal-episodes");
+    state.noChips = true;
+    try {
+      html += journalHTML("Journal des visionnages", "Films, saisons et séries terminées", J.main, "m:", "journal");
+      html += journalHTML("Journal des épisodes", "Épisodes, saisons et séries terminées", J.eps, "e:", "journal-episodes");
+    } finally { state.noChips = false; }
     html += '</div>';
     $("main").innerHTML = html;
   }
@@ -1959,7 +1959,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           tlDateHTML(r.date, all.length ? meanOf(all.map(function (v) { return { value: v }; })) : null) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl", r.done === "show" ? "show" : null); }) +
           '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(r.label) + '</a>' + '</strong>' +
           '<span class="tl-finish">' + (r.done === "show" ? 'Série terminée' : r.alsoShow ? 'Saison et série terminées' : 'Saison terminée') + '</span>' +
-          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates +
+          (t && !state.noChips ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates +
           '</span><span class="tl-act"></span></div>';
         return;
       }
@@ -1977,7 +1977,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
           tlDateHTML(r.date, seasonAvgOfRow(r)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
           '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(seasonFicheHref(it)) + '">' + esc(it.seasonTitle || it.title) + '</a>' + '</strong>' +
           '<span class="tl-ep">' + esc(epRange(ns)) + '</span>' +
-          (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
+          (t && !state.noChips ? '<span class="chip">' + esc(t.name) + '</span>' : '') + who + rates2 + finishTagsHTML(r) +
           '</span><span class="tl-act"></span></div>';
         return;
       }
@@ -2003,7 +2003,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
         tlDateHTML(r.date, it.kind === "serie" ? seasonAvgOfRow(r) : avgRate(it)) + withPosterAs(r.kind === "solo" && r.by ? r.by : state.posterAs, function () { return posterHTML(it, "p-tl"); }) +
         '<span class="tl-main"><strong>' + '<a class="flink" href="' + esc(ficheHref(it)) + '">' + esc(it.title) + '</a>' + '</strong>' +
         (it.year && it.kind !== "serie" ? '<span class="meta">' + esc(it.year) + '</span>' : '') +
-        (t ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
+        (t && !state.noChips ? '<span class="chip">' + esc(t.name) + '</span>' : '') +
         ((r.kind === "ensemble" ? it.rewatch : (soloEntryOf(it, r.by) || {}).rewatch) ? '<span class="chip rw-tag">Revu</span>' : '') +
         who + shown + finishTagsHTML(r) + '</span>' +
         '<span class="tl-act">' + btn + '</span>' +
