@@ -66,10 +66,30 @@ button { cursor: pointer; }
 .btn-add:hover { background: #fff; }
 .btn-add svg { width: 14px; height: 14px; }
 
-/* Onglets */
-/* Toutes les catégories visibles d'un coup : grille qui passe à la ligne, sans défilement horizontal */
-.tabs-scroll { margin: 0; padding: 0; }
-.tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+/* Recherche d'une œuvre du site, sous l'en-tête */
+.finder { position: relative; max-width: 720px; width: 100%; z-index: 20; }
+.finder .finder-box { max-width: none; }
+.finder-results {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: min(70vh, 640px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.55);
+}
+.qr-head, .qr-more { margin: 6px 10px 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.qr { --acc: var(--muted); border-radius: 10px; }
+.qr + .qr { border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
+.qr-main { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 8px 10px; color: inherit; text-decoration: none; border-radius: 10px; }
+.qr-main:hover, .qr-main:focus-visible { background: var(--surface-2); outline: none; }
+.qr-main:focus-visible { box-shadow: inset 0 0 0 2px var(--finito); }
+.qr-p { width: 40px; height: 60px; object-fit: cover; border-radius: 5px; background: var(--surface-2); display: block; border-left: 3px solid var(--acc); }
+.qr-t { min-width: 0; display: grid; gap: 3px; }
+.qr-t b { font-weight: 650; font-size: 15.5px; line-height: 1.25; }
+.qr-t i { font-style: italic; color: var(--muted); font-size: 13px; }
+.qr-m { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.qr-m .st-t { color: var(--finito); }
+.qr-sn { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 10px 62px; }
+.qr-sn a { font-family: var(--mono); font-size: 11.5px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.qr-sn a:hover, .qr-sn a:focus-visible { border-color: var(--acc); background: var(--surface-2); outline: none; }
+.qr-none { padding: 14px 12px 12px; display: grid; gap: 12px; justify-items: start; }
+.qr-none p { margin: 0; color: var(--muted); }
 .tab {
   --acc: var(--muted);
   border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
@@ -617,7 +637,8 @@ a.pstat span::after { content: " →"; color: var(--finito); }
 .j-search { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; max-width: 560px; }
 .j-search:focus-within { border-color: var(--finito); }
 .j-search svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
-.j-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; min-height: 46px; outline: none; }
+.j-search input { flex: 1; min-width: 0; width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; min-height: 46px; outline: none; }
+.j-search input::-webkit-search-cancel-button { display: none; }
 .j-search button { border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 6px 2px; font-family: var(--mono); }
 .j-search button:hover { color: var(--ink); }
 .tl-finish { font-family: var(--mono); font-size: 11.5px; color: #16140f; background: var(--acc); border-radius: 999px; padding: 1px 8px; }
@@ -635,7 +656,7 @@ a.pstat span::after { content: " →"; color: var(--finito); }
 .tab.tab-home { min-width: 0; }
 
 @media (max-width: 560px) {
-  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .finder-results { max-height: 62vh; }
   .tab { padding: 9px 11px 10px; gap: 5px; }
   .tab-name { font-size: 17px; }
   .tab-count { font-size: 11px; }
@@ -687,16 +708,17 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     <div class="top-actions">
       <button type="button" class="gh-state" id="gh-state" title="Voir mon profil" hidden>Mon profil</button>
       <button class="btn-ghost" id="gh-connect" type="button" hidden>Se connecter pour modifier</button>
-      <button class="btn-add" id="open-add" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        Ajouter un film ou une série
-      </button>
     </div>
   </header>
 
-  <nav class="tabs-scroll" aria-label="Catégories">
-    <div class="tabs" id="tabs" role="tablist"></div>
-  </nav>
+  <div class="finder" id="finder" role="search">
+    <label class="j-search finder-box">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="Rechercher un film ou une série du site…" aria-label="Rechercher un film ou une série du site" aria-controls="q-results" aria-expanded="false">
+      <button type="button" id="q-clear" hidden>Effacer</button>
+    </label>
+    <div class="finder-results" id="q-results" hidden></div>
+  </div>
 
   <main id="main" aria-live="polite">
     <div class="status">Chargement de la liste…</div>
@@ -737,7 +759,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     </div>
     <div class="grid2">
       <div class="field">
-        <label for="f-tab">Onglet</label>
+        <label for="f-tab">Catégorie</label>
         <select id="f-tab" name="tab"></select>
       </div>
       <div class="field" id="f-section-wrap">
@@ -996,6 +1018,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
   }
 
   function renderTabs() {
+    if (!$("tabs")) return;
     var active = activeTabId();
     var cuA = countUnits(state.items), total = cuA.total, seenAll = cuA.seen;
     var home = '<button type="button" role="tab" class="tab tab-home" data-tab="accueil" aria-selected="' + (active === "accueil") + '" style="--acc:var(--ink)">' +
@@ -3994,7 +4017,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       '</header>';
 
     if (!all.length) {
-      html += '<div class="empty">Rien ici pour l\'instant. Ajoute un film ou une série avec le bouton en haut.</div>';
+      html += '<div class="empty">Rien ici pour l\'instant. Cherche un film ou une série en haut pour l\'ajouter.</div>';
     } else {
       html += seriesOverview(tab, orderedItems(tab));
       var n = 0;
@@ -4073,7 +4096,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       var againS = document.getElementById("s-" + state.editSolo);
       if (againS) againS.value = typedS;
     }
-    $("open-add").hidden = state.readOnly || state.dbStatus === "none";
+    if (!$("q-results").hidden && document.activeElement === $("q")) renderFinder();
     var ghPossible = (state.mode === "static" || state.mode === "github") && state.dbStatus === "ok";
     $("gh-connect").hidden = !ghPossible;
     $("gh-connect").textContent = state.mode === "github" ? "Se déconnecter" : "Se connecter pour modifier";
@@ -4601,7 +4624,7 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
     }).join("");
   }
-  function openAdd() {
+  function openAdd(prefill) {
     var tabs = tabsSorted();
     if (!tabs.length) { toast("La liste n'est pas encore chargée."); return; }
     $("f-tab").innerHTML = tabs.map(function (t) {
@@ -4612,12 +4635,13 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     $("add-form").reset();
     $("f-episodes-wrap").hidden = true;
     $("f-tab").value = cur;
+    if (typeof prefill === "string") $("f-title").value = prefill;
     fillSectionSelect();
     $("form-error").hidden = true;
     $("overlay").hidden = false;
     setTimeout(function () { $("f-title").focus(); }, 0);
   }
-  function closeAdd() { $("overlay").hidden = true; $("open-add").focus(); }
+  function closeAdd() { $("overlay").hidden = true; $("q").focus(); }
 
   function submitAdd(ev) {
     ev.preventDefault();
@@ -4651,7 +4675,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     store.add(id, doc, by("Ajout : " + title))
       .then(function () {
         closeAdd();
-        if (location.hash.slice(1) !== tabId) location.hash = tabId;
+        location.hash = ficheHref(Object.assign({ id: id }, doc)).slice(1);
+        window.scrollTo(0, 0);
         toast("« " + title + " » ajouté.");
       })
       .catch(function (e) { closeAdd(); handleWriteError(e); })
@@ -4672,7 +4697,8 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     store.addMany(docs.map(function (x, k) { return { id: id + "-e" + pad(k + 1), doc: JSON.parse(JSON.stringify(x)) }; }), by("Ajout : " + doc.title + " (" + N + " épisodes)"))
       .then(function () {
         closeAdd();
-        if (location.hash.slice(1) !== tabId) location.hash = tabId;
+        location.hash = ficheHref(Object.assign({ id: id + "-e01" }, docs[0])).slice(1);
+        window.scrollTo(0, 0);
         toast("« " + doc.title + " » ajouté, " + N + " épisodes.");
       })
       .catch(function (e) { closeAdd(); handleWriteError(e); })
@@ -4712,15 +4738,99 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
       .catch(handleWriteError);
   }
 
+  /* ---------- Recherche d'une œuvre du site ---------- */
+  // Films et séries (une ligne par série, avec ses saisons), cherchés dans le titre, le titre original, l'année et la catégorie,
+  // sans tenir compte des accents ni de la ponctuation. Rien trouvé : le bouton « Ajouter » prend le texte cherché.
+  function qFold(t) { return fold(t).replace(/[^a-z0-9]+/g, " ").trim(); }
+  function canAddWork() { return !state.readOnly && state.dbStatus !== "none"; }
+  function searchWorks(raw) {
+    var q = qFold(raw); if (!q) return [];
+    var words = q.split(" "), all = [], shows = {}, order = [];
+    state.items.forEach(function (it) {
+      if (it.kind === "serie") { var sh = showOf(it); if (!shows[sh]) { shows[sh] = []; order.push(sh); } shows[sh].push(it); return; }
+      all.push({ kind: "film", it: it, name: it.title, alt: it.vo && it.vo !== it.title ? it.vo : "", year: it.year, tab: tabById(it.tab), list: [it] });
+    });
+    order.forEach(function (sh) {
+      var list = shows[sh], ys = list.map(function (i) { return Number(String(i.airDate || i.year || "").slice(0, 4)); }).filter(function (y) { return y > 1880; });
+      all.push({ kind: "serie", it: list[0], name: sh, alt: (state.shows[sh] || {}).vo || "", year: ys.length ? Math.min.apply(null, ys) : null, tab: tabById(list[0].tab), list: list });
+    });
+    var res = [];
+    all.forEach(function (r) {
+      var t = qFold(r.name), a = qFold(r.alt), main = t + " " + a, flat = main.replace(/ /g, "");
+      var hay = main + " " + flat + " " + (r.year || "") + " " + qFold(r.tab && r.tab.name);
+      if (!words.every(function (w) { return hay.indexOf(w) >= 0; })) return;
+      var sc = t.indexOf(q) === 0 || a.indexOf(q) === 0 ? 0 : (" " + main).indexOf(" " + q) >= 0 ? 1 : main.indexOf(q) >= 0 || flat.indexOf(q.replace(/ /g, "")) >= 0 ? 2 : 3;
+      res.push({ r: r, sc: sc });
+    });
+    res.sort(function (x, y) { return x.sc - y.sc || String(x.r.name).localeCompare(String(y.r.name), "fr") || (x.r.year || 0) - (y.r.year || 0); });
+    return res.map(function (x) { return x.r; });
+  }
+  function qResultHTML(r) {
+    var it = r.it, ser = r.kind === "serie", p = posterOf(it, ser ? "show" : undefined), st = "", chips = "";
+    if (ser) {
+      var nSeen = r.list.filter(function (i) { return i.seen; }).length, keys = [], seenK = {};
+      r.list.forEach(function (i) { if (i.season && !seenK[i.season]) { seenK[i.season] = 1; keys.push(i); } });
+      st = nSeen === r.list.length ? '<span class="st-t">Vue ensemble</span>' : nSeen + ' / ' + r.list.length + ' épisodes vus';
+      if (keys.length > 1 && keys.length <= 12) chips = keys.map(function (i) { return '<a href="' + seasonHref(i.season) + '">' + esc(seasonLabel(i.season, i)) + '</a>'; }).join("");
+      var meta = ["Série", keys.length > 1 ? keys.length + " saisons" : "", r.year, r.tab && r.tab.name, st];
+    } else {
+      var ms = mySolo(it);
+      st = it.seen ? '<span class="st-t">Vu ensemble</span>' : ms ? 'Vu en solo' : 'À voir';
+      var meta = ["Film", r.year, r.tab && r.tab.name, st];
+    }
+    meta = meta.filter(Boolean).map(function (x) { return /^<span/.test(String(x)) || / vus$/.test(String(x)) ? x : esc(x); }).join(" · ");
+    return '<div class="qr" style="--acc:' + safeColor(r.tab && r.tab.accent) + '">' +
+      '<a class="qr-main" href="' + ficheHref(it) + '">' + (p ? '<img class="qr-p" src="' + esc(p) + '" alt="" loading="lazy">' : '<span class="qr-p"></span>') +
+      '<span class="qr-t"><b>' + esc(r.name) + '</b>' + (r.alt ? '<i>' + esc(r.alt) + '</i>' : '') + '<span class="qr-m">' + meta + '</span></span></a>' +
+      (chips ? '<span class="qr-sn">' + chips + '</span>' : '') + '</div>';
+  }
+  function renderFinder() {
+    var input = $("q"), box = $("q-results"), raw = input.value, q = raw.trim();
+    $("q-clear").hidden = !raw;
+    if (!q || !(state.loadedTabs && state.loadedItems)) { box.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
+    var res = searchWorks(q), html;
+    if (res.length) {
+      html = '<p class="qr-head">' + res.length + ' œuvre' + (res.length > 1 ? 's' : '') + ' sur le site</p>' + res.slice(0, 40).map(qResultHTML).join("") +
+        (res.length > 40 ? '<p class="qr-more">… et ' + (res.length - 40) + ' autres : précise ta recherche.</p>' : '');
+    } else {
+      var login = !canAddWork() && !$("gh-connect").hidden && state.mode !== "github";
+      html = '<div class="qr-none"><p>« ' + esc(q) + ' » n\'est pas encore sur le site.</p>' +
+        (canAddWork() ? '<button type="button" class="btn-add" id="q-add"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ajouter « ' + esc(q) + ' »</button>'
+          : login ? '<button type="button" class="btn-ghost" id="q-login">Se connecter pour l\'ajouter</button>' : '') + '</div>';
+    }
+    box.innerHTML = html; box.hidden = false; input.setAttribute("aria-expanded", "true");
+  }
+  function closeFinder(clear) {
+    if (clear) { $("q").value = ""; $("q-clear").hidden = true; }
+    $("q-results").hidden = true; $("q").setAttribute("aria-expanded", "false");
+  }
+  function finderFocusables() { return Array.prototype.slice.call($("q-results").querySelectorAll("a, button")); }
+  $("q").addEventListener("input", renderFinder);
+  $("q").addEventListener("focus", function () { if ($("q").value.trim()) renderFinder(); });
+  $("q").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { if (!$("q-results").hidden) { e.preventDefault(); closeFinder(); } return; }
+    if (e.key === "ArrowDown") { var f = finderFocusables()[0]; if (f && !$("q-results").hidden) { e.preventDefault(); f.focus(); } return; }
+    if (e.key === "Enter") { e.preventDefault(); renderFinder(); var a = $("q-results").querySelector("a.qr-main, #q-add, #q-login"); if (a) a.click(); }
+  });
+  $("q-results").addEventListener("keydown", function (e) {
+    var L = finderFocusables(), i = L.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" && i >= 0) { e.preventDefault(); (L[i + 1] || L[i]).focus(); }
+    else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); if (i > 0) L[i - 1].focus(); else $("q").focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); closeFinder(); $("q").focus(); }
+  });
+  $("q-results").addEventListener("click", function (e) {
+    if (e.target.closest("#q-add")) { var t = $("q").value.trim(); closeFinder(true); openAdd(t); return; }
+    if (e.target.closest("#q-login")) { closeFinder(); $("gh-connect").click(); return; }
+    if (e.target.closest("a")) { closeFinder(true); window.scrollTo(0, 0); }
+  });
+  $("q-clear").addEventListener("click", function (e) { e.preventDefault(); closeFinder(true); $("q").focus(); });
+  document.addEventListener("pointerdown", function (e) { if (!$("q-results").hidden && !e.target.closest("#finder")) closeFinder(); });
+
   /* ---------- Événements ---------- */
   function goTo(id) {
     state.confirmDel = null; state.editDate = null; state.editSolo = null; state.editRate = null; state.epsOpen = null; state.choose = null;
     if ((location.hash || "").slice(1) === id) render(); else location.hash = id;
   }
-  $("tabs").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-tab]");
-    if (b) goTo(b.getAttribute("data-tab"));
-  });
   function previewStars(group, v) {
     Array.prototype.forEach.call(group.querySelectorAll(".star"), function (st) {
       var k = Number(st.getAttribute("data-star"));
@@ -4875,7 +4985,6 @@ body.fx-on .fiche-main { text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 14px rgba(0
     $("j-results").innerHTML = journalResultsHTML(view);
     $("j-search").focus();
   });
-  $("open-add").addEventListener("click", openAdd);
   $("cancel-add").addEventListener("click", closeAdd);
   $("f-tab").addEventListener("change", fillSectionSelect);
   // Une série ajoutée dans « Autre » va plutôt dans l'onglet Séries
