@@ -10614,8 +10614,7 @@
             "Séries de l'univers DC (DCU)"
           ]
         ]
-      ],
-      "anim": "peacemaker"
+      ]
     },
     "Creature Commandos": {
       "synopsis": "Amanda Waller monte une équipe secrète avec les monstres détenus à Belle Reve, menée par Rick Flag Sr. : la Fiancée, le docteur Phosphorus, Nina Mazursky, G.I. Robot et Weasel. Leur mission : protéger la princesse Ilana Rostovic, dont le petit pays du Pokolistan est attaqué par la sorcière Circé. Pendant ce temps, Eric Frankenstein n'a pas renoncé à sa Fiancée.",
@@ -10782,8 +10781,7 @@
         "posters/creature-commandos-fiancee.jpg",
         "posters/creature-commandos-frankenstein.jpg",
         "posters/creature-commandos-you-wanted-monsters.jpg"
-      ],
-      "anim": "commandos"
+      ]
     },
     "Lanterns": {
       "synopsis": "Deux flics intergalactiques, la nouvelle recrue John Stewart et le légendaire Hal Jordan, sont confrontés à un sombre mystère sur Terre alors qu’ils enquêtent sur un meurtre au fin fond de l’Amérique.",
@@ -11214,7 +11212,6 @@
           "Superman (2025)"
         ]
       ],
-      "anim": "peacemaker2",
       "posterBy": {
         "ArqueftX": "posters/peacemaker-saison-2-mxyk382b.jpg"
       }
