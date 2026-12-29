@@ -186,6 +186,88 @@
      "role": "Le président des États-Unis"
     }
    ]
+  },
+  "superman-2025": {
+   "id": "superman-2025",
+   "marks": {
+    "ArqueftX": {
+     "seen": true,
+     "at": "2026-12-29T23:58:37.000Z"
+    }
+   },
+   "addedBy": "ArqueftX",
+   "addedAt": "2026-12-29T23:58:37.000Z",
+   "tmdb": null,
+   "type": "film",
+   "title": "Superman",
+   "original": "",
+   "by": "James Gunn",
+   "year": 2025,
+   "endYear": null,
+   "runtime": 129,
+   "genres": [
+    "Action",
+    "Aventure",
+    "Science-fiction"
+   ],
+   "overview": "Superman empêche une guerre à l'autre bout du monde, sans demander l'avis de personne. Son intervention divise l'opinion, et le milliardaire Lex Luthor en profite pour retourner la planète contre lui. Entre son héritage extraterrestre et son enfance dans une ferme du Kansas, Clark Kent doit prouver que la bonté n'est pas une faiblesse, avec l'aide de Lois Lane et de quelques héros plus ou moins coopératifs.",
+   "poster": "https://arqueftx.github.io/finitoxd/affiches/superman-2025.jpg",
+   "backdrop": "",
+   "anim": "aube",
+   "seasons": [],
+   "release": "2025-07-09",
+   "writers": "James Gunn",
+   "based": "Les personnages de DC Comics créés par Jerry Siegel et Joe Shuster",
+   "music": "John Murphy, David Fleming",
+   "photo": "Henry Braham",
+   "editing": "William Hoy, Craig Alpert",
+   "studio": "DC Studios, Troll Court Entertainment, The Safran Company",
+   "platform": "Warner Bros.",
+   "country": "États-Unis",
+   "budget": 225000000,
+   "revenue": 618700000,
+   "cast": [
+    {
+     "name": "David Corenswet",
+     "role": "Clark Kent / Superman"
+    },
+    {
+     "name": "Rachel Brosnahan",
+     "role": "Lois Lane"
+    },
+    {
+     "name": "Nicholas Hoult",
+     "role": "Lex Luthor"
+    },
+    {
+     "name": "Edi Gathegi",
+     "role": "Mister Terrific"
+    },
+    {
+     "name": "Nathan Fillion",
+     "role": "Guy Gardner / Green Lantern"
+    },
+    {
+     "name": "Isabela Merced",
+     "role": "Hawkgirl"
+    },
+    {
+     "name": "Anthony Carrigan",
+     "role": "Metamorpho"
+    },
+    {
+     "name": "María Gabriela de Faría",
+     "role": "L'Ingénieure"
+    },
+    {
+     "name": "Skyler Gisondo",
+     "role": "Jimmy Olsen"
+    },
+    {
+     "name": "Wendell Pierce",
+     "role": "Perry White"
+    }
+   ]
   }
  },
  "log": [
@@ -206,6 +288,15 @@
    "who": [
     "ArqueftX",
     "ReoZ"
+   ]
+  },
+  {
+   "id": "superman-2025-arq",
+   "titleId": "superman-2025",
+   "season": null,
+   "date": "2025-07-08",
+   "who": [
+    "ArqueftX"
    ]
   }
  ],
