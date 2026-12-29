@@ -22,8 +22,10 @@
    "marks": {
     "ArqueftX": {
      "seen": true,
-     "at": "2026-12-29T23:09:58.918Z"
-    }
+     "at": "2026-12-29T23:12:55.487Z",
+     "rating": 3.5
+    },
+    "ReoZ": {}
    },
    "addedBy": "ArqueftX",
    "addedAt": "2026-12-29T23:01:44.000Z",
@@ -102,6 +104,17 @@
    ]
   }
  },
- "log": [],
+ "log": [
+  {
+   "id": "my9bnglb5rfs4",
+   "titleId": "iron-man-2008",
+   "season": null,
+   "date": "2024-09-27",
+   "who": [
+    "ArqueftX",
+    "ReoZ"
+   ]
+  }
+ ],
  "parties": []
 }
