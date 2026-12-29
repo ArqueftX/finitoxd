@@ -16,7 +16,87 @@
    "favorites": []
   }
  },
- "titles": {},
+ "titles": {
+  "iron-man-2008": {
+   "id": "iron-man-2008",
+   "marks": {},
+   "addedBy": "ArqueftX",
+   "addedAt": "2026-12-29T23:01:44.000Z",
+   "tmdb": {
+    "kind": "movie",
+    "id": 1726
+   },
+   "type": "film",
+   "title": "Iron Man",
+   "original": "",
+   "by": "Jon Favreau",
+   "year": 2008,
+   "endYear": null,
+   "runtime": 126,
+   "genres": [
+    "Action",
+    "Science-fiction",
+    "Aventure"
+   ],
+   "overview": "Tony Stark, inventeur de génie et marchand d'armes milliardaire, est enlevé en Afghanistan par des hommes qui veulent lui faire construire un missile. Gravement blessé, il fabrique en secret une armure pour s'évader. De retour chez lui, il décide de ne plus jamais vendre d'armes et perfectionne son invention, sans se douter que la menace vient aussi de sa propre entreprise.",
+   "poster": "https://arqueftx.github.io/finitoxd/affiches/iron-man-2008.jpg",
+   "backdrop": "",
+   "anim": "forge",
+   "seasons": [],
+   "release": "2008-04-30",
+   "writers": "Mark Fergus, Hawk Ostby, Art Marcum, Matt Holloway",
+   "based": "Le comics créé par Stan Lee, Larry Lieber, Don Heck et Jack Kirby",
+   "music": "Ramin Djawadi",
+   "photo": "Matthew Libatique",
+   "editing": "Dan Lebental",
+   "studio": "Marvel Studios, Fairview Entertainment",
+   "country": "États-Unis",
+   "budget": 140000000,
+   "revenue": 585000000,
+   "cast": [
+    {
+     "name": "Robert Downey Jr.",
+     "role": "Tony Stark"
+    },
+    {
+     "name": "Terrence Howard",
+     "role": "James Rhodes"
+    },
+    {
+     "name": "Jeff Bridges",
+     "role": "Obadiah Stane"
+    },
+    {
+     "name": "Gwyneth Paltrow",
+     "role": "Pepper Potts"
+    },
+    {
+     "name": "Leslie Bibb",
+     "role": "Christine Everhart"
+    },
+    {
+     "name": "Shaun Toub",
+     "role": "Yinsen"
+    },
+    {
+     "name": "Faran Tahir",
+     "role": "Raza"
+    },
+    {
+     "name": "Clark Gregg",
+     "role": "L'agent Coulson"
+    },
+    {
+     "name": "Paul Bettany",
+     "role": "JARVIS (voix)"
+    },
+    {
+     "name": "Jon Favreau",
+     "role": "Happy Hogan"
+    }
+   ]
+  }
+ },
  "log": [],
  "parties": []
 }
