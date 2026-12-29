@@ -8,7 +8,7 @@
   const FILE = cfg.fichier || "bibliotheque.json";
   const API = "https://api.github.com";
   const VAULT = "acces.json";
-  const K = { session: "finitoxd.session", tmdb: "finitoxd.tmdb", anim: "finitoxd.animation" };
+  const K = { session: "finitoxd.session", tmdb: "finitoxd.tmdb", anim: "finitoxd.animation", sound: "finitoxd.son" };
 
   /* Le navigateur peut refuser le stockage : on ne plante jamais pour ça. */
   const mem = {};
@@ -361,6 +361,8 @@
     const v = box.get(K.anim);
     return v ? v === "oui" : !matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
+  S.soundOn = () => box.get(K.sound) !== "non";
+  S.setSound = (on) => box.set(K.sound, on ? "oui" : "non", true);
   S.setAnim = (on) => box.set(K.anim, on ? "oui" : "non", true);
 
   /* TMDB : la clé reste dans ce navigateur, elle n'est jamais envoyée dans le dépôt. */

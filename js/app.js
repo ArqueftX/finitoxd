@@ -60,7 +60,8 @@
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', seat: '<path d="M6 11V6.5A2.5 2.5 0 0 1 8.500 4h7A2.500 2.500 0 0 1 18 6.500V11M4 11v6h16v-6M6 17v3M18 17v3M8 13h8"/>',
     pen: '<path d="m4 20 1-4.500L16.500 4 20 7.500 8.500 19 4 20Z"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>',
-    x: '<path d="M6 6l12 12M18 6 6 18"/>', search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', pin: '<path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8L12 3Z"/>'
+    x: '<path d="M6 6l12 12M18 6 6 18"/>', sound: '<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500H4Z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.700 7.700 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500H4ZM16 9.500l5 5M21 9.500l-5 5"/>',
+    search: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', pin: '<path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8L12 3Z"/>'
   };
   const icon = (k) => new Raw(`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`);
 
@@ -263,8 +264,8 @@
     const next = planned().concat(ideas()).find((p) => p.titleId === id);
     const anim = window.FinitoAnim.has(t.anim), on = anim && S.animOn();
     return h`<article class="film ${anim ? "has-anim" : ""}">
-      ${on ? h`<canvas class="film-bg live" data-anim="${t.anim}" aria-hidden="true"></canvas>` : bg ? h`<img class="film-bg" src="${bg}" alt="">` : ""}
-      ${anim ? btn("anim", on ? "Masquer l'animation" : "Afficher l'animation", { cls: "sm anim-btn" }) : ""}
+      ${on ? h`<canvas class="film-bg live" data-anim="${t.anim}" data-full="${cinema ? 1 : 0}" aria-hidden="true"></canvas>` : bg ? h`<img class="film-bg" src="${bg}" alt="">` : ""}
+      ${anim ? animBar(t, on) : ""}
       <div class="film-side">${poster(t, "lg")}
         ${S.me ? h`<div class="acts">${btn("log", "J'ai vu", { cls: "main", icon: "eye", data: { id } })}
           ${btn("party-new", "Proposer en watchparty", { icon: "seat", data: { id } })}
@@ -287,6 +288,31 @@
           ${S.me ? h`<span class="row">${btn("edit", "Modifier la fiche", { data: { id } })}${t.tmdb && S.tmdbKey() ? btn("sync", "Actualiser depuis TMDB", { data: { id } }) : ""}${btn("del", "Supprimer", { cls: "danger", data: { id } })}</span>` : ""}</footer>
       </div></article>`;
   };
+  /* Commandes de l'animation : fiche, son, animation */
+  let cinema = false;
+  const audible = () => S.soundOn() && window.FinitoSound.ready();
+  const soundLabel = () => (audible() ? "Couper le son" : "Mettre le son");
+  const animBar = (t, on) => h`<div class="anim-bar" role="group" aria-label="Animation">
+      ${on ? btn("cinema", cinema ? "Afficher la fiche" : "Masquer la fiche", { cls: "sm" + (cinema ? " main" : "") }) : ""}
+      ${on && window.FinitoSound.has(t.anim) ? h`<button type="button" class="btn sm" data-act="sound" aria-label="${soundLabel()}">${icon(audible() ? "sound" : "mute")}<span>${soundLabel()}</span></button>` : ""}
+      ${cinema ? "" : btn("anim", on ? "Masquer l'animation" : "Afficher l'animation", { cls: "sm" })}</div>`;
+  function paintSound() {
+    const b = $('[data-act="sound"]'); if (!b) return;
+    b.setAttribute("aria-label", soundLabel()); b.innerHTML = put(h`${icon(audible() ? "sound" : "mute")}<span>${soundLabel()}</span>`);
+  }
+  const film = () => { const cv = $("canvas[data-anim]"); window.FinitoSound.set(cv && S.soundOn() ? cv.dataset.anim : "", route); };
+  function setCinema(on) {
+    cinema = on; render();
+    const b = $('[data-act="cinema"]'); if (b) b.focus({ preventScroll: true });
+    awake();
+  }
+  /* En plein écran, les boutons s'effacent quand rien ne bouge. */
+  let idle;
+  function awake() {
+    document.body.classList.remove("idle"); clearTimeout(idle);
+    if (cinema) idle = setTimeout(() => { if (cinema && !(document.activeElement && document.activeElement.matches(".anim-bar :focus-visible"))) document.body.classList.add("idle"); }, 2600);
+  }
+
   function side(t, l) {
     const m = mark(t, l), mine = l === S.me;
     return h`<div class="side m${idx(l)}"><p class="side-n">${avatar(l)}${person(l)}${m.liked ? h`<span class="liked" title="Coup de cœur">${icon("heart")}</span>` : ""}</p>
@@ -320,13 +346,13 @@
   /* ---------- Navigation ---------- */
   let route = decodeURIComponent(location.hash.slice(1)) || "/";
   function go(path) {
-    route = path;
+    route = path; cinema = false;
     try { history.pushState(null, "", "#" + path); } catch { /* aperçu isolé */ }
     render();
     scrollTo(0, 0);
     const t = $("#app h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
   }
-  addEventListener("popstate", () => { route = decodeURIComponent(location.hash.slice(1)) || "/"; render(); });
+  addEventListener("popstate", () => { cinema = false; route = decodeURIComponent(location.hash.slice(1)) || "/"; render(); });
 
   function render() {
     const [, page, arg] = route.split("/");
@@ -334,7 +360,10 @@
     const act = document.activeElement, keep = act && act.closest("#app") && act.dataset ? (act.dataset.stars ? `[data-stars="${act.dataset.stars}"]` : act.id ? "#" + act.id : "") : "";
     $("#app").innerHTML = put(view ? view(arg) : empty("Cette page n'existe pas.", h`<a class="btn" href="#/">Retour à l'accueil</a>`));
     if (keep && $(keep)) $(keep).focus({ preventScroll: true });
-    window.FinitoAnim.mount($("canvas[data-anim]"), route);
+    const cv = $("canvas[data-anim]");
+    if (!cv) cinema = false;
+    document.body.classList.toggle("cinema", cinema);
+    window.FinitoAnim.mount(cv, route); film();
     $("#who").innerHTML = put(S.me ? h`${btn("add", h`<span>Ajouter</span>`, { cls: "main add", icon: "plus" })}<a class="me" href="#/membre/${S.me}" aria-label="Mon profil">${avatar(S.me)}</a>` : S.demo ? "" : btn("login", "Se connecter"));
     $$("nav a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#/" + (page || "")));
     const t = page === "titre" && title(arg);
@@ -638,7 +667,13 @@
       el.disabled = true;
       try { titleForm(await S.tmdbDetails(d.kind, d.id), true); } catch (e) { fail(e.message); el.disabled = false; }
     },
-    anim() { S.setAnim(!S.animOn()); render(); const b = $(".anim-btn"); if (b) b.focus({ preventScroll: true }); },
+    anim() { S.setAnim(!S.animOn()); render(); const b = $('[data-act="anim"]'); if (b) b.focus({ preventScroll: true }); },
+    cinema() { setCinema(!cinema); },
+    sound() {
+      const on = !audible();
+      S.setSound(on); if (on) window.FinitoSound.unlock();
+      film(); paintSound();
+    },
     goto(d) { close(); go("/titre/" + d.id); },
     edit: (d) => titleForm(title(d.id), false),
     async sync(d) {
@@ -690,6 +725,10 @@
     const l = e.target.closest('a[href^="#/"]');
     if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); go(decodeURIComponent(l.getAttribute("href").slice(1))); }
   });
+  /* premier clic n'importe où : le navigateur autorise alors le son */
+  document.addEventListener("click", () => { if (!window.FinitoSound.ready() && S.soundOn()) { window.FinitoSound.unlock(); paintSound(); } });
+  document.addEventListener("keydown", (e) => { awake(); if (e.key === "Escape" && cinema && !D.open) setCinema(false); });
+  for (const ev of ["pointermove", "pointerdown", "focusin"]) document.addEventListener(ev, () => { if (cinema) awake(); });
   document.addEventListener("change", (e) => {
     const k = e.target.dataset && e.target.dataset.filter;
     if (k) { F[k] = e.target.value; $("#results").innerHTML = put(results()); }

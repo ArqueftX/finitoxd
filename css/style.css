@@ -171,7 +171,13 @@ select, .field input, textarea { background: var(--raise2); border: 1px solid va
 .film-bg ~ .film-side, .film-bg ~ .film-main { padding-top: 150px; }
 .film-bg.live { opacity: 1; mask: linear-gradient(#000 60%, transparent 98%), linear-gradient(90deg, transparent, #000 10%, #000 93%, transparent); mask-composite: intersect; }
 .film-bg.live ~ .film-main .synopsis { max-width: 56ch; }
-.anim-btn { position: absolute; top: 0; right: 0; background: rgb(18 16 22 / .72); z-index: 1; }
+.anim-bar { position: absolute; top: 0; right: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.anim-bar .btn:not(.main) { background: rgb(18 16 22 / .72); } .anim-bar .btn:not(.main):hover { background: var(--raise2); }
+body.cinema { overflow: hidden; }
+.cinema .site, .cinema .site-foot, .cinema #demo, .cinema .film > :not(canvas, .anim-bar) { display: none; }
+.cinema .film-bg.live { position: fixed; inset: 0; width: 100vw; height: 100dvh; transform: none; mask: none; z-index: 0; }
+.cinema .anim-bar { position: fixed; top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; justify-content: center; transition: opacity .3s; }
+.cinema.idle { cursor: none; } .cinema.idle .anim-bar { opacity: 0; }
 .has-anim:not(:has(.film-bg)) .film-side, .has-anim:not(:has(.film-bg)) .film-main { padding-top: 46px; }
 .film-bg.live ~ .film-main h1, .film-bg.live ~ .film-main .meta, .film-bg.live ~ .film-main .synopsis { text-shadow: 0 1px 14px rgb(18 16 22 / .85), 0 0 3px rgb(18 16 22 / .6); }
 .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 14px 28px; padding-top: 6px; }
@@ -247,6 +253,7 @@ dialog h3 { font-size: 23px; margin-top: 10px; }
   .card-t { font-size: 14px; } .card-m { font-size: 14px; gap: 6px; flex-wrap: wrap; } .duo { width: 23px; height: 16px; } .scores { gap: 6px; }
   .marquee { grid-template-columns: minmax(0, 1fr); } .marquee-p { width: 128px; }
   .film { grid-template-columns: minmax(0, 1fr); gap: 22px; } .film-side { display: grid; grid-template-columns: 116px 1fr; gap: 16px; align-items: start; }
+  body:not(.cinema) .anim-bar [data-act=sound] span { display: none; } body:not(.cinema) .anim-bar .btn { padding: 3px 11px; } .anim-bar { gap: 6px; }
   .facts div { grid-template-columns: 112px minmax(0, 1fr); }
   .film-bg { height: 300px; } .film-bg ~ .film-side { padding-top: 70px; } .film-bg ~ .film-main { padding-top: 0; }
   .acts { margin: 0; } .acts .btn { justify-content: flex-start; min-height: 40px; padding: 4px 13px; font-size: 14px; }

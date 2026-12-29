@@ -8,6 +8,9 @@
   const mix = (a, b, x) => a + (b - a) * x;
   const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+  /* unité de taille : tient aussi bien dans un bandeau que sur un téléphone en hauteur */
+  const unit = (w, h) => Math.min(h / 520, w / 676);
+
   /* « forge » : le métal battu dans une grotte, puis un envol au-dessus d'une ville la nuit. */
   const HITS = [0.9, 1.9, 2.9, 3.9];
 
@@ -18,8 +21,8 @@
     c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
-  function cave(c, w, h, t) {
-    const u = h / 520, ax = w * (w / h < 1.8 ? 0.68 : 0.84), ay = h * 0.53;
+  function cave(c, w, h, t, full) {
+    const u = unit(w, h), ax = w * (full ? (w > h ? 0.56 : 0.5) : w / h < 1.8 ? 0.68 : 0.84), ay = h * 0.53;
     let heat = 0;
     for (const k of HITS) if (t >= k) heat = Math.max(heat, Math.exp(-(t - k) * 4));
     const flick = 0.8 + 0.12 * Math.sin(t * 11) + 0.08 * Math.sin(t * 23.7);
@@ -105,7 +108,7 @@
   }
 
   function city(c, w, h, t) {
-    const u = h / 520, s = t - 4.1, q = Math.pow(clamp((s - 0.5) / 4.1, 0, 1), 1.55), tilt = ramp(t, 4.6, 9.4) * 70 * u;
+    const u = unit(w, h), s = t - 4.1, q = Math.pow(clamp((s - 0.5) / 4.1, 0, 1), 1.55), tilt = ramp(t, 4.6, 9.4) * 70 * u;
     const sky = c.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, "#0a0f22"); sky.addColorStop(0.55, "#2a2440"); sky.addColorStop(0.86, "#8a4338"); sky.addColorStop(1, "#c9703a");
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
@@ -161,11 +164,11 @@
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   }
 
-  function forge(c, w, h, t) {
-    if (t < 4.35) cave(c, w, h, t); else city(c, w, h, t);
+  function forge(c, w, h, t, full) {
+    if (t < 4.35) cave(c, w, h, t, full); else city(c, w, h, t);
     const flash = t < 4.35 ? ramp(t, 3.98, 4.33) : 1 - ramp(t, 4.35, 5.0);
     if (flash > 0) { c.fillStyle = `rgba(236,140,66,${flash * 0.72})`; c.fillRect(0, 0, w, h); }
-    veil(c, w, h);
+    if (!full) veil(c, w, h);
     const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.35, 10)); // le noir relie la fin au début
     if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
   }
@@ -188,13 +191,14 @@
     return [hx - H * 0.07, hy + H * 0.015];
   }
 
+  const drops = [[3.0, 0.9], [4.7, 0.6], [5.3, 0.97], [5.9, 0.76], [6.4, 0.42]]; // météores : départ, position
+
   function invasion(c, w, h, t) {
-    const u = h / 520, ground = h * 0.84;
+    const u = unit(w, h), ground = h * 0.84;
     const sky = c.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, "#0a1730"); sky.addColorStop(0.45, "#1d4163"); sky.addColorStop(0.8, "#4f8098"); sky.addColorStop(1, "#6f9aa6");
     c.fillStyle = sky; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(200,225,255,${0.15 + 0.4 * rnd(i + 2)})`; c.fillRect(rnd(i + 11) * w, rnd(i + 77) * h * 0.55, 1.2 * u, 1.2 * u); }
-    const drops = [[3.0, 0.9], [4.7, 0.6], [5.3, 0.97], [5.9, 0.76], [6.4, 0.42]];
     /* lueurs d'impact, derrière les immeubles */
     for (const [k, px] of drops) { const d = t - k - 0.7; if (d > 0) glow(c, px * w, ground - 40 * u, 330 * u, "255,128,70", 0.95 * ramp(d, 0, 0.3) * Math.exp(-d * 0.38)); }
     const skyline = (p) => {
@@ -291,13 +295,15 @@
     }
   ];
 
-  function wall(c, w, h, t) {
-    const wide = w / h > 1.8, cols = wide ? 5 : 2, rows = wide ? 3 : 3, u = h / 520, gap = 9 * u, cw = (w - gap * (cols + 1)) / cols, ch = (h - gap * (rows + 1)) / rows, big = wide ? 8 : 3;
+  const lostAt = (i) => 2.35 + rnd(i + 210) * 1.75; // instant où l'écran i s'éteint
+
+  function wall(c, w, h, t, full) {
+    const wide = w / h > (full ? 1.2 : 1.8), cols = wide ? 5 : 2, rows = wide ? 3 : full && h > w ? 6 : 3, u = unit(w, h), gap = 9 * u, cw = (w - gap * (cols + 1)) / cols, ch = (h - gap * (rows + 1)) / rows, big = wide ? 8 : 3;
     c.fillStyle = "#04070c"; c.fillRect(0, 0, w, h);
     const cell = (i) => [gap + (i % cols) * (cw + gap), gap + Math.floor(i / cols) * (ch + gap)];
     for (let i = 0; i < cols * rows; i++) {
       if (i === big) continue;
-      const [x, y] = cell(i), dead = 2.35 + rnd(i + 210) * 1.75, lost = ramp(t, dead, dead + 0.18);
+      const [x, y] = cell(i), dead = lostAt(i), lost = ramp(t, dead, dead + 0.18);
       c.save(); c.beginPath(); c.rect(x, y, cw, ch); c.clip(); c.translate(x, y);
       const jolt = lost > 0 && lost < 1 ? (rnd(i + Math.floor(t * 20)) - 0.5) * 22 * u : 0;
       c.save(); c.translate(jolt, 0); FEEDS[[0, 1, 2, 3, 4, 5, 0, 3, 5, 4, 1, 2, 5, 1, 0][i % 15]](c, cw, ch, Math.min(t, dead + 0.1), u * 0.9, i); c.restore();
@@ -307,7 +313,7 @@
       if (lost > 0) {
         c.fillStyle = `rgba(6,9,14,${0.86 * lost})`; c.fillRect(0, 0, cw, ch);
         for (let k = 0; k < 26; k++) { c.fillStyle = `rgba(150,185,210,${0.1 * lost})`; c.fillRect(0, ((rnd(k + i * 9) + t * 0.12) % 1) * ch, cw, (1 + rnd(k) * 2) * u); }
-        c.fillStyle = `rgba(${AL},${lost})`; c.font = `600 ${15 * u}px "Instrument Sans", sans-serif`; c.textAlign = "center"; if (!wide || i < cols || i % cols === cols - 1) c.fillText("Signal perdu", cw / 2, ch / 2 + 5 * u);
+        c.fillStyle = `rgba(${AL},${lost})`; c.font = `600 ${15 * u}px "Instrument Sans", sans-serif`; c.textAlign = "center"; if (full || !wide || i < cols || i % cols === cols - 1) c.fillText("Signal perdu", cw / 2, ch / 2 + 5 * u);
       }
       c.restore();
       c.strokeStyle = lost > 0.5 ? `rgba(${AL},.55)` : `rgba(${CY},.28)`; c.lineWidth = 1.4 * u; c.strokeRect(x, y, cw, ch);
@@ -318,11 +324,11 @@
     if (z < 1) { c.strokeStyle = `rgba(${CY},.9)`; c.lineWidth = 2 * u; c.strokeRect(X, Y, W, H); }
   }
 
-  function ecrans(c, w, h, t) {
-    if (t < 4.95) wall(c, w, h, t); else invasion(c, w, h, t);
+  function ecrans(c, w, h, t, full) {
+    if (t < 4.95) wall(c, w, h, t, full); else invasion(c, w, h, t);
     /* lignes d'écran */
     c.fillStyle = "rgba(0,0,0,.13)"; const s = Math.max(3, h / 170); for (let y = 0; y < h; y += s) c.fillRect(0, y, w, s * 0.4);
-    veil(c, w, h, mix(1.28, 1, ramp(t, 4.2, 5)));
+    if (!full) veil(c, w, h, mix(1.28, 1, ramp(t, 4.2, 5)));
     /* l'écran s'éteint : l'image se referme en une ligne */
     const shut = ramp(t, 9.05, 9.5), line = 1 - ramp(t, 9.45, 9.85);
     if (shut > 0) {
@@ -344,10 +350,10 @@
     if (last !== key) { t0 = performance.now(); last = key; }
     let raf = 0, seen = true, shown = 0;
     const size = () => {
-      const d = Math.min(1.5, window.devicePixelRatio || 1), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+      const d = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(2.3e6 / (canvas.clientWidth * canvas.clientHeight || 1))), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
       if (w && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
     };
-    const paint = (now) => { size(); draw(c, canvas.width, canvas.height, ((now - t0) / 1000) % LOOP); };
+    const paint = (now) => { size(); draw(c, canvas.width, canvas.height, ((now - t0) / 1000) % LOOP, canvas.dataset.full === "1"); };
     const loop = (now) => { raf = seen ? requestAnimationFrame(loop) : 0; if (now - shown > 30) { shown = now; paint(now); } };
     const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }) : null;
     if (io) io.observe(canvas);
@@ -356,5 +362,5 @@
     stop = () => { seen = false; cancelAnimationFrame(raf); if (io) io.disconnect(); stop = () => {}; };
   }
 
-  window.FinitoAnim = { mount, has: (n) => Object.prototype.hasOwnProperty.call(SCENES, n || ""), scenes: SCENES };
+  window.FinitoAnim = { mount, rnd, lostAt, drops, time: () => ((performance.now() - t0) / 1000) % LOOP, has: (n) => Object.prototype.hasOwnProperty.call(SCENES, n || ""), scenes: SCENES };
 })();

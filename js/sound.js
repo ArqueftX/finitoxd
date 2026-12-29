@@ -1,0 +1,181 @@
+/* Musique et sons des animations. Tout est composé et synthétisé ici, sans fichier audio.
+   Chaque boucle dure 10 secondes et suit les événements de l'animation (js/anim.js). */
+(function () {
+  "use strict";
+  const RATE = 44100, LOOP = 10, TAIL = 2;
+  const rnd = window.FinitoAnim.rnd;
+  const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+  /* ---------- Boîte à outils ---------- */
+  function studio(ac) {
+    const out = ac.createDynamicsCompressor();
+    out.threshold.value = -16; out.ratio.value = 3.5; out.attack.value = 0.004; out.release.value = 0.18;
+    /* équilibre : moins d'infra-graves, plus de présence sur de petits haut-parleurs */
+    const eq = [["highpass", 36, 0], ["lowshelf", 130, -6], ["peaking", 1100, 3], ["highshelf", 3200, 4]].reduce((from, [type, f, g]) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.gain.value = g; from.connect(b); return b; }, out);
+    eq.connect(ac.destination);
+    const nb = ac.createBuffer(1, RATE * 4, RATE), nd = nb.getChannelData(0);
+    let s = 987654321;
+    const dice = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
+    for (let i = 0; i < nd.length; i++) nd[i] = dice() * 2 - 1;
+    const ir = ac.createBuffer(2, RATE * 1.7, RATE);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (dice() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+    const room = ac.createConvolver(); room.buffer = ir;
+    const wet = ac.createGain(); wet.gain.value = 0.5; room.connect(wet); wet.connect(out);
+    const curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 3.2);
+
+    function chain(o) {
+      const g = ac.createGain(), p = ac.createStereoPanner(); p.pan.value = o.pan || 0;
+      if (o.panTo != null) { p.pan.setValueAtTime(o.pan || 0, o.at); p.pan.linearRampToValueAtTime(o.panTo, o.at + o.dur); }
+      const a = o.attack || 0.004, r = o.release || 0.08, end = o.at + o.dur;
+      g.gain.value = 0; g.gain.setValueAtTime(0.0001, o.at); g.gain.exponentialRampToValueAtTime(o.gain, o.at + a);
+      if (o.decay) g.gain.exponentialRampToValueAtTime(0.0001, end); else { g.gain.setValueAtTime(o.gain, Math.max(o.at + a, end - r)); g.gain.exponentialRampToValueAtTime(0.0001, end); }
+      let head = g;
+      if (o.filter) {
+        const f = ac.createBiquadFilter(); f.type = o.filter; f.Q.value = o.q || 0.7; f.frequency.setValueAtTime(o.cut, o.at);
+        if (o.cutTo) f.frequency.exponentialRampToValueAtTime(o.cutTo, o.at + (o.cutTime || o.dur)); f.connect(g); head = f;
+      }
+      if (o.drive) { const w = ac.createWaveShaper(); w.curve = curve; w.connect(head); head = w; }
+      g.connect(p); p.connect(out);
+      if (o.room) { const send = ac.createGain(); send.gain.value = o.room; p.connect(send); send.connect(room); }
+      return head;
+    }
+    const tone = (type, freq, o) => {
+      const v = ac.createOscillator(); v.type = type; v.frequency.setValueAtTime(freq, o.at); v.detune.value = o.detune || 0;
+      if (o.to) v.frequency.exponentialRampToValueAtTime(o.to, o.at + (o.slide || o.dur));
+      v.connect(chain(o)); v.start(o.at); v.stop(o.at + o.dur + 0.02);
+    };
+    const noise = (o) => { const n = ac.createBufferSource(); n.buffer = nb; n.loop = true; n.connect(chain(o)); n.start(o.at, rnd(o.at * 7.3) * 3); n.stop(o.at + o.dur + 0.02); };
+    const kick = (at, gain) => { tone("sine", 140, { at, dur: 0.3, gain, to: 44, slide: 0.11, decay: true }); noise({ at, dur: 0.02, gain: gain * 0.3, filter: "highpass", cut: 1800, decay: true }); };
+    const snare = (at, gain) => { noise({ at, dur: 0.19, gain, filter: "bandpass", cut: 1900, q: 0.6, decay: true, room: 0.25 }); tone("triangle", 210, { at, dur: 0.12, gain: gain * 0.8, to: 150, decay: true }); };
+    const hat = (at, gain) => noise({ at, dur: 0.05, gain, filter: "highpass", cut: 7500, decay: true, pan: 0.25 });
+    const boom = (at, gain, pan) => {
+      tone("sine", 92, { at, dur: 1.5, gain, to: 30, slide: 0.7, decay: true, pan: pan * 0.4 });
+      noise({ at, dur: 1.1, gain: gain * 0.75, filter: "lowpass", cut: 1400, cutTo: 90, decay: true, pan, room: 0.5 });
+    };
+    return { tone, noise, kick, snare, hat, boom };
+  }
+
+  /* ---------- Forge : quatre coups d'enclume, puis l'envol ---------- */
+  function forge(k) {
+    const { tone, noise, kick, snare, hat } = k;
+    [38, 45].forEach((n, i) => [-7, 7].forEach((d) => tone("sawtooth", midi(n), { at: 0, dur: 4.4, gain: i ? 0.045 : 0.06, detune: d, attack: 1.4, release: 0.15, filter: "lowpass", cut: 130, cutTo: 620, pan: d / 20 })));
+    for (let i = 0; i < 46; i++) noise({ at: rnd(i + 3) * 4.2, dur: 0.012 + rnd(i) * 0.02, gain: 0.03 + rnd(i + 90) * 0.06, filter: "bandpass", cut: 1500 + rnd(i + 40) * 4200, q: 2, decay: true, pan: 0.3 + rnd(i + 8) * 0.5 });
+    [0.9, 1.9, 2.9, 3.9].forEach((at, i) => {
+      const g = 0.7 + i * 0.1;
+      [[523, 1.3], [1187, 1.0], [1712, 0.8], [2344, 0.55], [3151, 0.4], [4020, 0.25]].forEach(([f, d], j) => tone("sine", f, { at, dur: d, gain: (0.13 * g) / (1 + j * 0.45), decay: true, attack: 0.001, pan: 0.35, room: 0.4 }));
+      noise({ at, dur: 0.05, gain: 0.35 * g, filter: "highpass", cut: 2600, decay: true, pan: 0.3 }); kick(at, 0.55 * g);
+      noise({ at: at + 0.02, dur: 0.6, gain: 0.05 * g, filter: "highpass", cut: 5200, decay: true, pan: 0.35 });
+      kick(at - 0.5, 0.26 + i * 0.06);
+    });
+    noise({ at: 3.3, dur: 1.08, gain: 0.22, attack: 1.0, release: 0.05, filter: "bandpass", cut: 400, cutTo: 5200, q: 0.8 });
+
+    /* cinq accords d'une seconde, à partir de 4,4 s */
+    const roots = [38, 34, 41, 36, 38], T = 4.4;
+    noise({ at: T, dur: 1.4, gain: 0.2, filter: "highpass", cut: 4200, decay: true, room: 0.4 });
+    roots.forEach((n, i) => {
+      const at = T + i;
+      for (let e = 0; e < 4; e++) [0, 7, 12].forEach((iv, j) => [-9, 9].forEach((d) => tone("sawtooth", midi(n + iv), { at: at + e * 0.25, dur: e || i === 4 ? 0.24 : 0.25, gain: (e ? 0.05 : 0.07) / (1 + j * 0.3), detune: d, drive: true, filter: "lowpass", cut: 2300, cutTo: 900, release: 0.05, pan: d / 16 })));
+      tone("triangle", midi(n - 12 < 24 ? n : n - 12), { at, dur: 0.98, gain: 0.13, release: 0.1 });
+      kick(at, 0.46); kick(at + 0.75, 0.26); snare(at + 0.5, 0.3); for (let e = 0; e < 4; e++) hat(at + e * 0.25, e % 2 ? 0.05 : 0.08);
+    });
+    [[69, 0, 0.5], [74, 0.5, 0.5], [74, 1, 0.5], [77, 1.5, 0.5], [72, 2, 0.5], [77, 2.5, 0.5], [76, 3, 0.5], [79, 3.5, 0.5], [81, 4, 1.15]].forEach(([n, b, d]) =>
+      [-6, 6].forEach((x) => tone("sawtooth", midi(n - 12), { at: T + b, dur: d + 0.05, gain: 0.105, detune: x, attack: 0.03, release: 0.14, filter: "lowpass", cut: 900, cutTo: 2600, cutTime: 0.2, room: 0.5, pan: x / 30 })));
+    noise({ at: 4.75, dur: 2.2, gain: 0.26, attack: 0.5, release: 1.4, filter: "bandpass", cut: 240, cutTo: 1700, q: 0.7, pan: 0.55, panTo: 0.1 });
+    noise({ at: 6.4, dur: 2.9, gain: 0.12, attack: 0.6, release: 2.0, filter: "bandpass", cut: 1700, cutTo: 480, q: 0.8, pan: 0.1, panTo: -0.6 });
+  }
+
+  /* ---------- Écrans : surveillance, coupures, impacts, machines ---------- */
+  function ecrans(k) {
+    const { tone, noise, kick, boom } = k;
+    const line = [38, 38, 39, 38, 38, 41, 39, 38];
+    for (let i = 0; i < 17; i++) tone("sawtooth", midi(line[i % 8]), { at: i * 0.25, dur: 0.2, gain: 0.2 + i * 0.008, filter: "lowpass", cut: 420 + i * 110, cutTo: 140, q: 5, decay: true, pan: i % 2 ? 0.2 : -0.2 });
+    for (let i = 0; i < 4; i++) tone("sine", 1318, { at: 0.5 + i, dur: 0.9, gain: 0.15, decay: true, room: 0.9, pan: 0.6 });
+    for (let i = 0; i < 26; i++) tone("square", 1500 + Math.floor(rnd(i + 12) * 6) * 220, { at: 0.2 + rnd(i + 50) * 3.6, dur: 0.035, gain: 0.034, decay: true, pan: rnd(i + 70) * 1.6 - 0.8 });
+    /* une coupure par écran, exactement quand son image disparaît */
+    for (let i = 0; i < 15; i++) {
+      if (i === 8) continue;
+      const at = window.FinitoAnim.lostAt(i), pan = ((i % 5) / 4) * 1.5 - 0.75;
+      noise({ at, dur: 0.2, gain: 0.12, filter: "bandpass", cut: 3200, cutTo: 700, q: 0.6, release: 0.03, pan }); tone("square", 640, { at, dur: 0.16, gain: 0.03, to: 90, decay: true, pan });
+    }
+    noise({ at: 3.9, dur: 1.05, gain: 0.2, attack: 0.95, release: 0.06, filter: "bandpass", cut: 260, cutTo: 3600, q: 1.2 });
+    tone("sawtooth", 55, { at: 3.95, dur: 1.0, gain: 0.08, to: 220, attack: 0.8, filter: "lowpass", cut: 300, cutTo: 1800 });
+
+    window.FinitoAnim.drops.forEach(([d, x], i) => {
+      const pan = x * 1.6 - 0.8, g = i ? 0.5 : 0.22;
+      noise({ at: d, dur: 0.75, gain: 0.13 * g, attack: 0.5, release: 0.04, filter: "bandpass", cut: 2600, cutTo: 500, q: 1.4, pan: Math.min(1, pan + 0.3), panTo: pan }); boom(d + 0.72, g, pan);
+    });
+    /* nappe grave et battement */
+    [26, 38, 39].forEach((n, i) => [-8, 8].forEach((c) => tone("sawtooth", midi(n), { at: 4.9, dur: 4.3, gain: [0.09, 0.045, 0.03][i], detune: c, attack: 0.6, release: 0.2, filter: "lowpass", cut: 170, cutTo: 520, pan: c / 14 })));
+    for (let i = 0; i < 8; i++) kick(5 + i * 0.5, 0.2 + i * 0.02);
+    /* appel des machines : grappe de sons graves qui s'ouvre puis retombe */
+    [[6.75, 0.95, 0.35], [8.0, 1.0, 0.7]].forEach(([at, dur, pan]) => [33, 39, 40, 45].forEach((n, i) => [-14, 11].forEach((c) =>
+      tone("sawtooth", midi(n), { at, dur, gain: 0.085, detune: c, to: midi(n) * 0.94, drive: true, attack: 0.09, release: 0.35, filter: "lowpass", cut: 260, cutTo: 2100, cutTime: 0.4, q: 2, room: 0.7, pan: pan - i * 0.12 }))));
+    [6.9, 7.55, 8.2, 8.85].forEach((at, i) => noise({ at, dur: 0.22, gain: 0.16, filter: "lowpass", cut: 420, cutTo: 80, decay: true, pan: i % 2 ? 0.7 : 0.2, room: 0.4 }));
+    for (let i = 0; i < 44; i++) { const f = midi(74 + [0, 1, 5, 7, 12][i % 5]); tone("sine", f, { at: 7.2 + rnd(i + 5) * 1.6, dur: 0.28, gain: 0.04, to: f * 1.5, decay: true, pan: rnd(i + 31) * 1.4 - 0.4, room: 0.8 }); }
+    /* extinction */
+    tone("sawtooth", 900, { at: 9.05, dur: 0.55, gain: 0.1, to: 36, filter: "lowpass", cut: 2600, cutTo: 160, release: 0.1 });
+    noise({ at: 9.5, dur: 0.03, gain: 0.25, filter: "highpass", cut: 1800, decay: true }); tone("sine", 62, { at: 9.5, dur: 0.25, gain: 0.3, to: 34, decay: true });
+  }
+
+  const TRACKS = { forge, ecrans };
+
+  async function compose(name) {
+    const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ac = new Off(2, RATE * (LOOP + TAIL), RATE);
+    TRACKS[name](studio(ac));
+    const raw = await ac.startRendering();
+    /* la fin de la résonance est reportée au début : la boucle n'a pas de couture */
+    const chans = [0, 1].map((ch) => {
+      const src = raw.getChannelData(ch), d = src.slice(0, RATE * LOOP);
+      for (let i = 0; i < RATE * TAIL; i++) d[i] += src[RATE * LOOP + i];
+      return d;
+    });
+    let top = 0; for (const d of chans) for (let i = 0; i < d.length; i++) top = Math.max(top, Math.abs(d[i]));
+    for (const d of chans) for (let i = 0; i < d.length; i++) d[i] *= 0.89 / (top || 1);
+    return chans;
+  }
+
+  /* ---------- Lecture ---------- */
+  let ctx = null, vol = null, ready = false, want = "", key = "", playing = "", src = null, env = null;
+  const cache = {};
+
+  function halt() {
+    playing = "";
+    if (!src) return;
+    const t = ctx.currentTime;
+    env.gain.cancelScheduledValues(t); env.gain.setValueAtTime(env.gain.value, t); env.gain.linearRampToValueAtTime(0, t + 0.18);
+    src.stop(t + 0.2); src = null;
+  }
+  async function sync() {
+    if (!ready || !want || document.hidden) { if (ctx) halt(); return; }
+    const id = want + "|" + key;
+    if (playing === id) return;
+    halt(); playing = id;
+    try {
+      const chans = await (cache[want] || (cache[want] = compose(want)));
+      if (playing !== id) return;
+      const buf = ctx.createBuffer(2, RATE * LOOP, RATE);
+      chans.forEach((d, ch) => buf.copyToChannel(d, ch));
+      src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      env = ctx.createGain(); env.gain.setValueAtTime(0, ctx.currentTime); env.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.12);
+      src.connect(env); env.connect(vol); src.start(0, window.FinitoAnim.time());
+    } catch { playing = ""; }
+  }
+  document.addEventListener("visibilitychange", sync);
+
+  window.FinitoSound = {
+    has: (n) => Object.prototype.hasOwnProperty.call(TRACKS, n || ""),
+    ready: () => ready,
+    playing: () => !!src,
+    /* Les navigateurs n'autorisent le son qu'après un premier clic. */
+    unlock() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ctx) { ctx = new AC(); vol = ctx.createGain(); vol.gain.value = 0.6; vol.connect(ctx.destination); }
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
+      ready = true; sync();
+    },
+    set(name, k) { want = name || ""; key = k || ""; sync(); },
+    compose
+  };
+})();

@@ -36,6 +36,10 @@ Si un mot de passe fuite : change-le, puis supprime le jeton sur GitHub (**Setti
 
 Demandez une clé gratuite sur <https://www.themoviedb.org/settings/api> et collez-la dans **profil > Réglages**. Elle reste dans le navigateur. Sans clé, les fiches se remplissent à la main.
 
+## Animations et musique
+
+Certaines fiches ont une animation de fond de 10 secondes (`js/anim.js`) et une musique originale (`js/sound.js`). Sur la fiche, trois boutons : **Masquer la fiche** pour voir l'animation en plein écran, **Couper le son** et **Masquer l'animation**. Vos choix sont gardés sur votre appareil.
+
 ## Bon à savoir
 
 - **Tout est public** : notes, critiques, watchparties. Pas d'adresse postale ni de lien d'invitation privé.
