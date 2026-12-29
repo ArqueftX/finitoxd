@@ -19,7 +19,12 @@
  "titles": {
   "iron-man-2008": {
    "id": "iron-man-2008",
-   "marks": {},
+   "marks": {
+    "ArqueftX": {
+     "seen": true,
+     "at": "2026-12-29T23:09:58.918Z"
+    }
+   },
    "addedBy": "ArqueftX",
    "addedAt": "2026-12-29T23:01:44.000Z",
    "tmdb": {
@@ -97,6 +102,16 @@
    ]
   }
  },
- "log": [],
+ "log": [
+  {
+   "id": "my9bjocm67noy",
+   "titleId": "iron-man-2008",
+   "season": null,
+   "date": "2024-09-27",
+   "who": [
+    "ArqueftX"
+   ]
+  }
+ ],
  "parties": []
 }
