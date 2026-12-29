@@ -102,6 +102,79 @@
      "role": "Happy Hogan"
     }
    ]
+  },
+  "war-of-the-worlds-2025": {
+   "id": "war-of-the-worlds-2025",
+   "marks": {},
+   "addedBy": "ArqueftX",
+   "addedAt": "2026-12-29T23:27:30.000Z",
+   "tmdb": null,
+   "type": "film",
+   "title": "War of the Worlds",
+   "original": "",
+   "by": "Rich Lee",
+   "year": 2025,
+   "endYear": null,
+   "runtime": 89,
+   "genres": [
+    "Science-fiction",
+    "Thriller",
+    "Action"
+   ],
+   "overview": "Will Radford surveille la planète entière depuis son bureau de la Sécurité intérieure américaine. Le jour où des météores frappent la Terre et libèrent des machines hostiles, il doit suivre l'invasion et protéger ses enfants à distance, écran après écran. Il commence aussi à se demander ce que son propre gouvernement lui cache. Toute l'histoire se déroule sur des écrans d'ordinateur et de téléphone.",
+   "poster": "https://arqueftx.github.io/finitoxd/affiches/war-of-the-worlds-2025.jpg",
+   "backdrop": "",
+   "anim": "ecrans",
+   "seasons": [],
+   "release": "2025-07-30",
+   "writers": "Kenneth A. Golde, Marc Hyman",
+   "based": "Le roman de H. G. Wells (1898)",
+   "music": "Jon Natchez",
+   "photo": "Christopher Probst",
+   "editing": "Charles Ancelle, Jake York",
+   "studio": "Bazelevs, Patrick Aiello Productions",
+   "platform": "Prime Video",
+   "country": "États-Unis",
+   "budget": null,
+   "revenue": null,
+   "cast": [
+    {
+     "name": "Ice Cube",
+     "role": "Will Radford"
+    },
+    {
+     "name": "Eva Longoria",
+     "role": "Dr Sandra Salas"
+    },
+    {
+     "name": "Clark Gregg",
+     "role": "Donald Briggs"
+    },
+    {
+     "name": "Iman Benson",
+     "role": "Faith Radford"
+    },
+    {
+     "name": "Henry Hunter Hall",
+     "role": "David Radford"
+    },
+    {
+     "name": "Devon Bostick",
+     "role": "Mark Goodman"
+    },
+    {
+     "name": "Michael O'Neill",
+     "role": "Walter Crystal"
+    },
+    {
+     "name": "Andrea Savage",
+     "role": "Sheila Jeffries"
+    },
+    {
+     "name": "Jim Meskimen",
+     "role": "Le président des États-Unis"
+    }
+   ]
   }
  },
  "log": [
