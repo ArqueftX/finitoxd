@@ -103,12 +103,12 @@
   const metaLine = (t) => h`${typeName(t)}${t.year ? ", " + t.year + (t.endYear && t.endYear !== t.year ? "–" + t.endYear : "") : ""}${t.by ? h`. ${t.type === "serie" ? "Créé par " : "De "}${t.by}` : ""}${t.runtime ? `. ${clock(t.runtime)}${t.seasons.length ? " par épisode" : ""}` : ""}`;
 
   /* ---------- Fiche détaillée ---------- */
-  const EXTRA = ["release", "writers", "based", "music", "photo", "editing", "studio", "country", "budget", "revenue", "cast"];
+  const EXTRA = ["release", "platform", "writers", "based", "music", "photo", "editing", "studio", "country", "budget", "revenue", "cast"];
   const money = (n) => (n >= 1e6 ? String(Math.round(n / 1e5) / 10).replace(".", ",") + "\u00a0millions de dollars" : new Intl.NumberFormat("fr-FR").format(n) + "\u00a0dollars");
   function details(t) {
     const rows = [
       ["Sortie en France", t.release && fmt(t.release, { day: "numeric", month: "long", year: "numeric" })], [t.seasons.length ? "Création" : "Réalisation", t.by],
-      ["Scénario", t.writers], ["D'après", t.based], ["Musique", t.music], ["Image", t.photo], ["Montage", t.editing], ["Production", t.studio], ["Pays", t.country],
+      ["Scénario", t.writers], ["D'après", t.based], ["Musique", t.music], ["Image", t.photo], ["Montage", t.editing], ["Production", t.studio], ["Diffusion", t.platform], ["Pays", t.country],
       ["Budget", t.budget && money(t.budget)], ["Recettes mondiales", t.revenue && money(t.revenue)]
     ].filter((r) => r[1]);
     const cast = t.cast || [];
@@ -518,6 +518,7 @@
         <div class="two">${field("Scénario", input("writers", pre.writers))}${field("D'après", input("based", pre.based))}</div>
         <div class="two">${field("Musique", input("music", pre.music))}${field("Image", input("photo", pre.photo))}</div>
         <div class="two">${field("Montage", input("editing", pre.editing))}${field("Production", input("studio", pre.studio))}</div>
+        ${field("Diffusion", input("platform", pre.platform), "Plateforme ou distributeur")}
         <div class="two">${field("Budget en dollars", input("budget", pre.budget, 'type="number" min="0"'))}${field("Recettes en dollars", input("revenue", pre.revenue, 'type="number" min="0"'))}</div></div></details>`,
     (f) => {
       const n = (v) => (v ? Number(v) : null);
@@ -533,7 +534,7 @@
         cast: f.cast.split("\n").map((l) => { const [who, ...role] = l.split(/\s+:\s+|\s*:\s+/); return { name: who.trim(), role: role.join(" : ").trim() }; }).filter((p) => p.name),
         seasons: Array.from({ length: count }, (_, i) => pre.seasons[i] || { n: i + 1, episodes: null, year: null })
       };
-      for (const k of ["writers", "based", "music", "photo", "editing", "studio", "country"]) v[k] = f[k].trim();
+      for (const k of ["writers", "based", "music", "photo", "editing", "studio", "country", "platform"]) v[k] = f[k].trim();
       const id = isNew ? uid() : t.id, me = S.me, at = nowISO();
       S.save(`${me} ${isNew ? "ajoute" : "modifie"} ${v.title}`, (d) => {
         if (isNew) d.titles[id] = Object.assign({ id, marks: {}, addedBy: me, addedAt: at, tmdb: pre.tmdb || null }, v);
