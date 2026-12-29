@@ -117,7 +117,39 @@
     noise({ at: 9.5, dur: 0.03, gain: 0.25, filter: "highpass", cut: 1800, decay: true }); tone("sine", 62, { at: 9.5, dur: 0.25, gain: 0.3, to: 34, decay: true });
   }
 
-  const TRACKS = { forge, ecrans };
+  /* ---------- Aube : vent polaire, départ, montée, lever du soleil ---------- */
+  function aube(k) {
+    const { tone, noise, kick, snare, boom } = k;
+    /* cordes : plusieurs voix légèrement désaccordées, attaque douce */
+    const strings = (notes, at, dur, gain, attack, cut, cutTo) => notes.forEach((n, i) => [-11, 0, 11].forEach((d) => tone("sawtooth", midi(n), { at, dur, gain, detune: d, attack, release: 0.22, filter: "lowpass", cut, cutTo, room: 0.6, pan: (i / notes.length - 0.4) * 0.9 + d / 60 })));
+    const brass = (n, at, dur, gain) => [[0, 1], [12, 0.45]].forEach(([o, m]) => [-7, 7].forEach((d) => tone("sawtooth", midi(n + o), { at, dur, gain: gain * m, detune: d, attack: 0.05, release: 0.16, filter: "lowpass", cut: 700, cutTo: 3000, cutTime: 0.22, room: 0.6, pan: d / 40 })));
+
+    noise({ at: 0, dur: 3.2, gain: 0.13, attack: 0.9, release: 0.9, filter: "bandpass", cut: 420, cutTo: 900, q: 1.6, pan: -0.6, panTo: 0.5 });
+    noise({ at: 0.4, dur: 2.2, gain: 0.05, attack: 0.9, release: 0.6, filter: "bandpass", cut: 2400, cutTo: 1500, q: 3, pan: 0.5, panTo: -0.4 });
+    strings([50, 57, 62], 0, 2.7, 0.022, 1.3, 500, 1100);
+    [[86, 0.5], [81, 0.875], [90, 1.25], [88, 1.625], [93, 2.0]].forEach(([n, at], i) => { tone("sine", midi(n), { at, dur: 1.3, gain: 0.07, decay: true, room: 0.9, pan: i % 2 ? 0.5 : -0.4 }); tone("sine", midi(n) * 2.76, { at, dur: 0.4, gain: 0.02, decay: true, room: 0.9 }); });
+    noise({ at: 1.5, dur: 1.0, gain: 0.2, attack: 0.95, release: 0.03, filter: "bandpass", cut: 300, cutTo: 4200, q: 0.8 });
+
+    boom(2.5, 0.62, 0.1); noise({ at: 2.5, dur: 1.3, gain: 0.2, filter: "highpass", cut: 3000, decay: true, room: 0.5 });
+    /* montée : si mineur, sol, la, puis la tension avant l'espace */
+    const steps = [[2.5, 1, [47, 54, 59, 62], [71, 74, 78, 74]], [3.5, 1, [43, 50, 59, 62], [71, 74, 79, 74]], [4.5, 1, [45, 52, 57, 61], [73, 76, 81, 76]], [5.5, 0.5, [45, 52, 59, 62], [74, 76, 81, 83]]];
+    steps.forEach(([at, dur, chord, run], i) => {
+      strings(chord, at, dur + 0.08, 0.026 + i * 0.004, 0.1, 900 + i * 350, 1700 + i * 600);
+      for (let s = 0; s < dur * 8; s++) tone("sawtooth", midi(run[s % 4]), { at: at + s * 0.125, dur: 0.12, gain: 0.045 + i * 0.008, filter: "lowpass", cut: 2600 + i * 500, cutTo: 700, decay: true, room: 0.35, pan: s % 2 ? 0.45 : -0.45 });
+      for (let b = 0; b < dur * 2; b++) kick(at + b * 0.5, 0.26 + i * 0.05);
+    });
+    for (let s = 0; s < 8; s++) snare(5 + s * 0.125, 0.05 + s * 0.028);
+    noise({ at: 2.9, dur: 3.1, gain: 0.17, attack: 2.6, release: 0.12, filter: "bandpass", cut: 320, cutTo: 3400, q: 0.7, pan: -0.3, panTo: 0.3 });
+
+    /* l'espace : grands accords et thème original aux cuivres */
+    boom(6, 0.42, 0); noise({ at: 6, dur: 2.2, gain: 0.17, filter: "highpass", cut: 4600, decay: true, room: 0.6 });
+    strings([38, 50, 57, 62, 66], 6, 1.05, 0.032, 0.06, 1500, 2600); strings([43, 50, 59, 62, 67], 7, 1.05, 0.034, 0.1, 1700, 2900); strings([38, 50, 57, 66, 69, 74], 8, 1.5, 0.036, 0.1, 2000, 1100);
+    [[66, 6, 0.5], [69, 6.5, 0.25], [71, 6.75, 0.25], [74, 7, 0.75], [71, 7.75, 0.25], [73, 8, 0.25], [76, 8.25, 0.25], [78, 8.5, 0.95]].forEach(([n, at, d]) => brass(n - 12, at, d + 0.04, 0.1));
+    [38, 43, 38].forEach((n, i) => { tone("triangle", midi(n), { at: 6 + i, dur: i === 2 ? 1.4 : 0.98, gain: 0.16, release: 0.2 }); kick(6 + i, 0.42); kick(6.75 + i, 0.2); });
+    [90, 93, 98, 102].forEach((n, i) => tone("sine", midi(n), { at: 8 + i * 0.125, dur: 1.4, gain: 0.05, decay: true, room: 0.9, pan: i * 0.3 - 0.4 }));
+  }
+
+  const TRACKS = { forge, ecrans, aube };
 
   async function compose(name) {
     const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;

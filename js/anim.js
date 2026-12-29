@@ -338,7 +338,119 @@
     const dark = 1 - ramp(t, 0, 0.6); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
   }
 
-  const SCENES = { forge, ecrans };
+  /* « aube » : une plaine de glace, un départ vers le ciel, la montée dans les nuages, le soleil derrière la Terre. */
+  const lerp3 = (a, b, x) => a.map((v, i) => Math.round(mix(v, b[i], x)));
+  const css = (a) => `rgb(${a[0]},${a[1]},${a[2]})`;
+
+  function plain(c, w, h, t, full, down) {
+    const u = unit(w, h), hz = h * 0.66 + down, bx = w * (full ? 0.5 : w / h < 1.8 ? 0.68 : 0.84);
+    /* aurore : bandes verticales qui ondulent */
+    c.globalCompositeOperation = "lighter";
+    const n = 150;
+    for (let i = 0; i < n; i++) {
+      const x = (i / n) * w, k = i / n, a = 0.5 + 0.5 * Math.sin(k * 9 + t * 0.9), b = 0.5 + 0.5 * Math.sin(k * 23 - t * 1.6 + 2);
+      const top = h * (0.05 + 0.13 * Math.sin(k * 5 + t * 0.5)) + down * 0.5, len = h * (0.2 + 0.24 * b), al = 0.32 * a * (0.4 + 0.6 * b);
+      const g = c.createLinearGradient(0, top, 0, top + len); g.addColorStop(0, "rgba(90,120,255,0)"); g.addColorStop(0.6, `rgba(70,190,220,${al})`); g.addColorStop(1, "rgba(90,235,190,0)");
+      c.fillStyle = g; c.fillRect(Math.round(x), top, Math.round((i + 1) / n * w) - Math.round(x), len);
+    }
+    c.globalCompositeOperation = "source-over";
+    /* montagnes de glace */
+    for (let p = 0; p < 2; p++) {
+      c.fillStyle = ["#29466c", "#3b6189"][p]; c.beginPath(); c.moveTo(0, hz + 4);
+      const m = 18 + p * 8;
+      for (let i = 0; i <= m; i++) c.lineTo((i / m) * w, hz - (i % 2 ? 18 : 52 + rnd(i + p * 60) * (110 - p * 50)) * u * (0.45 + 0.55 * rnd(i + p * 31)));
+      c.lineTo(w, hz + 4); c.fill();
+    }
+    const snow = c.createLinearGradient(0, hz, 0, hz + h * 0.4); snow.addColorStop(0, "#a9c8e4"); snow.addColorStop(0.25, "#6f97bf"); snow.addColorStop(1, "#1d3558");
+    c.fillStyle = snow; c.fillRect(0, hz, w, h);
+    for (let i = 0; i < 16; i++) { c.fillStyle = `rgba(215,234,250,${0.1 + rnd(i) * 0.14})`; c.beginPath(); c.ellipse(rnd(i + 5) * w, hz + (12 + rnd(i + 9) * 150) * u, (70 + rnd(i + 2) * 150) * u, (2 + rnd(i + 4) * 5) * u, 0, 0, 7); c.fill(); }
+    /* la neige se met à vibrer, puis tout part vers le haut */
+    const by = hz + 62 * u, pre = ramp(t, 1.5, 2.5) * (t < 2.5 ? 1 : 0), d = t - 2.5;
+    glow(c, bx, by, (60 + 150 * pre) * u, "255,240,205", 0.85 * pre);
+    for (let i = 0; i < 40 * pre; i++) { const q = (rnd(i + 3) + t * 1.4) % 1; c.fillStyle = `rgba(255,255,255,${0.8 * (1 - q)})`; c.fillRect(bx + (rnd(i + 13) - 0.5) * 210 * u, by - q * 46 * u, 2.4 * u, 2.4 * u); }
+    if (d > 0 && d < 2.2) {
+      const e = 1 - Math.pow(1 - clamp(d / 1.5, 0, 1), 3), fade = 1 - clamp(d / 1.7, 0, 1);
+      c.strokeStyle = `rgba(255,255,255,${0.85 * fade})`; c.lineWidth = (16 * fade + 1) * u; c.beginPath(); c.ellipse(bx, by, 760 * u * e, 116 * u * e, 0, 0, 7); c.stroke();
+      const beam = c.createLinearGradient(bx - 40 * u, 0, bx + 40 * u, 0); beam.addColorStop(0, "rgba(255,240,205,0)"); beam.addColorStop(0.5, `rgba(255,248,228,${0.9 * Math.exp(-d * 3.4)})`); beam.addColorStop(1, "rgba(255,240,205,0)");
+      c.fillStyle = beam; c.fillRect(bx - 40 * u, 0, 80 * u, by);
+      for (let i = 0; i < 150; i++) {
+        const a = -Math.PI * (0.03 + rnd(i + 200) * 0.94), v = (160 + rnd(i + 210) * 640) * u, x = bx + Math.cos(a) * v * d * 1.2, y = by + Math.sin(a) * v * d * 0.8 + 330 * u * d * d;
+        c.fillStyle = `rgba(240,248,255,${0.9 * fade})`; const z = (1.5 + rnd(i + 220) * 4.5) * u; c.beginPath(); c.arc(x, y, z, 0, 7); c.fill();
+      }
+      glow(c, bx, by, 340 * u, "215,234,255", 0.75 * fade);
+    }
+    /* neige portée par le vent */
+    for (let i = 0; i < 130; i++) {
+      const s = 0.1 + rnd(i + 300) * 0.24, x = (1 - ((rnd(i + 310) + t * s) % 1)) * (w + 40 * u) - 20 * u, y = ((rnd(i + 320) + t * 0.05) % 1) * h + Math.sin(t * 2 + i) * 7 * u + down * 0.8;
+      c.fillStyle = `rgba(235,245,255,${0.25 + rnd(i + 330) * 0.5})`; const z = (1 + rnd(i + 340) * 2) * u; c.fillRect(x, y, z * 2.4, z);
+    }
+  }
+
+  function stars(c, w, h, a) {
+    const u = unit(w, h);
+    for (let i = 0; i < 130; i++) { c.fillStyle = `rgba(225,235,255,${a * (0.25 + rnd(i + 401) * 0.7)})`; const z = (0.8 + rnd(i + 402) * 1.5) * u; c.fillRect(rnd(i + 403) * w, rnd(i + 404) * h, z, z); }
+  }
+
+  function climb(c, w, h, t) {
+    const u = unit(w, h), v = Math.max(0, t - 2.5), run = v * v * 0.42, warm = ramp(t, 3.6, 5.8);
+    c.lineCap = "round";
+    for (let i = 0; i < 46; i++) {
+      const y = ((rnd(i + 501) + run * (0.7 + rnd(i + 502) * 0.9)) % 1.4 - 0.2) * h, x = rnd(i + 503) * w, l = v * (16 + rnd(i + 504) * 44) * u;
+      c.strokeStyle = `rgba(${lerp3([205, 230, 255], [255, 226, 180], warm)},${0.34 * ramp(t, 2.6, 3.4)})`; c.lineWidth = (1 + rnd(i + 505)) * u; c.beginPath(); c.moveTo(x, y - l); c.lineTo(x, y); c.stroke();
+    }
+    /* couches de nuages traversées de plus en plus vite */
+    for (let i = 0; i < 34; i++) {
+      const tc = 3.0 + (i / 34) * 3.1, sp = 0.75 + (tc - 2.5) * 0.42, y = h * 0.5 + (t - tc) * sp * h; if (y < -h * 0.5 || y > h * 1.5) continue;
+      const near = 0.7 + rnd(i + 520) * 0.9, col = lerp3([150, 180, 220], [255, 214, 176], ramp(tc, 3.6, 5.6));
+      c.save(); c.translate(rnd(i + 510) * w, y); c.scale(1, 0.44);
+      for (let j = 0; j < 8; j++) glow(c, (j - 3.5) * 92 * u * near, (rnd(i * 9 + j) - 0.5) * 170 * u, (110 + rnd(i * 7 + j) * 170) * u * near, col, 0.42); c.restore();
+    }
+  }
+
+  function orbit(c, w, h, t, full) {
+    const u = unit(w, h), up = ramp(t, 5.9, 7.7), sun = ramp(t, 6.7, 8.5), px = w * (full ? 0.62 : w / h < 1.8 ? 0.72 : 0.82);
+    stars(c, w, h, 0.9 * ramp(t, 6.0, 6.7) * (1 - sun * 0.45));
+    const R = Math.max(w * 1.15, h * 1.1), cx = w * 0.5, cy = mix(h * 1.45, h * (full ? 0.62 : 0.5), up) + R, ly = cy - Math.sqrt(Math.max(0, R * R - (px - cx) * (px - cx)));
+    /* le soleil monte derrière le bord du monde */
+    const sy = ly + mix(60, -30, sun) * u;
+    c.globalCompositeOperation = "lighter";
+    glow(c, px, sy, (140 + 480 * sun) * u, "255,176,92", 0.2 + 0.6 * sun); glow(c, px, sy, (30 + 120 * sun) * u, "255,246,222", sun);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + t * 0.05, L = (170 + rnd(i + 601) * 330) * u * sun, g = c.createLinearGradient(px, sy, px + Math.cos(a) * L, sy + Math.sin(a) * L);
+      g.addColorStop(0, `rgba(255,232,190,${0.3 * sun})`); g.addColorStop(1, "rgba(255,200,130,0)"); c.strokeStyle = g; c.lineWidth = (2 + rnd(i + 602) * 7) * u; c.beginPath(); c.moveTo(px, sy); c.lineTo(px + Math.cos(a) * L, sy + Math.sin(a) * L); c.stroke();
+    }
+    c.globalCompositeOperation = "source-over";
+    /* la Terre */
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.clip();
+    const e = c.createLinearGradient(0, cy - R, 0, cy - R + h * 0.55); e.addColorStop(0, "#1f5d9e"); e.addColorStop(0.3, "#0f2f5c"); e.addColorStop(1, "#060d1d"); c.fillStyle = e; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { const x = rnd(i + 610) * w, y = cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx))) + (16 + rnd(i + 611) * 200) * u; c.save(); c.translate(x, y); c.rotate((x - cx) / R); c.scale(1, 0.12); glow(c, 0, 0, (50 + rnd(i + 612) * 150) * u, "190,220,245", 0.3); c.restore(); }
+    for (let i = 0; i < 170; i++) { // villes encore dans la nuit
+      const g = Math.floor(i / 17), x = (rnd(g + 620) * 0.8 + 0.02 + (rnd(i + 621) - 0.5) * 0.12) * w, y = cy - Math.sqrt(Math.max(0, R * R - (x - cx) * (x - cx))) + (60 + rnd(g + 623) * 130 + (rnd(i + 622) - 0.5) * 34) * u;
+      c.fillStyle = `rgba(255,206,130,${0.75 * (1 - sun * 0.6) * clamp(Math.abs(x - px) / (w * 0.3), 0, 1)})`; c.fillRect(x, y, 1.9 * u, 1.9 * u);
+    }
+    glow(c, px, ly, 420 * u, "255,190,120", 0.5 * sun); c.restore();
+    /* atmosphère : un liseré bleu, blanc près du soleil */
+    c.globalCompositeOperation = "lighter";
+    const rim = c.createRadialGradient(px, ly, 0, px, ly, w * 0.75); rim.addColorStop(0, `rgba(255,240,214,${0.35 + 0.65 * sun})`); rim.addColorStop(0.25, `rgba(120,190,255,${0.4 + 0.4 * sun})`); rim.addColorStop(1, "rgba(70,140,255,.16)");
+    c.strokeStyle = rim; [[22, 0.16], [9, 0.35], [2.6, 1]].forEach(([l, a]) => { c.globalAlpha = a; c.lineWidth = l * u; c.beginPath(); c.arc(cx, cy, R + l * u * 0.4, Math.PI, Math.PI * 2); c.stroke(); });
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+  }
+
+  function aube(c, w, h, t, full) {
+    /* le ciel passe de la nuit polaire à l'aube, puis à l'espace */
+    const a = ramp(t, 2.8, 5.0), b = ramp(t, 5.6, 6.8), sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, css(lerp3(lerp3([7, 14, 38], [44, 86, 160], a), [3, 5, 14], b))); sky.addColorStop(1, css(lerp3(lerp3([38, 74, 122], [240, 170, 128], a), [8, 16, 36], b)));
+    c.fillStyle = sky; c.fillRect(0, 0, w, h);
+    if (t < 4.4) { if (t < 3.6) stars(c, w, h * 0.6, 0.8 * (1 - ramp(t, 2.6, 3.4))); plain(c, w, h, t, full, Math.pow(Math.max(0, t - 2.55), 2) * h * 0.9); }
+    if (t > 2.5 && t < 7) climb(c, w, h, t);
+    if (t > 5.8) orbit(c, w, h, t, full);
+    /* on crève la dernière couche de nuages */
+    const burst = ramp(t, 5.35, 5.95) * (1 - ramp(t, 5.95, 6.75)); if (burst > 0) { c.fillStyle = `rgba(250,206,160,${0.62 * burst})`; c.fillRect(0, 0, w, h); }
+    if (!full) veil(c, w, h, 1.15);
+    const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.35, 10)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
+  }
+
+  const SCENES = { forge, ecrans, aube };
   let stop = () => {}, t0 = 0, last = "";
 
   /* key : la fiche affichée. La boucle continue si la page se redessine sur la même fiche. */
