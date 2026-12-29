@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "order": [
+  "ArqueftX",
+  "ReoZ"
+ ],
+ "members": {
+  "ArqueftX": {
+   "name": "ArqueftX",
+   "avatar": "",
+   "favorites": []
+  },
+  "ReoZ": {
+   "name": "ReoZ",
+   "avatar": "",
+   "favorites": []
+  }
+ },
+ "titles": {},
+ "log": [],
+ "parties": []
+}
