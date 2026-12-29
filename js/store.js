@@ -8,7 +8,7 @@
   const FILE = cfg.fichier || "bibliotheque.json";
   const API = "https://api.github.com";
   const VAULT = "acces.json";
-  const K = { session: "finitoxd.session", tmdb: "finitoxd.tmdb" };
+  const K = { session: "finitoxd.session", tmdb: "finitoxd.tmdb", anim: "finitoxd.animation" };
 
   /* Le navigateur peut refuser le stockage : on ne plante jamais pour ça. */
   const mem = {};
@@ -356,6 +356,13 @@
     await S.refresh();
   };
 
+  /* Animation de fond : chacun choisit, sur son appareil. */
+  S.animOn = () => {
+    const v = box.get(K.anim);
+    return v ? v === "oui" : !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
+  S.setAnim = (on) => box.set(K.anim, on ? "oui" : "non", true);
+
   /* TMDB : la clé reste dans ce navigateur, elle n'est jamais envoyée dans le dépôt. */
   S.tmdbKey = () => box.get(K.tmdb);
   S.setTmdbKey = (v) => (v ? box.set(K.tmdb, v.trim(), true) : box.del(K.tmdb));
@@ -385,10 +392,15 @@
   };
 
   S.tmdbDetails = async function (kind, id) {
-    const d = await tmdb(`/${kind}/${id}`, { append_to_response: "credits" });
+    const d = await tmdb(`/${kind}/${id}`, { append_to_response: kind === "movie" ? "credits,release_dates" : "credits" });
     const genres = (d.genres || []).map((g) => g.name);
     const ids = (d.genres || []).map((g) => g.id);
     const crew = ((d.credits && d.credits.crew) || []).filter((c) => c.job === "Director").map((c) => c.name);
+    const people = (d.credits && d.credits.crew) || [];
+    const job = (...jobs) => [...new Set(people.filter((c) => jobs.includes(c.job)).map((c) => c.name))].slice(0, 5).join(", ");
+    const country = (code) => { try { return new Intl.DisplayNames(["fr"], { type: "region" }).of(code); } catch { return code; } };
+    const fr = ((d.release_dates && d.release_dates.results) || []).find((x) => x.iso_3166_1 === "FR");
+    const frDate = fr && fr.release_dates.filter((x) => x.type === 3).map((x) => x.release_date.slice(0, 10)).sort()[0];
     const runtime = kind === "movie" ? d.runtime || null : (d.episode_run_time && d.episode_run_time[0]) || null;
     let type = kind === "tv" ? "serie" : "film";
     if (ids.includes(16) && d.original_language === "ja") type = "anime";
@@ -404,6 +416,12 @@
       runtime, genres, overview: d.overview || "",
       poster: img(d.poster_path, "w342"), backdrop: img(d.backdrop_path, "w1280"),
       tmdb: { kind, id: Number(id) },
+      release: frDate || "", writers: job("Screenplay", "Writer", "Story"), music: job("Original Music Composer"),
+      photo: job("Director of Photography"), editing: job("Editor"),
+      studio: (d.production_companies || []).slice(0, 3).map((x) => x.name).join(", "),
+      country: (d.production_countries || []).map((x) => country(x.iso_3166_1)).join(", "),
+      budget: d.budget || null, revenue: d.revenue || null,
+      cast: ((d.credits && d.credits.cast) || []).slice(0, 10).map((x) => ({ name: x.name, role: x.character || "" })),
       seasons: (d.seasons || []).filter((s) => s.season_number > 0).map((s) => ({
         n: s.season_number, episodes: s.episode_count || null, year: year(s.air_date)
       }))

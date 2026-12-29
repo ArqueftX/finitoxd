@@ -102,6 +102,20 @@
   const empty = (msg, action) => h`<div class="empty"><p>${msg}</p>${action || ""}</div>`;
   const metaLine = (t) => h`${typeName(t)}${t.year ? ", " + t.year + (t.endYear && t.endYear !== t.year ? "–" + t.endYear : "") : ""}${t.by ? h`. ${t.type === "serie" ? "Créé par " : "De "}${t.by}` : ""}${t.runtime ? `. ${clock(t.runtime)}${t.seasons.length ? " par épisode" : ""}` : ""}`;
 
+  /* ---------- Fiche détaillée ---------- */
+  const EXTRA = ["release", "writers", "based", "music", "photo", "editing", "studio", "country", "budget", "revenue", "cast"];
+  const money = (n) => (n >= 1e6 ? String(Math.round(n / 1e5) / 10).replace(".", ",") + "\u00a0millions de dollars" : new Intl.NumberFormat("fr-FR").format(n) + "\u00a0dollars");
+  function details(t) {
+    const rows = [
+      ["Sortie en France", t.release && fmt(t.release, { day: "numeric", month: "long", year: "numeric" })], [t.seasons.length ? "Création" : "Réalisation", t.by],
+      ["Scénario", t.writers], ["D'après", t.based], ["Musique", t.music], ["Image", t.photo], ["Montage", t.editing], ["Production", t.studio], ["Pays", t.country],
+      ["Budget", t.budget && money(t.budget)], ["Recettes mondiales", t.revenue && money(t.revenue)]
+    ].filter((r) => r[1]);
+    const cast = t.cast || [];
+    return h`${cast.length ? h`<section>${head("Distribution")}<ul class="cast">${cast.map((p) => h`<li><b>${p.name}</b>${p.role ? h`<span class="dim">${p.role}</span>` : ""}</li>`)}</ul></section>` : ""}
+      ${rows.length > 1 ? h`<section>${head("Fiche technique")}<dl class="facts">${rows.map(([k, v]) => h`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></section>` : ""}`;
+  }
+
   /* ---------- Watchparty ---------- */
   const parties = () => S.db.parties.filter((p) => title(p.titleId));
   const planned = () => parties().filter((p) => p.at && !p.done).sort((a, b) => a.at.localeCompare(b.at));
@@ -247,8 +261,10 @@
     if (!t) return h`${empty("Ce titre n'existe pas ou a été supprimé.", h`<a class="btn" href="#/catalogue">Voir le catalogue</a>`)}`;
     const bg = safeUrl(t.backdrop), m = S.me ? mark(t, S.me) : {}, ls = logs(id), fav = S.me && S.db.members[S.me].favorites.includes(id);
     const next = planned().concat(ideas()).find((p) => p.titleId === id);
-    return h`<article class="film">
-      ${bg ? h`<img class="film-bg" src="${bg}" alt="">` : ""}
+    const anim = window.FinitoAnim.has(t.anim), on = anim && S.animOn();
+    return h`<article class="film ${anim ? "has-anim" : ""}">
+      ${on ? h`<canvas class="film-bg live" data-anim="${t.anim}" aria-hidden="true"></canvas>` : bg ? h`<img class="film-bg" src="${bg}" alt="">` : ""}
+      ${anim ? btn("anim", on ? "Masquer l'animation" : "Afficher l'animation", { cls: "sm anim-btn" }) : ""}
       <div class="film-side">${poster(t, "lg")}
         ${S.me ? h`<div class="acts">${btn("log", "J'ai vu", { cls: "main", icon: "eye", data: { id } })}
           ${btn("party-new", "Proposer en watchparty", { icon: "seat", data: { id } })}
@@ -264,6 +280,7 @@
         ${next ? h`<p class="notice">${icon("seat")}<a href="#/watchparty">${next.at ? "Watchparty " + when(next).toLowerCase() : "Proposé en watchparty, date à fixer"}</a></p>` : ""}
         <section class="sides">${S.db.order.map((l) => side(t, l))}</section>
         ${t.seasons.length ? seasons(t) : ""}
+        ${details(t)}
         ${ls.length ? h`<section>${head("Vu le")}<ul class="hist">${ls.map((e) => h`<li>${duoWho(e.who)}<span>${cap(fmt(e.date, { day: "numeric", month: "long", year: "numeric" }))}${e.season ? ", saison " + e.season : ""}</span>
           ${S.me && e.who.includes(S.me) ? iconBtn("log-del", "Retirer du journal", "bin", { id: e.id }) : ""}</li>`)}</ul></section>` : ""}
         <footer class="film-foot"><span class="dim">Ajouté par ${name(t.addedBy)} le ${fmt(t.addedAt, { day: "numeric", month: "long", year: "numeric" })}</span>
@@ -317,6 +334,7 @@
     const act = document.activeElement, keep = act && act.closest("#app") && act.dataset ? (act.dataset.stars ? `[data-stars="${act.dataset.stars}"]` : act.id ? "#" + act.id : "") : "";
     $("#app").innerHTML = put(view ? view(arg) : empty("Cette page n'existe pas.", h`<a class="btn" href="#/">Retour à l'accueil</a>`));
     if (keep && $(keep)) $(keep).focus({ preventScroll: true });
+    window.FinitoAnim.mount($("canvas[data-anim]"), route);
     $("#who").innerHTML = put(S.me ? h`${btn("add", h`<span>Ajouter</span>`, { cls: "main add", icon: "plus" })}<a class="me" href="#/membre/${S.me}" aria-label="Mon profil">${avatar(S.me)}</a>` : S.demo ? "" : btn("login", "Se connecter"));
     $$("nav a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#/" + (page || "")));
     const t = page === "titre" && title(arg);
@@ -493,7 +511,14 @@
       <div class="three">${field("Année", input("year", pre.year, 'type="number" min="1880" max="2100"'))}${field("Année de fin", input("endYear", pre.endYear, 'type="number" min="1880" max="2100"'), "Séries terminées")}${field("Durée (min)", input("runtime", pre.runtime, 'type="number" min="1"'))}</div>
       <div class="two">${field("Genres", input("genres", pre.genres.join(", ")), "Séparés par des virgules")}${field("Nombre de saisons", input("seasons", pre.seasons.length || "", 'type="number" min="0" max="80"'), "Vide pour un film")}</div>
       ${field("Synopsis", h`<textarea name="overview" rows="4">${pre.overview || ""}</textarea>`)}
-      <div class="two">${field("Adresse de l'affiche", input("poster", pre.poster, 'type="url" placeholder="https://"'))}${field("Adresse de l'image de fond", input("backdrop", pre.backdrop, 'type="url" placeholder="https://"'))}</div>`,
+      <div class="two">${field("Adresse de l'affiche", input("poster", pre.poster, 'type="url" placeholder="https://"'))}${field("Adresse de l'image de fond", input("backdrop", pre.backdrop, 'type="url" placeholder="https://"'))}</div>
+      <details class="more-f"><summary>Distribution et fiche technique</summary><div>
+        ${field("Distribution", h`<textarea name="cast" rows="5">${(pre.cast || []).map((p) => p.name + (p.role ? " : " + p.role : "")).join("\n")}</textarea>`, "Une personne par ligne : Nom : Rôle")}
+        <div class="two">${field("Sortie en France", input("release", pre.release, 'type="date"'))}${field("Pays", input("country", pre.country))}</div>
+        <div class="two">${field("Scénario", input("writers", pre.writers))}${field("D'après", input("based", pre.based))}</div>
+        <div class="two">${field("Musique", input("music", pre.music))}${field("Image", input("photo", pre.photo))}</div>
+        <div class="two">${field("Montage", input("editing", pre.editing))}${field("Production", input("studio", pre.studio))}</div>
+        <div class="two">${field("Budget en dollars", input("budget", pre.budget, 'type="number" min="0"'))}${field("Recettes en dollars", input("revenue", pre.revenue, 'type="number" min="0"'))}</div></div></details>`,
     (f) => {
       const n = (v) => (v ? Number(v) : null);
       if (!f.title.trim()) throw new Error("Donne au moins un titre.");
@@ -504,8 +529,11 @@
       const v = {
         type: f.type, title: f.title.trim(), original: f.original.trim(), by: f.by.trim(), year: n(f.year), endYear: n(f.endYear), runtime: n(f.runtime),
         genres: f.genres.split(",").map((s) => s.trim()).filter(Boolean), overview: f.overview.trim(), poster: f.poster.trim(), backdrop: f.backdrop.trim(),
+        release: f.release, budget: n(f.budget), revenue: n(f.revenue),
+        cast: f.cast.split("\n").map((l) => { const [who, ...role] = l.split(/\s+:\s+|\s*:\s+/); return { name: who.trim(), role: role.join(" : ").trim() }; }).filter((p) => p.name),
         seasons: Array.from({ length: count }, (_, i) => pre.seasons[i] || { n: i + 1, episodes: null, year: null })
       };
+      for (const k of ["writers", "based", "music", "photo", "editing", "studio", "country"]) v[k] = f[k].trim();
       const id = isNew ? uid() : t.id, me = S.me, at = nowISO();
       S.save(`${me} ${isNew ? "ajoute" : "modifie"} ${v.title}`, (d) => {
         if (isNew) d.titles[id] = Object.assign({ id, marks: {}, addedBy: me, addedAt: at, tmdb: pre.tmdb || null }, v);
@@ -609,6 +637,7 @@
       el.disabled = true;
       try { titleForm(await S.tmdbDetails(d.kind, d.id), true); } catch (e) { fail(e.message); el.disabled = false; }
     },
+    anim() { S.setAnim(!S.animOn()); render(); const b = $(".anim-btn"); if (b) b.focus({ preventScroll: true }); },
     goto(d) { close(); go("/titre/" + d.id); },
     edit: (d) => titleForm(title(d.id), false),
     async sync(d) {
@@ -619,7 +648,7 @@
         S.save(`Mise à jour de ${t.title}`, (db) => {
           const c = db.titles[d.id]; if (!c) return;
           for (const k of ["seasons", "endYear", "runtime"]) if (n[k] != null) c[k] = n[k];
-          for (const k of ["poster", "backdrop", "overview"]) if (!c[k]) c[k] = n[k];
+          for (const k of ["poster", "backdrop", "overview"].concat(EXTRA)) if (!c[k] || !String(c[k]).length) c[k] = n[k] || c[k];
         }, "Fiche actualisée");
       } catch (e) { toast(e.message, true); }
     },
