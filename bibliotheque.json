@@ -377,6 +377,86 @@
      "role": "Bobby Drake"
     }
    ]
+  },
+  "the-batman-2022": {
+   "id": "the-batman-2022",
+   "marks": {
+    "ArqueftX": {
+     "rating": 4.5,
+     "seen": true,
+     "at": "2026-12-30T08:59:57.000Z"
+    },
+    "ReoZ": {
+     "rating": 4.5,
+     "seen": true,
+     "at": "2026-12-30T08:59:57.000Z"
+    }
+   },
+   "addedBy": "ArqueftX",
+   "addedAt": "2026-12-30T09:04:48.000Z",
+   "tmdb": null,
+   "type": "film",
+   "title": "The Batman",
+   "original": "",
+   "by": "Matt Reeves",
+   "year": 2022,
+   "endYear": null,
+   "runtime": 176,
+   "genres": [
+    "Policier",
+    "Thriller",
+    "Action"
+   ],
+   "overview": "Depuis deux ans, Bruce Wayne passe ses nuits à faire peur aux criminels de Gotham. Quand un tueur masqué s'en prend aux puissants de la ville et laisse des énigmes à son attention, il doit devenir enquêteur. Avec le lieutenant Gordon et une mystérieuse serveuse, Selina Kyle, il remonte une piste qui mène au cœur de la corruption, et peut-être jusqu'à sa propre famille.",
+   "poster": "https://arqueftx.github.io/finitoxd/affiches/the-batman-2022.jpg",
+   "backdrop": "",
+   "anim": "deluge",
+   "seasons": [],
+   "release": "2022-03-02",
+   "writers": "Matt Reeves, Peter Craig",
+   "based": "Les personnages de DC Comics (Batman créé par Bob Kane et Bill Finger)",
+   "music": "Michael Giacchino",
+   "photo": "Greig Fraser",
+   "editing": "William Hoy, Tyler Nelson",
+   "studio": "DC Films, 6th & Idaho, Dylan Clark Productions",
+   "platform": "Warner Bros.",
+   "country": "États-Unis",
+   "budget": null,
+   "revenue": 772300000,
+   "cast": [
+    {
+     "name": "Robert Pattinson",
+     "role": "Bruce Wayne / Batman"
+    },
+    {
+     "name": "Zoë Kravitz",
+     "role": "Selina Kyle / Catwoman"
+    },
+    {
+     "name": "Paul Dano",
+     "role": "Le Sphinx"
+    },
+    {
+     "name": "Jeffrey Wright",
+     "role": "James Gordon"
+    },
+    {
+     "name": "Colin Farrell",
+     "role": "Oz / Le Pingouin"
+    },
+    {
+     "name": "John Turturro",
+     "role": "Carmine Falcone"
+    },
+    {
+     "name": "Andy Serkis",
+     "role": "Alfred Pennyworth"
+    },
+    {
+     "name": "Peter Sarsgaard",
+     "role": "Gil Colson"
+    }
+   ]
   }
  },
  "log": [
@@ -453,6 +533,23 @@
    "ratings": {
     "ReoZ": 3.5
    }
+  },
+  {
+   "id": "the-batman-2022-duo",
+   "titleId": "the-batman-2022",
+   "season": null,
+   "date": "2025-10-25",
+   "who": [
+    "ArqueftX",
+    "ReoZ"
+   ],
+   "ratings": {
+    "ArqueftX": 4.5,
+    "ReoZ": 4.5
+   },
+   "before": [
+    "ArqueftX"
+   ]
   }
  ],
  "parties": []
