@@ -56,8 +56,11 @@
   /* Note donnée lors de ce visionnage. S'il est le seul, c'est la note du titre. */
   const viewRating = (e, l) => (has(e, l) ? e.ratings[l] : views(S.db, e.titleId, l, e.season).some((x) => has(x, l)) ? null : general(title(e.titleId), l, e.season));
   const nth = (e, l) => views(S.db, e.titleId, l, e.season).findIndex((x) => x.id === e.id) + 1;
+  /* Déjà vu avant ce visionnage, à une date inconnue. */
+  const known = (e, l) => !!(e.before && e.before.includes(l));
+  const rewatched = (t, l) => { const v = views(S.db, t.id, l); return v.length > 1 || v.some((e) => known(e, l)); };
   function again(e) {
-    const r = e.who.filter((l) => nth(e, l) > 1);
+    const r = e.who.filter((l) => nth(e, l) > 1 || known(e, l));
     if (!r.length) return "";
     const n = nth(e, r[0]), all = r.length === e.who.length && r.every((l) => nth(e, l) === n);
     return h`<span class="again">${all ? (n > 2 ? `Revu, ${n}e fois` : "Revu") : r.length === e.who.length ? "Revu" : "Revu par " + r.map(name).join(" et ")}</span>`;
@@ -234,7 +237,7 @@
       if (F.state === "non") return !O.some((l) => seenBy(t, l));
       if (F.state === "oui") return O.some((l) => seenBy(t, l));
       if (F.state === "ensemble") return together(t);
-      if (F.state === "revu") return O.some((l) => views(S.db, t.id, l).length > 1);
+      if (F.state === "revu") return O.some((l) => rewatched(t, l));
       if (F.state === "envie") return O.some((l) => mark(t, l).want);
       if (F.state === "coeur") return O.some((l) => mark(t, l).liked);
       return true;
@@ -281,7 +284,7 @@
       ${on ? h`<canvas class="film-bg live" data-anim="${t.anim}" data-full="${cinema ? 1 : 0}" aria-hidden="true"></canvas>` : bg ? h`<img class="film-bg" src="${bg}" alt="">` : ""}
       ${anim ? animBar(t, on) : ""}
       <div class="film-side">${poster(t, "lg")}
-        ${S.me ? h`<div class="acts">${btn("log", seenBy(t, S.me) ? "Je l'ai revu" : "J'ai vu", { cls: "main", icon: "eye", data: { id } })}
+        ${S.me ? h`<div class="acts">${btn("log", views(S.db, id, S.me).length ? "Je l'ai revu" : "J'ai vu", { cls: "main", icon: "eye", data: { id } })}
           ${btn("party-new", "Proposer en watchparty", { icon: "seat", data: { id } })}
           ${btn("toggle", "Envie de voir", { icon: "clock", pressed: !!m.want, data: { id, k: "want" } })}
           ${btn("toggle", "Coup de cœur", { icon: "heart", pressed: !!m.liked, data: { id, k: "liked" } })}
@@ -333,7 +336,7 @@
     return h`<div class="side m${idx(l)}"><p class="side-n">${avatar(l)}${person(l)}${m.liked ? h`<span class="liked" title="Coup de cœur">${icon("heart")}</span>` : ""}</p>
       ${mine ? starInput("t:" + t.id, m.rating, "Ta note") : m.rating ? stars(m.rating) : h`<p class="dim">${seenBy(t, l) ? "Vu, pas encore noté" : m.want ? "A envie de le voir" : "Pas encore vu"}</p>`}
       ${mine && !m.rating ? h`<p class="dim">Clique sur une étoile pour noter</p>` : ""}
-      ${views(S.db, t.id, l).length > 1 ? h`<p class="dim">Vu ${views(S.db, t.id, l).length} fois, la dernière le ${fmt(views(S.db, t.id, l).pop().date, { day: "numeric", month: "long", year: "numeric" })}</p>` : ""}
+      ${rewatched(t, l) ? h`<p class="dim">${views(S.db, t.id, l).length > 1 && !views(S.db, t.id, l).some((e) => known(e, l)) ? "Vu " + views(S.db, t.id, l).length + " fois, la dernière le " : "Revu le "}${fmt(views(S.db, t.id, l).pop().date, { day: "numeric", month: "long", year: "numeric" })}</p>` : ""}
       ${m.review ? reviewText(m) : ""}${mine ? btn("review", m.review ? "Modifier ma critique" : "Écrire une critique", { cls: "text", data: { id: t.id } }) : ""}</div>`;
   }
   function seasons(t) {
@@ -341,7 +344,7 @@
       return h`<li><div><b>Saison ${s.n}</b> <span class="dim">${[s.episodes ? s.episodes + " épisodes" : "", s.year || ""].filter(Boolean).join(", ")}</span></div>
         <div class="season-r">${S.db.order.map((l) => { const r = ((mark(t, l).seasons || {})[s.n] || {}).rating; return l === S.me ? h`<span class="m${idx(l)}">${starInput("s:" + t.id + ":" + s.n, r, "Ta note pour la saison " + s.n)}</span>` : r ? h`<span class="m${idx(l)}" title="${name(l)}">${stars(r)}</span>` : ""; })}</div>
         ${duo(S.db.order.map((l) => ls(t, s.n, l)), S.db.log.some((e) => e.titleId === t.id && e.season === s.n && e.who.length > 1))}
-        ${S.me ? btn("log", ls(t, s.n, S.me) ? "Revue" : "J'ai vu", { cls: "sm", data: { id: t.id, season: s.n } }) : ""}</li>`; })}</ul></section>`;
+        ${S.me ? btn("log", views(S.db, t.id, S.me, s.n).length ? "Revue" : "J'ai vu", { cls: "sm", data: { id: t.id, season: s.n } }) : ""}</li>`; })}</ul></section>`;
   }
   const ls = (t, n, l) => !!(((mark(t, l).seasons || {})[n] || {}).rating || ((mark(t, l).seasons || {})[n] || {}).seen || S.db.log.some((e) => e.titleId === t.id && e.season === n && e.who.includes(l)));
 
@@ -478,10 +481,11 @@
 
   function logDialog(id, season) {
     const t = title(id), m = mark(t, S.me), o = other(), sn = season ? Number(season) : null;
-    const s = sn ? ((m.seasons || {})[sn] || {}) : m, re = sn ? ls(t, sn, S.me) : seenBy(t, S.me);
+    const s = sn ? ((m.seasons || {})[sn] || {}) : m, re = views(S.db, id, S.me, sn).length > 0;
     open(sn ? `${t.title}, saison ${sn}` : t.title, h`
       ${field(re ? "Revu le" : "Vu le", input("date", today(), `type="date" max="${today()}"`), "Laisse vide si tu ne sais plus quand : le titre sera marqué comme vu, sans entrée dans le journal.")}
       ${o ? check("both", true, "Vu avec " + name(o)) : ""}
+      ${re ? "" : check("before", false, "Je l'avais déjà vu avant (date inconnue)")}
       <div class="field"><span>${re ? "Ta note cette fois-ci" : "Ta note"}</span><span class="m${idx(S.me)}">${starInput("rating", s.rating, "Ta note")}</span>${re ? h`<small>La note du titre suit ton dernier visionnage. Les notes précédentes restent dans l'historique.</small>` : ""}</div>
       ${sn ? "" : h`${field("Ta critique", h`<textarea name="review" rows="4">${m.review || ""}</textarea>`)}
         ${check("spoiler", m.spoiler, "Contient des spoilers")}${check("liked", m.liked, "Coup de cœur")}`}`,
@@ -489,7 +493,7 @@
       const me = S.me, lid = uid(), at = nowISO(), who = f.both && f.date ? S.db.order.slice() : [me], r = f.rating || null;
       S.save(`${me} a vu ${t.title}${sn ? " saison " + sn : ""}`, (d) => {
         if (!d.titles[id]) return;
-        if (f.date) addView(d, { id: lid, titleId: id, season: sn, date: f.date, who }, me, r);
+        if (f.date) addView(d, Object.assign({ id: lid, titleId: id, season: sn, date: f.date, who }, f.before ? { before: [me] } : {}), me, r);
         else if (r !== oldRating(d, id, me, sn)) setRating(d, id, me, sn, r);
         if (sn) setSeason(d, id, me, sn, { seen: true });
         else {
@@ -504,6 +508,7 @@
     open("Modifier ce visionnage", h`<p class="strong">${t.title}${e.season ? ", saison " + e.season : ""}</p>
       ${field("Vu le", input("date", e.date, `type="date" max="${today()}" required`))}
       ${o ? check("both", e.who.includes(o), "Vu avec " + name(o)) : ""}
+      ${nth(e, S.me) > 1 ? "" : check("before", known(e, S.me), "Je l'avais déjà vu avant (date inconnue)")}
       <div class="field"><span>Ta note pour ce visionnage</span><span class="m${idx(S.me)}">${starInput("rating", viewRating(e, S.me), "Ta note")}</span></div>`,
     (f) => {
       if (!f.date) throw new Error("Indique la date.");
@@ -512,6 +517,7 @@
         const c = d.log.find((x) => x.id === eid); if (!c) return;
         c.who.forEach((l) => keepOld(d, c.titleId, l, c.season));
         c.date = f.date;
+        c.before = (c.before || []).filter((l) => l !== me).concat(f.before ? [me] : []); if (!c.before.length) delete c.before;
         if (o) c.who = f.both ? S.db.order.filter((l) => l === o || c.who.includes(l)) : c.who.filter((l) => l !== o);
         if (o && !f.both) put1(c, o, null);
         put1(c, me, r);

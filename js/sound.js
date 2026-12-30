@@ -149,7 +149,41 @@
     [90, 93, 98, 102].forEach((n, i) => tone("sine", midi(n), { at: 8 + i * 0.125, dur: 1.4, gain: 0.05, decay: true, room: 0.9, pan: i * 0.3 - 0.4 }));
   }
 
-  const TRACKS = { forge, ecrans, aube };
+  /* ---------- Gène : pouls, spirale, puis métal et orage sur un rythme électronique ---------- */
+  function gene(k) {
+    const { tone, noise, kick, snare, hat, boom } = k;
+    for (let i = 0; i < 4; i++) { kick(0.5 + i, 0.3 + i * 0.04); kick(0.72 + i, 0.17 + i * 0.03); }
+    [40, 47].forEach((n) => [-8, 8].forEach((d) => tone("sawtooth", midi(n), { at: 0, dur: 4, gain: 0.045, detune: d, attack: 1.2, release: 0.1, filter: "lowpass", cut: 220, cutTo: 900, pan: d / 16 })));
+    /* la spirale tourne : arpège de verre qui s'illumine quand le gène s'allume */
+    const arp = [64, 71, 76, 78, 83, 78, 76, 71];
+    for (let i = 0; i < 28; i++) { const at = 0.45 + i * 0.125, g = i > 8 ? Math.min(1, (i - 8) / 14) : 0; tone("triangle", midi(arp[i % 8] + (i > 16 ? 12 : 0)), { at, dur: 0.4, gain: 0.05 + g * 0.04, decay: true, room: 0.8, pan: Math.sin(i * 0.8) * 0.7 }); }
+    tone("sine", midi(88), { at: 1.5, dur: 1.8, gain: 0.11, decay: true, room: 0.9, pan: 0.3 }); tone("sine", midi(95), { at: 1.52, dur: 1.4, gain: 0.06, decay: true, room: 0.9, pan: 0.3 });
+    noise({ at: 2.8, dur: 1.2, gain: 0.2, attack: 1.1, release: 0.05, filter: "bandpass", cut: 350, cutTo: 5200, q: 0.8 });
+
+    boom(4, 0.5, 0); noise({ at: 4, dur: 1.4, gain: 0.17, filter: "highpass", cut: 4000, decay: true, room: 0.5 });
+    /* le métal s'aligne : une nuée de petits chocs, du centre vers les bords */
+    for (let i = 0; i < 80; i++) { const at = 4.15 + Math.pow(rnd(i + 21), 1.4) * 1.5, f = 2200 + rnd(i + 22) * 5200; tone("sine", f, { at, dur: 0.05 + rnd(i + 23) * 0.12, gain: 0.03, decay: true, attack: 0.001, room: 0.5, pan: (rnd(i + 24) - 0.5) * 1.8 }); }
+    /* bourdonnement du champ */
+    [[55, 0.05], [82.4, 0.035]].forEach(([f, g]) => [-10, 10].forEach((d) => tone("sawtooth", f, { at: 4.1, dur: 4.45, gain: g, detune: d, to: f * 1.5, attack: 0.5, release: 0.08, filter: "bandpass", cut: 300, cutTo: 1500, q: 2.2, pan: d / 14 })));
+    /* rythme : 4,0 à 8,5 s */
+    const bass = [40, 40, 52, 40, 43, 40, 45, 47];
+    for (let i = 0; i < 36; i++) {
+      const at = 4 + i * 0.125, s = i % 8, root = i >= 16 && i < 24 ? 36 - 40 : i >= 24 && i < 32 ? 38 - 40 : 0;
+      tone("sawtooth", midi(bass[s] + root), { at, dur: 0.115, gain: 0.105, drive: true, filter: "lowpass", cut: 500 + (i / 36) * 1700, cutTo: 260, q: 4, decay: true });
+      if (s === 0 || s === 3 || s === 6) kick(at, s ? 0.34 : 0.46); if (s === 4) snare(at, 0.32); if (s === 7 && i > 16) snare(at, 0.12); hat(at, i % 2 ? 0.05 : 0.085);
+    }
+    /* accords et motif original */
+    [[4, 1.96, [52, 59, 64, 67]], [6, 0.98, [48, 55, 64, 67]], [7, 0.98, [50, 57, 62, 66]], [8, 0.5, [52, 59, 64, 71]]].forEach(([at, dur, ch]) => ch.forEach((n, i) => [-10, 10].forEach((d) => tone("sawtooth", midi(n), { at, dur, gain: 0.03, detune: d, attack: 0.05, release: 0.12, filter: "lowpass", cut: 1300, cutTo: 2600, room: 0.5, pan: (i - 1.5) * 0.35 }))));
+    [[71, 4.5, 0.5], [76, 5, 0.75], [74, 5.75, 0.25], [72, 6, 0.5], [71, 6.5, 0.5], [69, 7, 0.5], [74, 7.5, 0.5], [76, 8, 0.55]].forEach(([n, at, d]) => [-6, 6].forEach((x) => tone("sawtooth", midi(n), { at, dur: d, gain: 0.06, detune: x, attack: 0.02, release: 0.1, filter: "lowpass", cut: 1800, cutTo: 3200, room: 0.6, pan: x / 20 })));
+    /* tonnerre, calé sur les éclairs */
+    [[5, -0.5], [7, 0.6]].forEach(([at, pan]) => { noise({ at, dur: 0.12, gain: 0.26, filter: "highpass", cut: 1700, decay: true, pan, room: 0.6 }); noise({ at: at + 0.05, dur: 1.5, gain: 0.3, filter: "lowpass", cut: 700, cutTo: 70, decay: true, pan, room: 0.7 }); });
+    /* le champ se coupe : tout retombe */
+    tone("sawtooth", 330, { at: 8.5, dur: 0.5, gain: 0.09, to: 40, filter: "lowpass", cut: 1800, cutTo: 200, release: 0.1 });
+    for (let i = 0; i < 70; i++) { const at = 8.68 + Math.pow(rnd(i + 61), 0.8) * 0.75, f = 700 + rnd(i + 62) * 3600, g = 0.06 * (1 - (at - 8.68) * 0.9); [1, 2.76].forEach((m, j) => tone("sine", f * m, { at, dur: 0.07 + rnd(i + 63) * 0.2, gain: g / (1 + j), decay: true, attack: 0.001, room: 0.4, pan: (rnd(i + 64) - 0.5) * 1.6 })); }
+    boom(8.8, 0.32, 0);
+  }
+
+  const TRACKS = { forge, ecrans, aube, gene };
 
   async function compose(name) {
     const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;

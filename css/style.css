@@ -175,7 +175,7 @@ select, .field input, textarea { background: var(--raise2); border: 1px solid va
 .film-bg.live { opacity: 1; mask: linear-gradient(#000 60%, transparent 98%), linear-gradient(90deg, transparent, #000 10%, #000 93%, transparent); mask-composite: intersect; }
 .film-bg.live ~ .film-main .synopsis { max-width: 56ch; }
 .anim-bar { position: absolute; top: 0; right: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.anim-bar .btn:not(.main) { background: rgb(18 16 22 / .72); } .anim-bar .btn:not(.main):hover { background: var(--raise2); }
+.anim-bar .btn:not(.main) { background: rgb(18 16 22 / .9); } .anim-bar .btn:not(.main):hover { background: var(--raise2); }
 body.cinema { overflow: hidden; }
 .cinema .site, .cinema .site-foot, .cinema #demo, .cinema .film > :not(canvas, .anim-bar) { display: none; }
 .cinema .film-bg.live { position: fixed; inset: 0; width: 100vw; height: 100dvh; transform: none; mask: none; z-index: 0; }

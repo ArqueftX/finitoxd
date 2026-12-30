@@ -450,7 +450,98 @@
     const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.35, 10)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
   }
 
-  const SCENES = { forge, ecrans, aube };
+  /* « gene » : un gène s'allume dans une spirale d'ADN, puis le métal obéit à un champ magnétique sous l'orage. */
+  const GOLD = [255, 196, 92], STEEL = [96, 156, 214];
+
+  function helix(c, w, h, t, full) {
+    const u = unit(w, h), bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#060d1c"); bg.addColorStop(0.5, "#0d2440"); bg.addColorStop(1, "#050a15");
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    const X = w * (full ? 0.5 : w / h < 1.8 ? 0.68 : 0.82), Y = h * (full ? 0.5 : 0.44), out = Math.max(0, t - 3.55), zoom = 1 + t * 0.07 + out * out * 0.7;
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 26; i++) { // cellules floues en profondeur
+      const x = ((rnd(i + 700) + t * 0.012 * (1 + (i % 3))) % 1.1 - 0.05) * w, y = (rnd(i + 710) + Math.sin(t * 0.4 + i) * 0.03) * h, r = (26 + rnd(i + 720) * 74) * u;
+      c.strokeStyle = `rgba(110,180,230,${0.05 + rnd(i + 730) * 0.09})`; c.lineWidth = 3 * u; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); glow(c, x, y, r * 1.1, "70,140,210", 0.1);
+    }
+    c.save(); c.translate(X, Y); c.rotate(0.34); c.scale(zoom, zoom);
+    const N = full && h > w ? 60 : 38, gap = 17 * u, R = 82 * u, mid = (N - 1) / 2, lit = (i) => clamp((ramp(t, 1.45, 3.5) * (N * 0.62) - Math.abs(i - mid)) / 2.2, 0, 1);
+    glow(c, 0, 0, (90 + 330 * ramp(t, 1.4, 3.6)) * u, "255,176,80", 0.5 * ramp(t, 1.3, 1.7));
+    c.globalCompositeOperation = "source-over"; c.lineCap = "round";
+    const bits = [];
+    for (let i = 0; i < N; i++) {
+      const a = i * 0.36 + t * 1.25, y = (i - mid) * gap, k = lit(i), s = Math.cos(a), z = Math.sin(a);
+      const fly = out * (60 + rnd(i + 740) * 420) * u, dir = rnd(i + 750) * 6.28; // les barreaux se détachent à la fin
+      bits.push([-Math.abs(z), () => {
+        c.save(); c.translate(Math.cos(dir) * fly, Math.sin(dir) * fly); c.rotate(out * (rnd(i + 760) - 0.5) * 7);
+        [[-1, "120,205,225"], [1, "88,130,214"]].forEach(([d, rgb]) => { c.strokeStyle = k > 0 ? css(lerp3(rgb.split(",").map(Number), GOLD, k)) : `rgb(${rgb})`; c.globalAlpha = 0.55 + 0.45 * k; c.lineWidth = (3.4 + 1.4 * k) * u; c.beginPath(); c.moveTo(d * 2.5 * u, y); c.lineTo(d * s * R, y); c.stroke(); });
+        c.restore(); c.globalAlpha = 1;
+      }]);
+      for (const d of [-1, 1]) {
+        const depth = d * z, x = d * s * R, near = 0.5 + 0.5 * depth;
+        if (i < N - 1) { const b = a + 0.36, x2 = d * Math.cos(b) * R; bits.push([depth, () => { c.globalAlpha = (0.35 + 0.65 * near) * (1 - Math.min(1, out * 2.6)); c.strokeStyle = css(lerp3([64 + 60 * near, 120 + 70 * near, 176 + 60 * near], GOLD, k)); c.lineWidth = (5 + 6 * near) * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y + gap); c.stroke(); c.globalAlpha = 1; }]); }
+        bits.push([depth + 0.01, () => { c.globalAlpha = 1 - Math.min(1, out * 2.4); c.fillStyle = css(lerp3([120 + 90 * near, 180 + 55 * near, 225 + 25 * near], [255, 232, 170], k)); c.beginPath(); c.arc(x + Math.cos(dir) * fly, y + Math.sin(dir) * fly, (4.5 + 5 * near) * u, 0, 7); c.fill(); c.globalAlpha = 1; }]);
+      }
+    }
+    bits.sort((p, q) => p[0] - q[0]).forEach((b) => b[1]());
+    c.restore(); c.globalCompositeOperation = "source-over";
+  }
+
+  function bolt(c, x, y, L, u, seed, a) {
+    c.strokeStyle = `rgba(215,230,255,${a})`; c.lineJoin = "round";
+    const go = (px, py, len, wd, s, sl) => { c.lineWidth = wd * u; c.beginPath(); c.moveTo(px, py); for (let i = 1; i <= 11; i++) { px += ((rnd(s + i * 3.1) - 0.5) * 62 + sl) * u; py += len / 11; c.lineTo(px, py); if (wd > 2 && (i === 4 || i === 7)) { c.stroke(); go(px, py, len * 0.34, 1.2, s + i * 17, i === 4 ? 24 : -24); c.lineWidth = wd * u; c.beginPath(); c.moveTo(px, py); } } c.stroke(); };
+    go(x, y, L, 3.2, seed, 0);
+  }
+
+  function magnet(c, w, h, t, full) {
+    const u = unit(w, h), X = w * (full ? 0.5 : w / h < 1.8 ? 0.66 : 0.82), Y = h * (full ? 0.48 : 0.42);
+    const flash = [5, 7].reduce((m, k) => Math.max(m, t >= k ? Math.exp(-(t - k) * 5.5) : 0), 0);
+    const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, css(lerp3([14, 22, 38], [70, 96, 142], flash))); bg.addColorStop(0.6, css(lerp3([24, 44, 72], [92, 124, 172], flash))); bg.addColorStop(1, "#0a1120");
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 16; i++) { c.save(); c.translate(((rnd(i + 800) + t * 0.01) % 1.2 - 0.1) * w, rnd(i + 810) * h * 0.4); c.scale(1, 0.34); glow(c, 0, 0, (150 + rnd(i + 820) * 230) * u, flash > 0.05 ? "150,180,225" : "70,98,140", 0.26 + flash * 0.3); c.restore(); }
+    if (t >= 5 && t < 5.6) bolt(c, X - 210 * u, -10, h * 0.72, u, 31, Math.exp(-(t - 5) * 6)); if (t >= 7 && t < 7.6) bolt(c, X + 190 * u, -10, h * 0.66, u, 77, Math.exp(-(t - 7) * 6));
+
+    /* deux pôles qui tournent autour du centre */
+    const on = ramp(t, 4.1, 4.7) * (1 - ramp(t, 8.45, 8.75)), an = -0.5 + (t - 4) * 0.5 + 1.1 * ramp(t, 6.8, 8.2), sep = 118 * u, px = Math.cos(an) * sep, py = Math.sin(an) * sep * 0.8;
+    const P = [[X + px, Y + py, 1], [X - px, Y - py, -1]];
+    c.globalCompositeOperation = "lighter"; glow(c, X, Y, 330 * u, "90,150,230", 0.32 * on); P.forEach(([x, y], i) => glow(c, x, y, 105 * u, i ? "120,190,255" : "255,186,96", 0.75 * on)); c.globalCompositeOperation = "source-over";
+
+    /* limaille : chaque éclat s'oriente selon le champ, en partant du centre */
+    const st = Math.max(17 * u, Math.sqrt((w * h) / 1750)), bins = Array.from({ length: 9 }, () => []), hot = [], fall = t - 8.5;
+    for (let gx = 0, i = 0; gx < w + st; gx += st) for (let gy = 0; gy < h + st; gy += st, i++) {
+      let x = gx + (rnd(i + 900) - 0.5) * st * 1.1, y = gy + (rnd(i * 1.7 + 910) - 0.5) * st * 1.1;
+      const dist = Math.hypot(x - X, y - Y) / (520 * u), al = ramp(t, 4.15 + dist * 1.15, 4.75 + dist * 1.15), free = rnd(i + 920) * 6.28 + t * (rnd(i + 930) - 0.5) * 7 * (1 - al);
+      let bx = 0, bY = 0; for (const [qx, qy, q] of P) { const dx = x - qx, dy = y - qy, r2 = dx * dx + dy * dy + 90 * u * u; bx += q * dx / r2; bY += q * dy / r2; }
+      const f = Math.atan2(bY, bx), pull = clamp(Math.hypot(bx, bY) * 70 * u, 0, 1);
+      let ang = al >= 1 ? f : Math.atan2(mix(Math.sin(free), Math.sin(f), al), mix(Math.cos(free), Math.cos(f), al)), L = (5 + 7.5 * al * (0.45 + pull)) * u;
+      const rise = 1 - ramp(t, 3.9 + rnd(i + 940) * 0.5, 4.5 + rnd(i + 940) * 0.7); y += rise * (60 + rnd(i + 950) * 260) * u;
+      if (fall > dist * 0.35) { const q = fall - dist * 0.35; y += 900 * u * q * q; ang += q * (rnd(i + 960) - 0.5) * 16; }
+      if (y > h + 10) continue;
+      const wob = al * Math.sin(t * 9 + i) * 0.05, cs = Math.cos(ang + wob) * L, sn = Math.sin(ang + wob) * L, shine = Math.abs(Math.cos(ang * 1 - 0.7 - t * 0.35));
+      (al > 0.7 && pull > 0.72 && on > 0.4 ? hot : bins[Math.min(8, Math.floor((0.12 + 0.88 * shine * (0.45 + 0.55 * al) + flash * 0.3) * 8.99))]).push(x - cs, y - sn, x + cs, y + sn);
+    }
+    c.lineCap = "round"; c.lineWidth = 2.3 * u;
+    const lines = (a) => { c.beginPath(); for (let i = 0; i < a.length; i += 4) { c.moveTo(a[i], a[i + 1]); c.lineTo(a[i + 2], a[i + 3]); } c.stroke(); };
+    bins.forEach((b, i) => { c.strokeStyle = css(lerp3([44, 62, 88], [222, 234, 248], i / 8)); lines(b); }); c.strokeStyle = "rgb(255,214,140)"; c.lineWidth = 2.6 * u; lines(hot);
+
+    /* écrous et plaques en orbite */
+    for (let i = 0; i < 11; i++) {
+      const go = ramp(t, 4.3 + i * 0.07, 5.1 + i * 0.07); if (go <= 0) continue;
+      const q = Math.max(0, fall - 0.1 - rnd(i + 970) * 0.15), o = i * 0.571 + t * (0.8 + rnd(i + 971) * 0.5), rr = (185 + rnd(i + 972) * 150) * u, x = X + Math.cos(o) * rr, y = mix(h + 60 * u, Y + Math.sin(o) * rr * 0.5, go) + 1000 * u * q * q, s = (9 + rnd(i + 973) * 13) * u * (1 + Math.sin(o) * 0.35), tl = Math.abs(Math.sin(t * 1.7 + i * 2)) * 0.75 + 0.25;
+      c.save(); c.translate(x, y); c.rotate(t * (i % 2 ? 1.3 : -1.1) + i); c.scale(1, tl); const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, "#eef4fb"); g.addColorStop(0.45, "#7d93ad"); g.addColorStop(1, "#28384e"); c.fillStyle = g;
+      c.beginPath(); if (i % 3 === 2) c.rect(-s * 1.5, -s * 0.7, s * 3, s * 1.4); else { for (let k = 0; k < 6; k++) c.lineTo(Math.cos(k * Math.PI / 3) * s, Math.sin(k * Math.PI / 3) * s); c.closePath(); c.moveTo(s * 0.5, 0); c.arc(0, 0, s * 0.5, 0, Math.PI * 2, true); } c.fill("evenodd"); c.restore();
+    }
+    /* pluie, repoussée par le champ */
+    c.strokeStyle = `rgba(180,205,235,${0.22 + flash * 0.3})`; c.lineWidth = 1.1 * u; c.beginPath();
+    for (let i = 0; i < 90; i++) { const y = ((rnd(i + 980) + t * (1.1 + rnd(i + 981) * 0.5)) % 1.1 - 0.05) * h; let x = rnd(i + 982) * w; const dx = x - X, dy = y - Y, d = Math.hypot(dx, dy) || 1; x += (dx / d) * 120 * u * on * Math.exp(-d / (170 * u)); c.moveTo(x, y); c.lineTo(x - 2 * u, y + 22 * u); } c.stroke();
+  }
+
+  function gene(c, w, h, t, full) {
+    if (t < 4) helix(c, w, h, t, full); else magnet(c, w, h, t, full);
+    const flash = t < 4 ? ramp(t, 3.6, 4) : 1 - ramp(t, 4, 4.6); if (flash > 0) { c.fillStyle = `rgba(255,190,96,${0.6 * flash})`; c.fillRect(0, 0, w, h); }
+    if (!full) veil(c, w, h, 1.2);
+    const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.3, 9.95)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
+  }
+
+  const SCENES = { forge, ecrans, aube, gene };
   let stop = () => {}, t0 = 0, last = "";
 
   /* key : la fiche affichée. La boucle continue si la page se redessine sur la même fiche. */
