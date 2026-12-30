@@ -26,7 +26,9 @@
      "rating": 3.5
     },
     "ReoZ": {
-     "seen": true
+     "seen": true,
+     "rating": 3.5,
+     "at": "2026-12-30T08:13:45.000Z"
     }
    },
    "addedBy": "ArqueftX",
@@ -447,7 +449,10 @@
    "date": "2025-01-31",
    "who": [
     "ReoZ"
-   ]
+   ],
+   "ratings": {
+    "ReoZ": 3.5
+   }
   }
  ],
  "parties": []
