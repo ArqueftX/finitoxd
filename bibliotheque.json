@@ -274,6 +274,105 @@
      "role": "Perry White"
     }
    ]
+  },
+  "x-men-2000": {
+   "id": "x-men-2000",
+   "marks": {
+    "ArqueftX": {
+     "rating": 3,
+     "seen": true,
+     "at": "2026-12-30T00:16:24.000Z"
+    },
+    "ReoZ": {
+     "rating": 3,
+     "seen": true,
+     "at": "2026-12-30T00:16:24.000Z"
+    }
+   },
+   "addedBy": "ArqueftX",
+   "addedAt": "2026-12-30T00:20:33.000Z",
+   "tmdb": {
+    "kind": "movie",
+    "id": 36657
+   },
+   "type": "film",
+   "title": "X-Men",
+   "original": "",
+   "by": "Bryan Singer",
+   "year": 2000,
+   "endYear": null,
+   "runtime": 104,
+   "genres": [
+    "Action",
+    "Science-fiction",
+    "Aventure"
+   ],
+   "overview": "Des humains naissent avec des pouvoirs que personne ne comprend, et la peur grandit autour d'eux. Logan, un solitaire sans mémoire, et Malicia, une adolescente en fuite qui blesse tous ceux qu'elle touche, trouvent refuge dans l'école du professeur Xavier. Ils y découvrent deux camps de mutants : ceux qui croient à la paix avec les humains, et ceux qui suivent Magnéto, prêt à la guerre.",
+   "poster": "https://arqueftx.github.io/finitoxd/affiches/x-men-2000.jpg",
+   "backdrop": "",
+   "anim": "gene",
+   "seasons": [],
+   "release": "2000-08-16",
+   "writers": "David Hayter, d'après une histoire de Tom DeSanto et Bryan Singer",
+   "based": "Les comics créés par Stan Lee et Jack Kirby",
+   "music": "Michael Kamen",
+   "photo": "Newton Thomas Sigel",
+   "editing": "Steven Rosenblum, Kevin Stitt, John Wright",
+   "studio": "20th Century Fox, Marvel, The Donners' Company, Bad Hat Harry Productions",
+   "platform": "20th Century Fox",
+   "country": "États-Unis",
+   "budget": 75000000,
+   "revenue": 296300000,
+   "cast": [
+    {
+     "name": "Hugh Jackman",
+     "role": "Logan / Wolverine"
+    },
+    {
+     "name": "Patrick Stewart",
+     "role": "Charles Xavier"
+    },
+    {
+     "name": "Ian McKellen",
+     "role": "Magnéto"
+    },
+    {
+     "name": "Famke Janssen",
+     "role": "Jean Grey"
+    },
+    {
+     "name": "James Marsden",
+     "role": "Cyclope"
+    },
+    {
+     "name": "Halle Berry",
+     "role": "Tornade"
+    },
+    {
+     "name": "Anna Paquin",
+     "role": "Malicia"
+    },
+    {
+     "name": "Rebecca Romijn",
+     "role": "Mystique"
+    },
+    {
+     "name": "Tyler Mane",
+     "role": "Dents-de-sabre"
+    },
+    {
+     "name": "Ray Park",
+     "role": "Le Crapaud"
+    },
+    {
+     "name": "Bruce Davison",
+     "role": "Le sénateur Kelly"
+    },
+    {
+     "name": "Shawn Ashmore",
+     "role": "Bobby Drake"
+    }
+   ]
   }
  },
  "log": [
@@ -321,6 +420,23 @@
     "ArqueftX": 5,
     "ReoZ": 5
    }
+  },
+  {
+   "id": "x-men-2000-duo",
+   "titleId": "x-men-2000",
+   "season": null,
+   "date": "2026-08-16",
+   "who": [
+    "ArqueftX",
+    "ReoZ"
+   ],
+   "ratings": {
+    "ArqueftX": 3,
+    "ReoZ": 3
+   },
+   "before": [
+    "ArqueftX"
+   ]
   }
  ],
  "parties": []
