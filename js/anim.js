@@ -650,7 +650,84 @@
     const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.5, 9.95)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
   }
 
-  const SCENES = { forge, ecrans, aube, gene, deluge };
+  /* « duel » : sur un lac gelé, la glace et le feu se rejoignent et finissent par ne former qu'une seule tornade. */
+  const MEET = 5;
+
+  function duel(c, w, h, t, full) {
+    const u = unit(w, h), line = Math.round(h * (full ? 0.7 : 0.62)), cx = w * (full ? 0.5 : w / h < 1.8 ? 0.64 : 0.835), wide = !full && w / h >= 1.8, far = (wide ? 270 : 600) * u, many = wide ? 25 : 46;
+    const run = clamp((t - 0.7) / (MEET - 0.7), 0, 1), p = run * run * (1.6 - 0.6 * run), ix = cx - (1 - p) * far, ox = cx + (1 - p) * far, on = ramp(t, 0.6, 1.0);
+    const d = t - MEET, one = ramp(t, MEET, 6.3), end = ramp(t, 8.45, 9.2), hit = d > 0 ? Math.exp(-d * 3.2) : 0, warm = p * 0.75 + hit * 0.4;
+
+    mirrored(c, w, h, line, t, u, (s) => {
+      const sky = s.createLinearGradient(0, 0, 0, line); sky.addColorStop(0, "#060a1a"); sky.addColorStop(0.6, css(lerp3([16, 32, 66], [40, 44, 82], warm))); sky.addColorStop(1, css(lerp3([44, 80, 128], [118, 96, 124], warm))); s.fillStyle = sky; s.fillRect(0, 0, w, line);
+      for (let i = 0; i < 110; i++) { s.fillStyle = `rgba(225,235,255,${(0.2 + rnd(i + 1601) * 0.65) * (0.7 + 0.3 * Math.sin(t * 2 + i))})`; const z = (0.8 + rnd(i + 1602) * 1.3) * u; s.fillRect(rnd(i + 1603) * w, rnd(i + 1604) * line * 0.75, z, z); }
+      s.globalCompositeOperation = "lighter"; glow(s, ix, line, 430 * u, "70,150,240", 0.4 * on * (1 - end)); glow(s, ox, line, 430 * u, "255,110,36", 0.42 * on * (1 - end)); s.globalCompositeOperation = "source-over";
+      /* montagnes enneigées */
+      for (let q = 0; q < 2; q++) {
+        const n = 7 + q * 3, pk = []; for (let i = 0; i <= n; i++) pk.push([(i / n) * w * 1.1 - w * 0.05, line - (64 + rnd(i + q * 40 + 1610) * (168 - q * 92)) * u]);
+        for (let i = 0; i <= n; i++) {
+          const [x, y] = pk[i], W = (w / n) * (0.95 + rnd(i + 1625) * 0.4), col = q ? [24, 40, 70] : [38, 60, 98];
+          s.fillStyle = css(lerp3(col, [70, 58, 84], warm * 0.5)); s.beginPath(); s.moveTo(x - W, line); s.lineTo(x, y); s.lineTo(x + W, line); s.fill();
+          s.fillStyle = css(lerp3(q ? [104, 138, 180] : [140, 172, 212], [214, 178, 170], warm * 0.55)); const k = 0.36, H = line - y; s.beginPath(); s.moveTo(x, y); s.lineTo(x + W * k, y + H * k); s.lineTo(x + W * k * 0.55, y + H * k * 0.8); s.lineTo(x + W * k * 0.2, y + H * k * 1.12); s.lineTo(x - W * k * 0.2, y + H * k * 0.72); s.lineTo(x - W * k * 0.6, y + H * k * 0.96); s.lineTo(x - W * k * 0.8, y + H * k * 0.8); s.fill();
+        }
+      }
+      /* lisière de sapins */
+      s.fillStyle = "#0a1326"; for (let i = 0; i < w / (17 * u); i++) { const x = (i + rnd(i + 1640) * 0.7) * 17 * u, H = (20 + rnd(i + 1641) * 40) * u; for (let j = 0; j < 3; j++) { const y = line - H * (1 - j * 0.27), W = H * (0.13 + j * 0.075); s.beginPath(); s.moveTo(x, y); s.lineTo(x + W, y + H * 0.42); s.lineTo(x - W, y + H * 0.42); s.fill(); } } s.fillRect(0, line - 5 * u, w, 5 * u);
+
+      /* la glace : des cristaux poussent derrière la course */
+      for (let i = 0; i < many; i++) {
+        const e = i / (many - 1), x = cx - (1 - e) * far + (rnd(i + 1650) - 0.5) * 16 * u, gone = (ix - x) / (120 * u), g = clamp(gone, 0, 1); if (g <= 0) continue;
+        const H = (26 + rnd(i + 1651) * 74 + e * e * 66) * u * (1 - Math.pow(1 - g, 3)), W = (7 + rnd(i + 1652) * 9) * u, lean = (rnd(i + 1653) - 0.25) * 36 * u;
+        s.fillStyle = "rgba(196,232,255,.95)"; s.beginPath(); s.moveTo(x - W, line); s.lineTo(x - W * 0.6 + lean * 0.7, line - H * 0.72); s.lineTo(x + lean, line - H); s.lineTo(x + W * 0.1, line); s.fill();
+        s.fillStyle = css(lerp3([64, 132, 206], [150, 128, 176], ramp(e, 0.6, 1) * one)); s.beginPath(); s.moveTo(x + W * 0.1, line); s.lineTo(x + lean, line - H); s.lineTo(x + W * 0.8 + lean * 0.5, line - H * 0.62); s.lineTo(x + W, line); s.fill();
+      }
+      /* le feu : des langues qui dansent */
+      s.globalCompositeOperation = "lighter";
+      for (let i = 0; i < many; i++) {
+        const e = i / (many - 1), x = cx + (1 - e) * far + (rnd(i + 1660) - 0.5) * 14 * u, g = clamp((x - ox) / (110 * u), 0, 1) * (1 - end); if (g <= 0) continue;
+        const H = (40 + rnd(i + 1661) * 72 + e * e * 60) * u * g * (0.72 + 0.28 * Math.sin(t * (8 + rnd(i + 1662) * 5) + i * 2.4)), sw = Math.sin(t * 6 + i * 1.7) * 11 * u;
+        [["200,34,8", 1, 15, 0.5], ["255,112,22", 0.74, 10, 0.55], ["255,214,110", 0.42, 5.5, 0.7]].forEach(([rgb, m, W, a]) => { s.fillStyle = `rgba(${rgb},${a})`; s.beginPath(); s.moveTo(x - W * u, line); s.quadraticCurveTo(x - W * 1.3 * u + sw * 0.2, line - H * m * 0.5, x + sw * m, line - H * m); s.quadraticCurveTo(x + W * 1.3 * u + sw * 0.3, line - H * m * 0.45, x + W * u, line); s.fill(); });
+      }
+      /* les deux têtes de course */
+      if (d < 0.1) { const a = on * (0.9 + 0.1 * Math.sin(t * 24)); glow(s, ix, line - 20 * u, 100 * u, "120,200,255", a); glow(s, ix, line - 20 * u, 28 * u, "245,252,255", a); glow(s, ox, line - 20 * u, 100 * u, "255,140,50", a); glow(s, ox, line - 20 * u, 28 * u, "255,246,220", a); }
+      s.globalCompositeOperation = "source-over";
+    }, 0.12, 0.22);
+
+    /* surface du lac : rayures de patin et fissures au moment du choc */
+    c.strokeStyle = "rgba(190,220,250,.14)"; c.lineWidth = 1.2 * u; c.beginPath(); for (let i = 0; i < 26; i++) { const y = line + (0.06 + rnd(i + 1670) * 0.9) * (h - line), x = rnd(i + 1671) * w, L = (60 + rnd(i + 1672) * 200) * u; c.moveTo(x, y); c.quadraticCurveTo(x + L * 0.5, y + (rnd(i + 1673) - 0.5) * 22 * u, x + L, y + (rnd(i + 1674) - 0.5) * 12 * u); } c.stroke();
+    if (d > 0) for (let i = 0; i < 15; i++) {
+      const a = (i / 15) * 6.28 + rnd(i + 1680) * 0.3, L = (150 + rnd(i + 1681) * 330) * u * (1 - Math.pow(1 - clamp(d / 0.55, 0, 1), 3)); let x = cx, y = line + 10 * u; const side = Math.cos(a);
+      c.strokeStyle = side < 0 ? `rgba(190,232,255,${0.8 - end * 0.5})` : `rgba(255,190,120,${0.8 - end * 0.6})`; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(x, y); for (let j = 1; j <= 5; j++) { const b = a + (rnd(i * 7 + j + 1682) - 0.5) * 0.7; x += Math.cos(b) * L / 5; y += Math.sin(b) * L / 5 * 0.3; if (y < line + 3 * u) y = line + 3 * u; c.lineTo(x, y); } c.stroke();
+    }
+
+    c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+    /* la tornade : braises et givre tournent ensemble */
+    if (d > 0) {
+      const H = line * (full ? 0.98 : 1.02), rise = 1 - Math.pow(1 - clamp(d / 1.5, 0, 1), 2), burst = Math.max(0, t - 8.45);
+      glow(c, cx, line - H * 0.3, 360 * u, "190,150,220", 0.4 * one * (1 - end)); glow(c, cx, line - 6 * u, 120 * u, "255,226,214", 0.5 * one * (1 - end));
+      for (let i = 0; i < 820; i++) {
+        const v = 0.16 + rnd(i + 1700) * 0.2, y0 = (rnd(i + 1701) + d * v) % 1, hot = i % 2, spin = 5.4 - y0 * 2.6, a = rnd(i + 1702) * 6.28 + d * spin + (hot ? 0 : Math.PI), R = (16 + Math.pow(y0, 1.35) * 168) * u * (0.72 + rnd(i + 1703) * 0.5) * (0.5 + 0.5 * rise);
+        if (y0 > rise) continue;
+        const z = Math.sin(a), out = burst * (150 + rnd(i + 1704) * 520) * u, da = rnd(i + 1705) * 6.28, x = cx + Math.cos(a) * R + Math.cos(da) * out, y = line - y0 * H + z * R * 0.22 + Math.sin(da) * out * 0.5 + burst * burst * 260 * u * rnd(i + 1706), sh = (0.42 + y0 * 0.16) * (1 - Math.min(0.6, burst));
+        const al = (0.26 + 0.46 * (z + 1) / 2) * (1 - ramp(t, 9, 9.8)) * Math.min(1, (1 - y0) * 6), x2 = cx + Math.cos(a - sh) * R + Math.cos(da) * out * 0.96, y2 = y + (Math.sin(a - sh) - z) * R * 0.22 + 3 * u;
+        c.strokeStyle = hot ? `rgba(255,${84 + rnd(i) * 96},${14 + rnd(i) * 34},${al})` : `rgba(${44 + rnd(i) * 84},${150 + rnd(i + 5) * 70},255,${al})`; c.lineWidth = (1.3 + rnd(i + 1707) * 2.6) * u * (0.75 + 0.35 * z); const am = a - sh / 2; c.beginPath(); c.moveTo(x2, y2); c.quadraticCurveTo(cx + Math.cos(am) * R * 1.03 + Math.cos(da) * out * 0.98, (y + y2) / 2 + (Math.sin(am) - (z + Math.sin(a - sh)) / 2) * R * 0.22, x, y); c.stroke();
+      }
+      const e = 1 - Math.pow(1 - clamp(d / 1.3, 0, 1), 3); c.strokeStyle = `rgba(255,244,240,${0.8 * (1 - clamp(d / 1.3, 0, 1))})`; c.lineWidth = (12 * (1 - e) + 1) * u; c.beginPath(); c.ellipse(cx, line + 6 * u, e * 700 * u, e * 96 * u, 0, 0, 7); c.stroke();
+      glow(c, cx, line - 60 * u, 520 * u, "255,226,226", 0.75 * hit);
+    }
+    /* gerbes lancées par les deux courses */
+    if (d < 0.4) for (let i = 0; i < 90; i++) {
+      const q = (rnd(i + 1720) + t * (1.4 + rnd(i + 1721))) % 1, hot = i % 2, x0 = hot ? ox : ix, dir = hot ? 1 : -1, x = x0 + dir * q * (50 + rnd(i + 1722) * 170) * u, y = line - 14 * u - Math.sin(q * 2.4) * (30 + rnd(i + 1723) * 100) * u, a = on * (1 - q) * (1 - Math.max(0, d) * 2.5); if (a <= 0) continue;
+      c.fillStyle = hot ? `rgba(255,${170 - q * 90},70,${a})` : `rgba(210,238,255,${a})`; const z = (1.4 + rnd(i + 1724) * 2.4) * u; c.fillRect(x, y, z, z);
+    }
+    c.globalCompositeOperation = "source-over";
+    /* neige calme */
+    for (let i = 0; i < 90; i++) { const y = ((rnd(i + 1730) + t * (0.05 + rnd(i + 1731) * 0.07)) % 1) * h; let x = rnd(i + 1732) * w + Math.sin(t + i) * 12 * u; if (d > 0) x += (cx - x) * 0.05 * one * (1 - end); c.fillStyle = `rgba(236,244,255,${0.25 + rnd(i + 1733) * 0.45})`; const z = (1 + rnd(i + 1734) * 1.8) * u; c.beginPath(); c.arc(x, y, z, 0, 7); c.fill(); }
+    if (!full) veil(c, w, h, 1.15);
+    const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.4, 9.95)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
+  }
+
+  const SCENES = { forge, ecrans, aube, gene, deluge, duel };
   let stop = () => {}, t0 = 0, last = "";
 
   /* key : la fiche affichée. La boucle continue si la page se redessine sur la même fiche. */

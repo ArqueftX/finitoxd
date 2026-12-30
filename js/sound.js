@@ -44,6 +44,11 @@
       if (o.to) v.frequency.exponentialRampToValueAtTime(o.to, o.at + (o.slide || o.dur));
       v.connect(chain(o)); v.start(o.at); v.stop(o.at + o.dur + 0.02);
     };
+    /* plusieurs oscillateurs dans une seule chaîne d'effets : même son, bien moins de calcul */
+    const stack = (type, freq, parts, o) => {
+      const head = chain(o);
+      parts.forEach(([mult, detune, level]) => { const v = ac.createOscillator(), g = ac.createGain(); v.type = type; v.frequency.value = freq * mult; v.detune.value = detune; g.gain.value = level; v.connect(g); g.connect(head); v.start(o.at); v.stop(o.at + o.dur + 0.02); });
+    };
     const noise = (o) => { const n = ac.createBufferSource(); n.buffer = nb; n.loop = true; n.connect(chain(o)); n.start(o.at, rnd(o.at * 7.3) * 3); n.stop(o.at + o.dur + 0.02); };
     const kick = (at, gain) => { tone("sine", 140, { at, dur: 0.3, gain, to: 44, slide: 0.11, decay: true }); noise({ at, dur: 0.02, gain: gain * 0.3, filter: "highpass", cut: 1800, decay: true }); };
     const snare = (at, gain) => { noise({ at, dur: 0.19, gain, filter: "bandpass", cut: 1900, q: 0.6, decay: true, room: 0.25 }); tone("triangle", 210, { at, dur: 0.12, gain: gain * 0.8, to: 150, decay: true }); };
@@ -52,7 +57,7 @@
       tone("sine", 92, { at, dur: 1.5, gain, to: 30, slide: 0.7, decay: true, pan: pan * 0.4 });
       noise({ at, dur: 1.1, gain: gain * 0.75, filter: "lowpass", cut: 1400, cutTo: 90, decay: true, pan, room: 0.5 });
     };
-    return { tone, noise, kick, snare, hat, boom };
+    return { tone, stack, noise, kick, snare, hat, boom };
   }
 
   /* ---------- Forge : quatre coups d'enclume, puis l'envol ---------- */
@@ -217,7 +222,42 @@
     piano(36, 9.0, 0.16, 0);
   }
 
-  const TRACKS = { forge, ecrans, aube, gene, deluge };
+  /* ---------- Duel : le verre à gauche, le feu à droite, puis l'orchestre au complet. Sol mineur, 120 à la noire ---------- */
+  function duel(k) {
+    const { tone, stack, noise, kick, snare, boom } = k;
+    const glass = (n, at, g, pan) => stack("sine", midi(n), [[1, 0, 1], [2.76, 0, 0.33], [5.4, 0, 0.12]], { at, dur: 0.8, gain: g, decay: true, attack: 0.002, room: 0.7, pan });
+    const brass = (n, at, dur, gain, pan) => stack("sawtooth", midi(n), [[1, -8, 1], [1, 8, 1]], { at, dur, gain, attack: 0.03, release: 0.12, filter: "lowpass", cut: 500, cutTo: 2600, cutTime: Math.min(dur, 0.2), room: 0.45, pan });
+    const strings = (ch, at, dur, gain, cut) => ch.forEach((n, i) => stack("sawtooth", midi(n), [[1, -11, 1], [1, 11, 1]], { at, dur, gain, attack: 0.05, release: 0.15, filter: "lowpass", cut: cut * 0.6, cutTo: cut, room: 0.5, pan: (i / ch.length - 0.4) * 1.1 }));
+
+    noise({ at: 0, dur: 5, gain: 0.06, attack: 1, release: 0.2, filter: "bandpass", cut: 500, cutTo: 1100, q: 1.4, pan: -0.4 });
+    [31, 38].forEach((n) => [-7, 7].forEach((d) => tone("sawtooth", midi(n), { at: 0, dur: 5, gain: 0.05, detune: d, attack: 1.6, release: 0.08, filter: "lowpass", cut: 150, cutTo: 900, pan: d / 20 })));
+    /* la glace appelle, le feu répond ; ils se rapprochent du centre */
+    const near = (at) => 0.85 * (1 - at / 5);
+    [[79, 0.75], [82, 0.875], [86, 1], [79, 1.75], [84, 1.875], [87, 2], [81, 2.75], [84, 2.875], [90, 3], [82, 3.5], [86, 3.625], [91, 3.75], [84, 4.25], [87, 4.375], [90, 4.5], [94, 4.75]].forEach(([n, at]) => glass(n, at, 0.11, -near(at)));
+    [[43, 1.25, 0.2], [46, 1.5, 0.22], [43, 2.25, 0.2], [48, 2.5, 0.22], [45, 3.125, 0.14], [50, 3.25, 0.22], [46, 4, 0.12], [51, 4.125, 0.12], [54, 4.625, 0.12]].forEach(([n, at, d]) => brass(n, at, d, 0.1, near(at)));
+    noise({ at: 0.7, dur: 4.3, gain: 0.17, attack: 3.4, release: 0.06, filter: "lowpass", cut: 260, cutTo: 1500, pan: 0.85, panTo: 0.05 });
+    noise({ at: 0.7, dur: 4.3, gain: 0.05, attack: 3.4, release: 0.06, filter: "highpass", cut: 6500, cutTo: 3600, pan: -0.85, panTo: -0.05 });
+    for (let i = 0; i < 46; i++) { const at = 0.8 + rnd(i + 111) * 4.1, hot = i % 2; if (hot) noise({ at, dur: 0.02, gain: 0.05 + at * 0.016, filter: "bandpass", cut: 1300 + rnd(i + 112) * 1900, q: 1.5, decay: true, pan: near(at) }); else tone("sine", 3200 + rnd(i + 113) * 3600, { at, dur: 0.06, gain: 0.02 + at * 0.005, decay: true, attack: 0.001, pan: -near(at) }); }
+    for (let i = 0; i < 14; i++) { const at = 3.25 + i * 0.125; tone("sine", 92, { at, dur: 0.2, gain: 0.08 + i * 0.022, to: 60, decay: true, room: 0.3 }); }
+
+    /* le choc */
+    boom(5, 0.55, 0); noise({ at: 5, dur: 1.6, gain: 0.2, filter: "highpass", cut: 3600, decay: true, room: 0.6 }); for (let i = 0; i < 16; i++) tone("sine", 2000 + rnd(i + 121) * 4600, { at: 5 + rnd(i + 122) * 0.22, dur: 0.25 + rnd(i + 123) * 0.4, gain: 0.035, decay: true, attack: 0.001, room: 0.7, pan: rnd(i + 124) * 1.6 - 0.8 });
+    /* galop : 3 + 3 + 2 */
+    for (let i = 0; i < 28; i++) {
+      const at = 5 + i * 0.125, s = i % 8, bar = Math.floor(i / 8), root = [31, 27, 34, 38][bar], acc = s === 0 || s === 3 || s === 6;
+      tone("sawtooth", midi(root + (acc ? 0 : 12)), { at, dur: 0.12, gain: acc ? 0.13 : 0.07, drive: true, filter: "lowpass", cut: acc ? 1300 : 800, cutTo: 300, decay: true });
+      if (acc) kick(at, s ? 0.34 : 0.48); if (s === 4) snare(at, 0.28); if (bar === 3 && s % 2) snare(at, 0.16);
+      const run = [[67, 70, 74, 70], [63, 67, 70, 67], [70, 74, 77, 74], [69, 74, 78, 81]][bar]; tone("sawtooth", midi(run[i % 4]), { at, dur: 0.12, gain: 0.05, filter: "lowpass", cut: 3000, cutTo: 900, decay: true, room: 0.35, pan: i % 2 ? 0.5 : -0.5 });
+    }
+    strings([43, 55, 58, 62], 5, 1.02, 0.03, 2200); strings([39, 55, 58, 63], 6, 1.02, 0.032, 2500); strings([46, 53, 58, 65], 7, 1.02, 0.034, 2800); strings([50, 57, 62, 66], 8, 0.5, 0.036, 3000);
+    /* thème original : le verre et les cuivres à l'unisson */
+    [[74, 5, 0.375], [79, 5.375, 0.375], [77, 5.75, 0.25], [75, 6, 0.75], [70, 6.75, 0.25], [77, 7, 0.375], [82, 7.375, 0.375], [81, 7.75, 0.25], [78, 8, 0.25], [81, 8.25, 0.25]].forEach(([n, at, d]) => { brass(n - 12, at, d + 0.03, 0.095, 0.15); glass(n + 12, at, 0.07, -0.25); });
+    /* tout se disperse : accord final, givre et braises qui retombent */
+    boom(8.5, 0.4, 0); strings([43, 50, 58, 62, 67], 8.5, 1.05, 0.032, 1500); noise({ at: 8.5, dur: 1.2, gain: 0.15, filter: "highpass", cut: 4200, decay: true, room: 0.6 });
+    for (let i = 0; i < 34; i++) { const at = 8.55 + rnd(i + 131) * 1.1; glass([79, 82, 86, 91, 94][i % 5], at, 0.03 * (1.3 - (at - 8.5)), rnd(i + 132) * 1.6 - 0.8); }
+  }
+
+  const TRACKS = { forge, ecrans, aube, gene, deluge, duel };
 
   async function compose(name) {
     const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -246,13 +286,14 @@
     env.gain.cancelScheduledValues(t); env.gain.setValueAtTime(env.gain.value, t); env.gain.linearRampToValueAtTime(0, t + 0.18);
     src.stop(t + 0.2); src = null;
   }
+  const prepare = (n) => cache[n] || (cache[n] = compose(n).catch((e) => { delete cache[n]; throw e; }));
   async function sync() {
     if (!ready || !want || document.hidden) { if (ctx) halt(); return; }
     const id = want + "|" + key;
     if (playing === id) return;
     halt(); playing = id;
     try {
-      const chans = await (cache[want] || (cache[want] = compose(want)));
+      const chans = await prepare(want);
       if (playing !== id) return;
       const buf = ctx.createBuffer(2, RATE * LOOP, RATE);
       chans.forEach((d, ch) => buf.copyToChannel(d, ch));
@@ -275,7 +316,11 @@
       if (ctx.state !== "running") ctx.resume().catch(() => {});
       ready = true; sync();
     },
-    set(name, k) { want = name || ""; key = k || ""; sync(); },
+    set(name, k) {
+      want = name || ""; key = k || ""; sync();
+      /* la musique se prépare en avance, pour partir dès le premier clic */
+      if (want && !cache[want]) setTimeout(() => { if (want === name && !cache[name]) prepare(name).catch(() => {}); }, 500);
+    },
     compose
   };
 })();
