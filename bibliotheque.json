@@ -457,6 +457,106 @@
      "role": "Gil Colson"
     }
    ]
+  },
+  "x2-2003": {
+   "id": "x2-2003",
+   "marks": {
+    "ArqueftX": {
+     "rating": 3.5,
+     "seen": true,
+     "at": "2026-12-30T10:56:56.000Z"
+    },
+    "ReoZ": {
+     "rating": 3.5,
+     "seen": true,
+     "at": "2026-12-30T10:56:56.000Z"
+    }
+   },
+   "addedBy": "ArqueftX",
+   "addedAt": "2026-12-30T11:02:51.000Z",
+   "tmdb": null,
+   "type": "film",
+   "title": "X2",
+   "original": "",
+   "by": "Bryan Singer",
+   "year": 2003,
+   "endYear": null,
+   "runtime": 134,
+   "genres": [
+    "Action",
+    "Science-fiction",
+    "Aventure"
+   ],
+   "overview": "Un mutant capable de se téléporter attaque la Maison-Blanche, et la peur des mutants monte d'un cran. Le colonel Stryker en profite pour lancer son armée contre l'école du professeur Xavier. Dispersés et traqués, les X-Men n'ont plus qu'une solution : faire équipe avec leur pire ennemi, Magnéto. Pour Logan, cette chasse est aussi une chance d'apprendre enfin d'où il vient.",
+   "poster": "https://arqueftx.github.io/finitoxd/affiches/x2-2003.jpg",
+   "backdrop": "",
+   "anim": "duel",
+   "seasons": [],
+   "release": "2003-04-30",
+   "writers": "Michael Dougherty, Dan Harris, David Hayter, d'après une histoire de Zak Penn, David Hayter et Bryan Singer",
+   "based": "Les comics créés par Stan Lee et Jack Kirby",
+   "music": "John Ottman",
+   "photo": "Newton Thomas Sigel",
+   "editing": "John Ottman",
+   "studio": "20th Century Fox, Marvel Enterprises, The Donners' Company, Bad Hat Harry Productions",
+   "platform": "20th Century Fox",
+   "country": "États-Unis",
+   "budget": null,
+   "revenue": 407700000,
+   "cast": [
+    {
+     "name": "Hugh Jackman",
+     "role": "Logan / Wolverine"
+    },
+    {
+     "name": "Patrick Stewart",
+     "role": "Charles Xavier"
+    },
+    {
+     "name": "Ian McKellen",
+     "role": "Magnéto"
+    },
+    {
+     "name": "Halle Berry",
+     "role": "Tornade"
+    },
+    {
+     "name": "Famke Janssen",
+     "role": "Jean Grey"
+    },
+    {
+     "name": "James Marsden",
+     "role": "Cyclope"
+    },
+    {
+     "name": "Brian Cox",
+     "role": "William Stryker"
+    },
+    {
+     "name": "Alan Cumming",
+     "role": "Kurt Wagner / Diablo"
+    },
+    {
+     "name": "Rebecca Romijn",
+     "role": "Mystique"
+    },
+    {
+     "name": "Anna Paquin",
+     "role": "Malicia"
+    },
+    {
+     "name": "Shawn Ashmore",
+     "role": "Bobby Drake / Iceberg"
+    },
+    {
+     "name": "Aaron Stanford",
+     "role": "John Allerdyce / Pyro"
+    },
+    {
+     "name": "Kelly Hu",
+     "role": "Yuriko Oyama"
+    }
+   ]
   }
  },
  "log": [
@@ -546,6 +646,23 @@
    "ratings": {
     "ArqueftX": 4.5,
     "ReoZ": 4.5
+   },
+   "before": [
+    "ArqueftX"
+   ]
+  },
+  {
+   "id": "x2-2003-duo",
+   "titleId": "x2-2003",
+   "season": null,
+   "date": "2026-08-17",
+   "who": [
+    "ArqueftX",
+    "ReoZ"
+   ],
+   "ratings": {
+    "ArqueftX": 3.5,
+    "ReoZ": 3.5
    },
    "before": [
     "ArqueftX"
