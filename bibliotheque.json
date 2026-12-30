@@ -303,7 +303,10 @@
    "date": "2025-07-08",
    "who": [
     "ArqueftX"
-   ]
+   ],
+   "ratings": {
+    "ArqueftX": 5
+   }
   },
   {
    "id": "superman-2025-duo",
@@ -313,7 +316,11 @@
    "who": [
     "ArqueftX",
     "ReoZ"
-   ]
+   ],
+   "ratings": {
+    "ArqueftX": 5,
+    "ReoZ": 5
+   }
   }
  ],
  "parties": []
