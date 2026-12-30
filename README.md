@@ -40,6 +40,8 @@ Demandez une clé gratuite sur <https://www.themoviedb.org/settings/api> et coll
 
 Certaines fiches ont une animation de fond de 10 secondes (`js/anim.js`) et une musique originale (`js/sound.js`). Sur la fiche, trois boutons : **Masquer la fiche** pour voir l'animation en plein écran, **Couper le son** et **Masquer l'animation**. Vos choix sont gardés sur votre appareil.
 
+Quand on clique sur un film, son animation joue d'abord en plein écran, puis la fiche apparaît. Un clic, la molette ou Échap l'affiche tout de suite. Avec **Masquer l'animation**, la fiche s'ouvre directement.
+
 ## Bon à savoir
 
 - **Tout est public** : notes, critiques, watchparties. Pas d'adresse postale ni de lien d'invitation privé.

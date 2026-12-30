@@ -347,7 +347,25 @@
     b.setAttribute("aria-label", soundLabel()); b.innerHTML = put(h`${icon(audible() ? "sound" : "mute")}<span>${soundLabel()}</span>`);
   }
   const film = () => { const cv = $("canvas[data-anim]"); window.FinitoSound.set(cv && S.soundOn() ? cv.dataset.anim : "", route); };
+  /* Entrée d'une fiche : l'animation joue une fois en entier, puis la fiche apparaît sur son fondu au noir.
+     Un clic, la molette ou une touche l'affiche tout de suite. */
+  const INTRO = 9.8;
+  let intro = null;
+  const stopIntro = () => { clearTimeout(intro); intro = null; };
+  function startIntro() {
+    if (!cinema || !$("canvas[data-anim]")) return;
+    intro = setTimeout(showFilm, Math.max(0, INTRO - window.FinitoAnim.time()) * 1000);
+    awake();
+  }
+  function showFilm() {
+    if (!intro) return;
+    stopIntro(); cinema = false; clearTimeout(idle); document.body.classList.remove("idle");
+    document.body.classList.add("reveal"); render(); scrollTo(0, 0);
+    setTimeout(() => document.body.classList.remove("reveal"), 1000);
+    if (!D.open) focusTitle();
+  }
   function setCinema(on) {
+    if (intro) return showFilm();
     cinema = on; render();
     const b = $('[data-act="cinema"]'); if (b) b.focus({ preventScroll: true });
     awake();
@@ -392,14 +410,16 @@
 
   /* ---------- Navigation ---------- */
   let route = decodeURIComponent(location.hash.slice(1)) || "/";
-  function go(path) {
-    route = path; cinema = false;
+  const focusTitle = () => { const t = $("#app h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
+  function go(path, clicked) {
+    const t = clicked && path !== route && path.startsWith("/titre/") && title(path.split("/")[2]);
+    stopIntro(); route = path; cinema = !!(t && window.FinitoAnim.has(t.anim) && S.animOn());
     try { history.pushState(null, "", "#" + path); } catch { /* aperçu isolé */ }
     render();
     scrollTo(0, 0);
-    const t = $("#app h1"); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    if (cinema) startIntro(); else focusTitle();
   }
-  addEventListener("popstate", () => { cinema = false; route = decodeURIComponent(location.hash.slice(1)) || "/"; render(); });
+  addEventListener("popstate", () => { stopIntro(); cinema = false; route = decodeURIComponent(location.hash.slice(1)) || "/"; render(); });
 
   function render() {
     const [, page, arg] = route.split("/");
@@ -408,7 +428,7 @@
     $("#app").innerHTML = put(view ? view(arg) : empty("Cette page n'existe pas.", h`<a class="btn" href="#/">Retour à l'accueil</a>`));
     if (keep && $(keep)) $(keep).focus({ preventScroll: true });
     const cv = $("canvas[data-anim]");
-    if (!cv) cinema = false;
+    if (!cv) { cinema = false; stopIntro(); }
     document.body.classList.toggle("cinema", cinema);
     window.FinitoAnim.mount(cv, route); film();
     $("#who").innerHTML = put(S.me ? h`${btn("add", h`<span>Ajouter</span>`, { cls: "main add", icon: "plus" })}<a class="me" href="#/membre/${S.me}" aria-label="Mon profil">${avatar(S.me)}</a>` : S.demo ? "" : btn("login", "Se connecter"));
@@ -834,14 +854,16 @@
   };
 
   document.addEventListener("click", (e) => {
+    if (intro && !e.target.closest(".anim-bar")) { e.preventDefault(); showFilm(); return; }
     const a = e.target.closest("[data-act]");
     if (a) { e.preventDefault(); A[a.dataset.act](a.dataset, a); return; }
     const l = e.target.closest('a[href^="#/"]');
-    if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); go(decodeURIComponent(l.getAttribute("href").slice(1))); }
+    if (l && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); go(decodeURIComponent(l.getAttribute("href").slice(1)), true); }
   });
+  addEventListener("wheel", () => { if (intro) showFilm(); }, { passive: true });
   /* premier clic n'importe où : le navigateur autorise alors le son */
   document.addEventListener("click", () => { if (!window.FinitoSound.ready() && S.soundOn()) { window.FinitoSound.unlock(); paintSound(); } });
-  document.addEventListener("keydown", (e) => { awake(); if (e.key === "Escape" && cinema && !D.open) setCinema(false); });
+  document.addEventListener("keydown", (e) => { awake(); if (cinema && !D.open && (e.key === "Escape" || (intro && ["ArrowDown", "PageDown"].includes(e.key)))) setCinema(false); });
   for (const ev of ["pointermove", "pointerdown", "focusin"]) document.addEventListener(ev, () => { if (cinema) awake(); });
   document.addEventListener("change", (e) => {
     const k = e.target.dataset && e.target.dataset.filter;

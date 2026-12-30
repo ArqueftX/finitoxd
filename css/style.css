@@ -183,6 +183,8 @@ body.cinema { overflow: hidden; }
 .cinema .site, .cinema .site-foot, .cinema #demo, .cinema .film > :not(canvas, .anim-bar) { display: none; }
 .cinema .film-bg.live { position: fixed; inset: 0; width: 100vw; height: 100dvh; transform: none; mask: none; z-index: 0; }
 .cinema .anim-bar { position: fixed; top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; justify-content: center; transition: opacity .3s; }
+@keyframes reveal { from { opacity: 0; } }
+.reveal .site, .reveal .site-foot, .reveal .film > *, .reveal #demo { animation: reveal .9s ease-out; }
 .cinema.idle { cursor: none; } .cinema.idle .anim-bar { opacity: 0; }
 .has-anim:not(:has(.film-bg)) .film-side, .has-anim:not(:has(.film-bg)) .film-main { padding-top: 46px; }
 .film-bg.live ~ .film-main h1, .film-bg.live ~ .film-main .meta, .film-bg.live ~ .film-main .synopsis { text-shadow: 0 1px 14px rgb(18 16 22 / .85), 0 0 3px rgb(18 16 22 / .6); }
@@ -270,7 +272,7 @@ dialog h3 { font-size: 23px; margin-top: 10px; }
   .two { grid-template-columns: minmax(0, 1fr); } .selects select { flex: 1; min-width: 0; }
   .head h2 { font-size: 28px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (min-width: 641px) and (max-width: 1250px) {
   .film-bg.live ~ .film-main .synopsis { background: rgb(18 16 22 / .58); box-shadow: 0 0 22px 16px rgb(18 16 22 / .58); border-radius: 4px; }
 }
