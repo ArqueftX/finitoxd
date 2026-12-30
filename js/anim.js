@@ -541,7 +541,116 @@
     const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.3, 9.95)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
   }
 
-  const SCENES = { forge, ecrans, aube, gene };
+  /* « deluge » : une ville sous l'averse, un métro aérien, la panne de courant, puis une fusée rouge dans une salle inondée. */
+  let sheet = null;
+  /* dessine le décor sur une feuille à part, puis son reflet ondulé sous la ligne d'eau */
+  function mirrored(c, w, h, line, t, u, paint, dim, wave) {
+    if (!sheet) sheet = document.createElement("canvas");
+    if (sheet.width !== w || sheet.height !== h) { sheet.width = w; sheet.height = h; }
+    const s = sheet.getContext("2d"); s.globalAlpha = 1; s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, w, h); paint(s);
+    c.drawImage(sheet, 0, 0, w, line, 0, 0, w, line);
+    const step = Math.max(2, Math.round(3 * u));
+    for (let y = line; y < h; y += step) {
+      const d = (y - line) / (h - line), src = line - (y - line) * 1.05 - step; if (src < 0) { c.fillStyle = "#050203"; c.fillRect(0, y, w, h - y); break; }
+      const off = (Math.sin(y * 0.11 / u - t * 3.1) * 3 + Math.sin(y * 0.047 / u + t * 2.1) * 5) * u * wave * (0.25 + d * 1.5);
+      const m = 22 * u * wave; c.drawImage(sheet, 0, src, w, step, off - m, y, w + m * 2, step + 0.6);
+    }
+    const g = c.createLinearGradient(0, line, 0, h); g.addColorStop(0, `rgba(6,2,4,${dim})`); g.addColorStop(1, `rgba(6,2,4,${Math.min(1, dim + 0.45)})`); c.fillStyle = g; c.fillRect(0, line, w, h - line);
+  }
+  const OUT = [3.75, 3.96, 4.17, 4.375]; // la panne avance quartier par quartier
+
+  function street(c, w, h, t, full) {
+    const u = unit(w, h), line = Math.round(h * (full ? 0.7 : 0.66)), dead = (q) => 1 - ramp(t, OUT[q], OUT[q] + 0.07);
+    mirrored(c, w, h, line, t, u, (s) => {
+      const lit = [0, 1, 2, 3].reduce((a, q) => a + dead(q), 0) / 4;
+      const sky = s.createLinearGradient(0, 0, 0, line); sky.addColorStop(0, css(lerp3([11, 5, 8], [58, 8, 12], lit))); sky.addColorStop(0.5, css(lerp3([18, 8, 12], [168, 22, 20], lit))); sky.addColorStop(1, css(lerp3([30, 10, 14], [238, 58, 38], lit))); s.fillStyle = sky; s.fillRect(0, 0, w, line);
+      for (let i = 0; i < 12; i++) { s.save(); s.translate(((rnd(i + 1000) + t * 0.008) % 1.2 - 0.1) * w, (0.1 + rnd(i + 1010) * 0.5) * line); s.scale(1, 0.3); glow(s, 0, 0, (150 + rnd(i + 1020) * 240) * u, "255,86,62", 0.2 * lit); s.restore(); }
+      for (let p = 0; p < 3; p++) {
+        const bw = (44 + p * 24) * u, n = Math.ceil(w / bw) + 1;
+        for (let i = 0; i < n; i++) {
+          const k = i + p * 71 + 1100, q = Math.min(3, Math.floor((i / n) * 4)), on = dead(q), bh = ([130, 70, 26][p] + Math.pow(rnd(k), 1.5) * [210, 170, 92][p]) * u, ww = bw * (0.82 + rnd(k + 5) * 0.2), x = i * bw - 6 * u, y = line - bh;
+          s.fillStyle = [css(lerp3([18, 8, 11], [128, 20, 22], lit)), css(lerp3([11, 5, 8], [62, 11, 16], lit)), css(lerp3([8, 4, 6], [20, 5, 9], lit))][p]; s.fillRect(x, y, ww, bh);
+          if (rnd(k + 8) > 0.6) { s.fillRect(x + ww * 0.3, y - 20 * u, ww * 0.4, 21 * u); s.fillRect(x + ww * 0.48, y - 52 * u, 2.4 * u, 34 * u); }
+          if (rnd(k + 11) > 0.84 && on > 0) glow(s, x + ww * 0.49, y - 52 * u, 13 * u, "255,60,50", 0.9 * on * (0.55 + 0.45 * Math.sin(t * 5 + k)));
+          const st = (10 + p * 2) * u; if (on > 0) for (let a = x + 6 * u, ci = 0; a < x + ww - 7 * u; a += st, ci++) for (let b = y + 9 * u, ri = 0; b < line - 6 * u; b += st * 1.45, ri++)
+            if (rnd(k * 11 + ci * 5.3 + ri * 2.1) > 0.68) { s.fillStyle = rnd(k + ci * 3 + ri) > 0.24 ? `rgba(255,184,104,${(0.34 + p * 0.22) * on})` : `rgba(255,70,52,${(0.4 + p * 0.22) * on})`; s.fillRect(a, b, 3.4 * u, 5 * u); }
+        }
+      }
+      /* viaduc et rame */
+      const ty = line - 118 * u, tx = w + 130 * u - (t - 0.85) * (w + 1000 * u) / 2.7;
+      s.fillStyle = "#0d0407"; s.fillRect(0, ty, w, 15 * u); for (let x = 40 * u; x < w; x += 172 * u) { s.fillRect(x, ty, 15 * u, 130 * u); s.beginPath(); s.moveTo(x - 32 * u, ty + 14 * u); s.lineTo(x + 47 * u, ty + 14 * u); s.lineTo(x + 7 * u, ty + 46 * u); s.fill(); }
+      s.fillStyle = `rgba(255,96,72,${0.55 * lit})`; s.fillRect(0, ty, w, 1.6 * u); s.strokeStyle = "#0d0407"; s.lineWidth = 3 * u; s.beginPath(); for (let x = 0; x < w; x += 34 * u) { s.moveTo(x, ty + 14 * u); s.lineTo(x + 17 * u, ty + 26 * u); s.lineTo(x + 34 * u, ty + 14 * u); } s.stroke();
+      for (let v = 0; v < 5; v++) {
+        const x = tx + v * 172 * u; if (x > w + 20 || x < -190 * u) continue;
+        s.fillStyle = "#2b1217"; s.beginPath(); s.roundRect(x, ty - 46 * u, 166 * u, 46 * u, 6 * u); s.fill();
+        for (let i = 0; i < 8; i++) { s.fillStyle = i === 2 || i === 5 ? "#ffcf8d" : "#ffdca8"; s.fillRect(x + (9 + i * 19) * u, ty - (i === 2 || i === 5 ? 38 : 36) * u, 14 * u, (i === 2 || i === 5 ? 35 : 18) * u); }
+        s.globalCompositeOperation = "lighter"; glow(s, x + 83 * u, ty - 24 * u, 130 * u, "255,170,90", 0.3); if (!v) glow(s, x, ty - 14 * u, 90 * u, "255,236,200", 0.9); s.globalCompositeOperation = "source-over";
+      }
+    }, 0.1, 1);
+    c.fillStyle = `rgba(255,120,92,${0.5 * dead(2)})`; c.fillRect(0, line - 0.8 * u, w, 1.6 * u); // bord du quai
+    /* ronds dans l'eau */
+    for (let i = 0; i < 46; i++) { const q = (rnd(i + 1200) + t * 1.5) % 1, k = i + Math.floor(rnd(i + 1200) + t * 1.5) * 47, y = line + (0.06 + rnd(k + 1210) * 0.94) * (h - line), z = 0.4 + (y - line) / (h - line); c.strokeStyle = `rgba(255,150,130,${0.32 * (1 - q)})`; c.lineWidth = 1.2 * u; c.beginPath(); c.ellipse(rnd(k + 1220) * w, y, 24 * q * z * u, 6 * q * z * u, 0, 0, 7); c.stroke(); }
+    rain(c, w, h, t, u, 230, "255,176,160", 0.34 - 0.2 * ramp(t, 3.8, 4.4));
+    c.fillStyle = `rgba(4,2,3,${0.86 * ramp(t, 4.0, 4.5)})`; c.fillRect(0, 0, w, h);
+  }
+
+  function rain(c, w, h, t, u, n, rgb, a) {
+    c.lineCap = "round";
+    for (let pass = 0; pass < 2; pass++) {
+      c.strokeStyle = `rgba(${rgb},${a * (pass ? 1 : 0.55)})`; c.lineWidth = (pass ? 1.7 : 1) * u; c.beginPath();
+      for (let i = pass; i < n; i += 2) { const y = ((rnd(i + 1300) + t * (1.5 + rnd(i + 1310) * 0.8 + pass * 0.5)) % 1.2 - 0.1) * h, x = rnd(i + 1320) * (w + 60 * u), l = (22 + rnd(i + 1330) * 26 + pass * 14) * u; c.moveTo(x, y); c.lineTo(x - l * 0.16, y + l); }
+      c.stroke();
+    }
+  }
+
+  function flare(c, w, h, t, full) {
+    const u = unit(w, h), line = Math.round(h * (full ? 0.62 : 0.58)), cx = w * (full ? 0.5 : w / h < 1.8 ? 0.68 : 0.82), s = t - 5;
+    /* elle tombe allumée, touche l'eau, dérive, puis coule */
+    const drop = clamp(s / 0.45, 0, 1), sink = ramp(t, 8.75, 9.15), fx = cx + Math.sin(s * 0.7) * 34 * u * drop, fy = mix(-20 * u, line - 5 * u, drop * drop) + (drop === 1 ? Math.sin(t * 2.6) * 3 * u : 0) + sink * 70 * u;
+    const force = ramp(t, 4.98, 5.2) * (0.62 + 0.38 * ramp(t, 5.4, 7.5)) * (1 - sink * 0.93) * (0.93 + 0.05 * Math.sin(t * 31) + 0.05 * Math.sin(t * 17.3)) + (t > 5.4 && t < 6 ? 0.25 * (1 - ramp(t, 5.45, 6)) : 0);
+    const hz = line - 74 * u, F = Math.max(0, force);
+    c.fillStyle = "#050203"; c.fillRect(0, 0, w, h);
+    const water = c.createLinearGradient(0, hz, 0, h); water.addColorStop(0, css(lerp3([8, 3, 5], [150, 20, 18], F))); water.addColorStop(0.35, css(lerp3([6, 2, 4], [84, 10, 12], F))); water.addColorStop(1, "#080204"); c.fillStyle = water; c.fillRect(0, hz, w, h - hz);
+    /* une enfilade d'arches, de la plus lointaine à la plus proche, chacune avec son reflet */
+    const arch = (z, foot, flip) => {
+      const W = 168 * z * u, top = foot - 214 * z * u, R = W; c.beginPath(); c.rect(-20, flip ? foot : -h, w + 40, flip ? h * 2 : h + foot);
+      const y = (v) => (flip ? 2 * foot - v : v);
+      c.moveTo(cx - W, foot); c.lineTo(cx - W, y(top)); c.ellipse(cx, y(top), W, R * 0.86, 0, Math.PI, flip ? 0 : Math.PI * 2, flip); c.lineTo(cx + W, foot); c.closePath();
+    };
+    for (let d = 7; d >= (full ? 0 : 1); d--) {
+      const z = 1 / (0.36 + d * 0.33), foot = hz + 92 * z * u, back = d > 1, l = clamp(F * (back ? 1.2 - (d - 2) * 0.13 : 0.16), 0, 1), R = (back ? 470 : 620) * Math.max(0.55, z) * u;
+      const g = c.createRadialGradient(fx, Math.min(fy, line), 0, fx, Math.min(fy, line), R); g.addColorStop(0, css(lerp3([7, 3, 5], [255, 74, 50], l))); g.addColorStop(0.45, css(lerp3([6, 2, 4], [150, 22, 20], l))); g.addColorStop(1, css(lerp3([4, 2, 3], [30, 5, 8], l)));
+      if (d) { c.globalAlpha = 0.42; c.fillStyle = g; arch(z, foot, true); c.fill("evenodd"); c.globalAlpha = 1; }
+      c.fillStyle = g; arch(z, foot, false); c.fill("evenodd");
+      /* arête de l'arche, accrochée par la lumière */
+      const W = 168 * z * u, top = foot - 214 * z * u; c.strokeStyle = `rgba(255,${back ? 70 : 118},${back ? 48 : 84},${(back ? 0.35 : 0.85) * F})`; c.lineWidth = (back ? 1.6 : 3.2) * z * u; c.beginPath(); c.moveTo(cx - W, foot); c.lineTo(cx - W, top); c.ellipse(cx, top, W, W * 0.86, 0, Math.PI, Math.PI * 2); c.lineTo(cx + W, foot); c.stroke();
+      if (d === 2) { /* la fusée flotte entre deux arches */
+        c.globalCompositeOperation = "lighter"; glow(c, fx, Math.min(fy, line), 430 * u, "214,24,20", 0.5 * F);
+        for (let i = 0; i < 26; i++) { const q = (rnd(i + 1400) + s * (0.16 + rnd(i + 1410) * 0.1)) % 1, a = ramp(s, 0.5, 1.6) * Math.sin(q * Math.PI) * 0.17 * (1 - sink); glow(c, fx + (rnd(i + 1420) - 0.5) * 260 * q * u + Math.sin(s + i) * 18 * u, line - q * line * 0.95, (44 + q * 110) * u, i % 3 ? "200,26,24" : "255,92,64", a); }
+        if (sink < 0.4) { glow(c, fx, fy, 92 * u, "255,120,92", F); glow(c, fx, fy, 27 * u, "255,244,232", Math.min(1, F * 1.3)); }
+        /* traînée de lumière sur l'eau, hachée par les vagues */
+        if (drop === 1) for (let i = 0; i < 46; i++) { const q = i / 46, y = line + (6 + q * q * (h - line) / u * 0.95) * u, wd = (10 + q * 74) * u * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.9 + t * 3.4))), x = fx + Math.sin(i * 1.3 - t * 2.6) * (4 + q * 20) * u; c.fillStyle = `rgba(255,${110 - q * 60},${84 - q * 50},${0.62 * (1 - q) * F})`; c.fillRect(x - wd, y, wd * 2, (1.4 + q * 2) * u); }
+        c.globalCompositeOperation = "source-over";
+      }
+    }
+    c.globalCompositeOperation = "lighter";
+    /* étincelles */
+    if (sink < 1) for (let i = 0; i < 60; i++) { const q = (rnd(i + 1500) + t * (1.2 + rnd(i + 1510))) % 1, a = -Math.PI * (0.12 + rnd(i + 1520) * 0.76), v = (70 + rnd(i + 1530) * 170) * u * q; c.fillStyle = `rgba(255,${190 - q * 120},${130 - q * 90},${(1 - q) * force})`; const z = (1 + rnd(i + 1540) * 1.8) * u; c.fillRect(fx + Math.cos(a) * v, fy + Math.sin(a) * v + 80 * q * q * u, z, z); }
+    /* chute dans l'eau puis lueur qui coule */
+    for (const k of [5.45, 8.8]) { const d = t - k; if (d > 0 && d < 1.9) for (let i = 0; i < 4; i++) { const e = d - i * 0.17; if (e > 0) { c.strokeStyle = `rgba(255,120,96,${0.55 * Math.max(0, 1 - e / 1.6)})`; c.lineWidth = (2.6 - i * 0.4) * u; c.beginPath(); c.ellipse(fx, line + 8 * u, e * 230 * u, e * 42 * u, 0, 0, 7); c.stroke(); } } }
+    if (sink > 0) { c.save(); c.translate(fx, line + (20 + sink * 60) * u); c.scale(1, 0.4); glow(c, 0, 0, 250 * u, "255,46,34", 0.75 * sink * (1 - ramp(t, 9.1, 9.75))); c.restore(); }
+    c.globalCompositeOperation = "source-over";
+    /* gouttes du plafond, prises dans la lumière */
+    rain(c, w, h, t, u, 60, "255,120,100", 0.3 * force);
+  }
+
+  function deluge(c, w, h, t, full) {
+    if (t < 4.6) street(c, w, h, t, full); else if (t < 4.98) { c.fillStyle = "#050203"; c.fillRect(0, 0, w, h); } else flare(c, w, h, t, full);
+    if (!full) veil(c, w, h, 1.1);
+    const dark = Math.max(1 - ramp(t, 0, 0.6), ramp(t, 9.5, 9.95)); if (dark > 0) { c.fillStyle = `rgba(18,16,22,${dark})`; c.fillRect(0, 0, w, h); }
+  }
+
+  const SCENES = { forge, ecrans, aube, gene, deluge };
   let stop = () => {}, t0 = 0, last = "";
 
   /* key : la fiche affichée. La boucle continue si la page se redessine sur la même fiche. */
@@ -565,5 +674,5 @@
     stop = () => { seen = false; cancelAnimationFrame(raf); if (io) io.disconnect(); stop = () => {}; };
   }
 
-  window.FinitoAnim = { mount, rnd, lostAt, drops, time: () => ((performance.now() - t0) / 1000) % LOOP, has: (n) => Object.prototype.hasOwnProperty.call(SCENES, n || ""), scenes: SCENES };
+  window.FinitoAnim = { mount, rnd, lostAt, drops, OUT, time: () => ((performance.now() - t0) / 1000) % LOOP, has: (n) => Object.prototype.hasOwnProperty.call(SCENES, n || ""), scenes: SCENES };
 })();

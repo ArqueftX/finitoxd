@@ -183,7 +183,41 @@
     boom(8.8, 0.32, 0);
   }
 
-  const TRACKS = { forge, ecrans, aube, gene };
+  /* ---------- Déluge : pluie, métro, panne, puis la fusée et les cordes graves. Temps de 0,625 s ---------- */
+  function deluge(k) {
+    const { tone, noise, kick, boom } = k, B = 0.625;
+    const cello = (n, at, dur, gain, a, cut) => [-9, 0, 9].forEach((d) => tone("sawtooth", midi(n), { at, dur, gain, detune: d, attack: a, release: 0.25, filter: "lowpass", cut: cut * 0.55, cutTo: cut, cutTime: dur * 0.6, room: 0.6, pan: d / 26 }));
+    const piano = (n, at, gain, pan) => [[1, 1], [2, 0.4], [3, 0.2], [4.02, 0.1]].forEach(([m, g]) => tone("sine", midi(n) * m, { at, dur: 1.9 / m, gain: gain * g, decay: true, attack: 0.003, room: 0.7, pan }));
+    /* pluie : souffle continu et gouttes proches */
+    noise({ at: 0, dur: 4.5, gain: 0.085, attack: 0.7, release: 0.35, filter: "highpass", cut: 2600, pan: -0.3 }); noise({ at: 0.05, dur: 4.4, gain: 0.07, attack: 0.7, release: 0.35, filter: "bandpass", cut: 1100, q: 0.5, pan: 0.35 });
+    for (let i = 0; i < 40; i++) tone("sine", 900 + rnd(i + 81) * 1500, { at: 0.3 + rnd(i + 82) * 4, dur: 0.05, gain: 0.02, to: 500, decay: true, pan: rnd(i + 83) * 1.8 - 0.9 });
+    /* motif original au piano, en do mineur */
+    [[48, 0], [55, 1], [63, 2], [62, 3], [48, 4], [56, 5], [60, 6]].forEach(([n, b], i) => piano(n, 0.02 + b * B, 0.17, i % 2 ? 0.2 : -0.2));
+    cello(36, 0, 4.3, 0.035, 1.5, 420);
+    /* la rame passe de droite à gauche */
+    noise({ at: 0.95, dur: 2.9, gain: 0.26, attack: 1.1, release: 1.2, filter: "lowpass", cut: 420, cutTo: 190, pan: 0.9, panTo: -0.9 });
+    for (let i = 0; i < 9; i++) for (const o of [0, 0.09]) noise({ at: 1.2 + i * 0.26 + o, dur: 0.05, gain: 0.1 * Math.sin(((i + 1) / 10) * Math.PI), filter: "bandpass", cut: 1700, q: 1.5, decay: true, pan: 0.8 - i * 0.19, room: 0.4 });
+    /* la panne : un claquement sourd par quartier */
+    window.FinitoAnim.OUT.forEach((at, i) => { kick(at, 0.34 + i * 0.05); noise({ at, dur: 0.12, gain: 0.2, filter: "bandpass", cut: 900 - i * 120, q: 0.8, decay: true, pan: i * 0.45 - 0.7, room: 0.8 }); });
+    tone("sawtooth", 98, { at: 4.375, dur: 0.5, gain: 0.07, to: 28, filter: "lowpass", cut: 600, cutTo: 80 });
+    tone("sine", 1250, { at: 4.72, dur: 0.12, gain: 0.09, to: 760, decay: true, room: 1, pan: 0.4 });
+
+    /* allumage, chute dans l'eau, crépitement */
+    noise({ at: 5, dur: 0.5, gain: 0.34, filter: "highpass", cut: 1500, cutTo: 3800, decay: true, room: 0.5, pan: 0.2 }); noise({ at: 5, dur: 3.85, gain: 0.05, attack: 0.05, release: 0.15, filter: "bandpass", cut: 4200, cutTo: 3300, q: 0.8, pan: 0.15 });
+    for (let i = 0; i < 50; i++) noise({ at: 5.1 + rnd(i + 91) * 3.6, dur: 0.014, gain: 0.06 + rnd(i + 92) * 0.07, filter: "highpass", cut: 3000, decay: true, pan: rnd(i + 93) - 0.4 });
+    noise({ at: 5.45, dur: 0.6, gain: 0.2, filter: "bandpass", cut: 900, cutTo: 260, q: 0.7, decay: true, room: 0.9 });
+    /* marche lente : timbales et cordes, qui s'ouvrent sur l'accord de 7,5 s */
+    [[8, 0.5], [9.5, 0.26], [10, 0.5], [11.5, 0.3], [12, 0.62], [13, 0.4], [13.5, 0.32]].forEach(([b, g]) => { tone("sine", 98, { at: b * B, dur: 0.75, gain: g, to: 46, slide: 0.18, decay: true, room: 0.4 }); noise({ at: b * B, dur: 0.05, gain: g * 0.22, filter: "lowpass", cut: 1500, decay: true }); });
+    [[36, 48, 55], [32, 44, 56], [36, 48, 55, 60, 63, 67]].forEach((ch, i) => ch.forEach((n) => cello(n, (8 + i * 2) * B, i === 2 ? 1.45 : 1.32, [0.03, 0.036, 0.034][i], i === 2 ? 0.06 : 0.16, [900, 1500, 2700][i])));
+    [[60, 8, 1.5], [63, 9.5, 0.5], [68, 10, 1], [67, 11, 1], [72, 12, 1], [70, 13, 0.5], [67, 13.5, 0.6]].forEach(([n, b, d]) => cello(n, b * B, d * B + 0.06, 0.05, 0.05, 2600));
+    boom(12 * B, 0.36, 0); noise({ at: 6.5, dur: 1.02, gain: 0.13, attack: 0.95, release: 0.04, filter: "highpass", cut: 3800, room: 0.4 });
+    /* elle coule : tout s'étouffe */
+    noise({ at: 8.75, dur: 0.75, gain: 0.26, filter: "bandpass", cut: 2400, cutTo: 200, q: 0.6, decay: true, room: 0.8 });
+    for (let i = 0; i < 12; i++) tone("sine", 210 + rnd(i + 95) * 240, { at: 8.9 + i * 0.05, dur: 0.09, gain: 0.05, to: 520 + rnd(i + 96) * 200, decay: true, room: 0.5, pan: rnd(i + 97) - 0.3 });
+    piano(36, 9.0, 0.16, 0);
+  }
+
+  const TRACKS = { forge, ecrans, aube, gene, deluge };
 
   async function compose(name) {
     const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
