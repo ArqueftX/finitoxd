@@ -263,13 +263,41 @@
       <div id="results" aria-live="polite">${results()}</div>`;
   };
 
+  /* Historique : tout ce que vous avez vu ensemble, plus les soirées terminées sans entrée au journal
+     (quelques épisodes d'une saison, par exemple). */
+  function partyHistory() {
+    const left = doneParties(), out = [];
+    for (const e of S.db.log) {
+      if (!title(e.titleId)) continue;
+      const k = left.findIndex((p) => (p.logId ? p.logId === e.id : p.titleId === e.titleId && p.at.slice(0, 10) === e.date));
+      if (k < 0 && e.who.length < 2) continue;
+      out.push({ e, p: k < 0 ? null : left.splice(k, 1)[0], id: e.titleId, date: e.date });
+    }
+    for (const p of left) out.push({ e: null, p, id: p.titleId, date: p.at.slice(0, 10) });
+    return out.sort((a, b) => b.date.localeCompare(a.date));
+  }
+  function pastRow({ e, p, id, date }) {
+    const t = title(id), who = e ? e.who : S.db.order.filter((l) => p.going[l] !== "non");
+    const what = [e && e.season ? "Saison " + e.season : "", p ? p.detail : ""].filter(Boolean).join(", ");
+    return h`<li class="prow past"><a href="#/titre/${id}" class="prow-p" tabindex="-1" aria-hidden="true">${poster(t, "xs")}</a>
+      <div class="prow-b"><span><a class="strong" href="#/titre/${id}">${t.title}</a> ${what ? h`<span class="dim">${what}</span> ` : ""}${e ? again(e) : ""}</span>
+        <time datetime="${date}">${cap(fmt(date, { weekday: "long", day: "numeric", month: "long" }))}</time>
+        ${p ? place(p) : ""}${p && p.note ? h`<span class="dim">${p.note}</span>` : ""}</div>
+      <ul class="past-r">${who.map((l) => { const r = e ? viewRating(e, l) : null; return h`<li class="m${idx(l)}"><span>${name(l)}</span>${r ? stars(r) : h`<span class="dim">${e ? "Pas noté" : "Présent"}</span>`}</li>`; })}</ul>
+      ${S.me && !e ? iconBtn("party-del", "Retirer de l'historique", "bin", { id: p.id }) : ""}</li>`;
+  }
+  function pastParties(list) {
+    const years = [...new Set(list.map((x) => x.date.slice(0, 4)))];
+    return years.map((y) => h`<div class="year"><h3>${y}</h3><ul class="prows">${list.filter((x) => x.date.startsWith(y)).map(pastRow)}</ul></div>`);
+  }
+
   V.watchparty = () => {
-    const pl = planned(), id = ideas(), dn = doneParties();
+    const pl = planned(), id = ideas(), hist = partyHistory();
     return h`<div class="head top"><h1>Watchparty</h1>${S.me ? btn("party-new", "Proposer une watchparty", { cls: "main", icon: "plus" }) : ""}</div>
       <section>${pl.length ? marquee(pl[0]) : empty("Aucune soirée prévue.")}</section>
       ${pl.length > 1 ? h`<section>${head("Ensuite")}<ul class="prows">${pl.slice(1).map(partyRow)}</ul></section>` : ""}
       ${id.length ? h`<section>${head("Sans date")}<ul class="prows">${id.map(partyRow)}</ul></section>` : ""}
-      ${dn.length ? h`<section>${head("Déjà vues")}<ul class="mini wide">${dn.map((p) => h`<li><a href="#/titre/${p.titleId}"><b>${title(p.titleId).title}</b><span>${p.detail ? p.detail + ". " : ""}${p.at ? cap(fmt(p.at, { day: "numeric", month: "long", year: "numeric" })) : ""}</span></a></li>`)}</ul></section>` : ""}`;
+      <section>${head("Historique")}${hist.length ? pastParties(hist) : empty("Aucune watchparty faite pour l'instant. Chaque titre que vous voyez ensemble apparaîtra ici.")}</section>`;
   };
 
   V.journal = () => h`<h1>Journal</h1>${S.db.log.length ? journal(S.db.log.slice().sort(byDate)) : empty("Rien de vu pour l'instant. Ouvre un titre et clique sur « J'ai vu ».")}`;
@@ -572,7 +600,7 @@
       const lid = uid(), full = !t.seasons.length || f.what === "all";
       S.save(`Watchparty terminée : ${t.title}`, (d) => {
         const cur = d.parties.find((x) => x.id === p.id); if (!cur) return;
-        cur.done = true; cur.at = cur.at && cur.at.slice(0, 10) === f.date ? cur.at : f.date + "T21:00";
+        cur.done = true; if (full || f.what) cur.logId = lid; cur.at = cur.at && cur.at.slice(0, 10) === f.date ? cur.at : f.date + "T21:00";
         if (full || f.what) addView(d, { id: lid, titleId: t.id, season: full ? null : Number(f.what), date: f.date, who });
         if (full) who.forEach((l) => setMark(d, t.id, l, { seen: true, want: null }));
       }, "Ajouté au journal");

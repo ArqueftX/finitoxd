@@ -139,6 +139,9 @@ a:has(> .poster) { text-decoration: none; }
 .prow-b { flex: 1; display: grid; gap: 3px; min-width: 0; }
 .prow-b .strong { font-size: 18px; } .prow .rsvp { margin-top: 6px; }
 
+.year + .year { margin-top: 28px; } .year h3 { font-size: 22px; color: var(--dim); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.past { padding: 14px 0; } .past-r { display: grid; gap: 4px; } .past-r li { display: grid; grid-template-columns: minmax(84px, auto) 90px; align-items: center; gap: 12px; color: var(--m); font-weight: 600; font-size: 15px; } .past-r .dim { font-weight: 400; }
+
 /* Journal et critiques */
 .split { display: grid; grid-template-columns: minmax(0, 1.350fr) minmax(0, 1fr); gap: 52px clamp(28px, 5vw, 72px); }
 .month + .month { margin-top: 30px; }
@@ -261,6 +264,7 @@ dialog h3 { font-size: 23px; margin-top: 10px; }
   .film-bg { height: 300px; } .film-bg ~ .film-side { padding-top: 70px; } .film-bg ~ .film-main { padding-top: 0; }
   .acts { margin: 0; } .acts .btn { justify-content: flex-start; min-height: 40px; padding: 4px 13px; font-size: 14px; }
   .log, .split .log { grid-template-columns: 26px 40px minmax(0, 1fr) auto; gap: 10px; } .log-r, .split .log-r { grid-column: 3 / -1; margin-top: -6px; } .log-r:empty { display: none; }
+  .past-r { width: 100%; padding-left: 76px; } .past-r li { grid-template-columns: 84px 90px; }
   .prow { flex-wrap: wrap; } .prow > .row { width: 100%; }
   .mini a { flex-direction: column; gap: 0; } .mini span { text-align: left; }
   .two { grid-template-columns: minmax(0, 1fr); } .selects select { flex: 1; min-width: 0; }
