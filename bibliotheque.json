@@ -192,7 +192,13 @@
    "marks": {
     "ArqueftX": {
      "seen": true,
-     "at": "2026-12-29T23:58:37.000Z"
+     "at": "2026-12-30T00:01:10.000Z",
+     "rating": 5
+    },
+    "ReoZ": {
+     "rating": 5,
+     "seen": true,
+     "at": "2026-12-30T00:01:10.000Z"
     }
    },
    "addedBy": "ArqueftX",
@@ -297,6 +303,16 @@
    "date": "2025-07-08",
    "who": [
     "ArqueftX"
+   ]
+  },
+  {
+   "id": "superman-2025-duo",
+   "titleId": "superman-2025",
+   "season": null,
+   "date": "2025-08-24",
+   "who": [
+    "ArqueftX",
+    "ReoZ"
    ]
   }
  ],
